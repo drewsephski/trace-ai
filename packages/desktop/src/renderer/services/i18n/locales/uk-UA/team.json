@@ -52,26 +52,26 @@
     "confirmContent": "Цей учасник зараз активний. Видалити примусово?"
   },
   "emptyState": {
-    "subtitle": "Опишіть вашу ціль, і я залучу команду до її виконання",
+    "subtitle": "Опишіть ціль, і я скоординую команду",
     "suggestions": {
-      "debate": "Організувати дебати між асистентами з різними точками зору",
-      "interview": "Спланувати глибоке інтерв'ю між асистентами",
-      "expert_review": "Залучити кількох експертів до аналізу однієї проблеми"
+      "feature_team": "Спланувати функцію з ролями продукту, розробки та QA",
+      "code_review": "Доручити frontend, backend і reviewer агентам перевірити цей код",
+      "options_review": "Дослідити три варіанти реалізації та порадити один шлях"
     }
   },
   "onboarding": {
-    "title": "Team setup",
-    "openTooltip": "Team setup",
+    "title": "Налаштування команди",
+    "openTooltip": "Налаштування команди",
     "run": {
-      "title": "Run team setup",
-      "description": "Send a setup prompt to this team. The leader will coordinate only assistants that are backed by connected user runtimes.",
-      "defaultPrompt": "Set up this team using the connected runtimes available now. Add only missing role agents with a matching connected runtime: Frontend Engineer, Backend Engineer, QA Engineer, and Product Manager. Ping each agent you add. If a role cannot be added, list it under Skipped with the missing runtime.",
-      "currentTeamLabel": "Current team will run this setup prompt",
-      "defaultNote": "This run uses the leader already configured on the current team.",
-      "promptRequired": "Enter a setup prompt first",
-      "started": "Setup prompt sent to the team",
-      "failed": "Failed to start team setup",
-      "action": "Run setup prompt"
+      "title": "Демо командного режиму",
+      "description": "Попросіть лідера додати рольових агентів і написати кожному, щоб показати командний потік.",
+      "defaultPrompt": "Налаштуй демо-команду: додай доступних агентів Frontend, Backend, QA і Product, потім напиши кожному його роль. Ролі без підключеного рантайму пропусти.",
+      "currentTeamLabel": "Лідер додасть учасників і пояснить ролі",
+      "defaultNote": "Використовуються лише підключені рантайми. Відсутні ролі буде зазначено, а не тихо проігноровано.",
+      "promptRequired": "Спочатку введіть prompt налаштування",
+      "started": "Prompt налаштування надіслано команді",
+      "failed": "Не вдалося запустити налаштування команди",
+      "action": "Запустити демо команди"
     }
   }
 }

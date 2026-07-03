@@ -139,11 +139,14 @@ describe('TeamOnboardingModal', () => {
     render(<TeamOnboardingModal visible teamId='team-1' onClose={vi.fn()} onTeamRunAck={vi.fn()} />);
 
     expect(screen.getByRole('heading', { name: 'Team setup' })).toBeInTheDocument();
-    expect(screen.getByText('Run team setup')).toBeInTheDocument();
+    expect(screen.getByText('Demo team mode')).toBeInTheDocument();
     expect((screen.getByTestId('team-onboarding-tour-prompt') as HTMLTextAreaElement).value).toContain(
-      'Add only missing role agents with a matching connected runtime'
+      'Set up a demo team'
     );
-    expect(screen.getByRole('button', { name: 'Run setup prompt' })).toBeInTheDocument();
+    expect((screen.getByTestId('team-onboarding-tour-prompt') as HTMLTextAreaElement).value).toContain(
+      'Frontend, Backend, QA, and Product agents'
+    );
+    expect(screen.getByRole('button', { name: 'Start team demo' })).toBeInTheDocument();
     expect(screen.queryByTestId('team-onboarding-briefing')).not.toBeInTheDocument();
   });
 

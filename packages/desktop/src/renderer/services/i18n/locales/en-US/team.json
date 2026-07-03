@@ -52,26 +52,26 @@
     "confirmContent": "This member is currently active. Force remove?"
   },
   "emptyState": {
-    "subtitle": "Describe your goal and I'll get the team working on it",
+    "subtitle": "Describe your goal and I'll coordinate the team",
     "suggestions": {
-      "debate": "Organize a debate with assistants taking different sides",
-      "interview": "Plan an in-depth interview between assistants",
-      "expert_review": "Have multiple experts analyze the same problem"
+      "feature_team": "Plan a feature with product, engineering, and QA roles",
+      "code_review": "Have frontend, backend, and reviewer agents inspect this codebase",
+      "options_review": "Explore three implementation options, then recommend one path"
     }
   },
   "onboarding": {
     "title": "Team setup",
     "openTooltip": "Team setup",
     "run": {
-      "title": "Run team setup",
-      "description": "Send a setup prompt to this team. The leader will coordinate only assistants that are backed by connected user runtimes.",
-      "defaultPrompt": "Set up this team using the connected runtimes available now. Add only missing role agents with a matching connected runtime: Frontend Engineer, Backend Engineer, QA Engineer, and Product Manager. Ping each agent you add. If a role cannot be added, list it under Skipped with the missing runtime.",
-      "currentTeamLabel": "Current team will run this setup prompt",
-      "defaultNote": "This run uses the leader already configured on the current team.",
+      "title": "Demo team mode",
+      "description": "Ask the leader to add role agents and ping each one so the team flow is visible.",
+      "defaultPrompt": "Set up a demo team: add available Frontend, Backend, QA, and Product agents, then ping each with its role. Skip roles without a connected runtime.",
+      "currentTeamLabel": "Leader will add and brief teammates",
+      "defaultNote": "Only connected runtimes are used. Missing roles are reported instead of failing silently.",
       "promptRequired": "Enter a setup prompt first",
       "started": "Setup prompt sent to the team",
       "failed": "Failed to start team setup",
-      "action": "Run setup prompt"
+      "action": "Start team demo"
     }
   }
 }

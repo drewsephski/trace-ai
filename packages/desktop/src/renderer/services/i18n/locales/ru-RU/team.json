@@ -52,26 +52,26 @@
     "confirmContent": "Этот участник сейчас активен. Принудительно удалить?"
   },
   "emptyState": {
-    "subtitle": "Расскажите о своей цели — я скоординирую команду для её достижения",
+    "subtitle": "Опишите цель, и я скоординирую команду",
     "suggestions": {
-      "debate": "Организовать дебаты между ассистентами с разными позициями",
-      "interview": "Спланировать глубокое интервью между ассистентами",
-      "expert_review": "Несколько экспертов анализируют одну проблему"
+      "feature_team": "Спланировать функцию с ролями продукта, разработки и QA",
+      "code_review": "Поручить frontend, backend и reviewer агентам проверить этот код",
+      "options_review": "Изучить три варианта реализации и рекомендовать один путь"
     }
   },
   "onboarding": {
-    "title": "Team setup",
-    "openTooltip": "Team setup",
+    "title": "Настройка команды",
+    "openTooltip": "Настройка команды",
     "run": {
-      "title": "Run team setup",
-      "description": "Send a setup prompt to this team. The leader will coordinate only assistants that are backed by connected user runtimes.",
-      "defaultPrompt": "Set up this team using the connected runtimes available now. Add only missing role agents with a matching connected runtime: Frontend Engineer, Backend Engineer, QA Engineer, and Product Manager. Ping each agent you add. If a role cannot be added, list it under Skipped with the missing runtime.",
-      "currentTeamLabel": "Current team will run this setup prompt",
-      "defaultNote": "This run uses the leader already configured on the current team.",
-      "promptRequired": "Enter a setup prompt first",
-      "started": "Setup prompt sent to the team",
-      "failed": "Failed to start team setup",
-      "action": "Run setup prompt"
+      "title": "Демо командного режима",
+      "description": "Попросите лидера добавить ролевых агентов и написать каждому, чтобы показать поток команды.",
+      "defaultPrompt": "Настрой демо-команду: добавь доступных агентов Frontend, Backend, QA и Product, затем напиши каждому его роль. Роли без подключенного рантайма пропусти.",
+      "currentTeamLabel": "Лидер добавит участников и задаст им роли",
+      "defaultNote": "Используются только подключенные рантаймы. Недостающие роли будут указаны, а не скрыто проигнорированы.",
+      "promptRequired": "Сначала введите промпт настройки",
+      "started": "Промпт настройки отправлен команде",
+      "failed": "Не удалось запустить настройку команды",
+      "action": "Запустить демо команды"
     }
   }
 }

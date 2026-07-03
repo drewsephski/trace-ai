@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -208,6 +208,10 @@ vi.mock('@/renderer/pages/guid/components/GuidModelSelector', () => ({
 
 vi.mock('@/renderer/pages/guid/components/QuickActionButtons', () => ({
   default: () => <div data-testid='guid-quick-actions' />,
+}));
+
+vi.mock('@/renderer/pages/team/components/TeamCreateModal', () => ({
+  default: ({ visible }: { visible: boolean }) => (visible ? <div data-testid='team-create-modal' /> : null),
 }));
 
 vi.mock('@/renderer/components/settings/SettingsModal/contents/FeedbackReportModal', () => ({
@@ -414,6 +418,17 @@ describe('GuidPage', () => {
     expect(screen.getByRole('button', { name: 'guid.defaultPrompts.capabilities' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'guid.defaultPrompts.skills' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'guid.defaultPrompts.tools' })).toBeInTheDocument();
+  });
+
+  it('opens team creation from the main chat hint', () => {
+    render(<GuidPage />);
+
+    expect(screen.getByTestId('guid-team-hint')).toBeInTheDocument();
+    expect(screen.getByText('guid.teamHint.title')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('guid-create-team-button'));
+
+    expect(screen.getByTestId('team-create-modal')).toBeInTheDocument();
   });
 
   it('does not seed skill defaults from the assistant list while detail is loading', async () => {

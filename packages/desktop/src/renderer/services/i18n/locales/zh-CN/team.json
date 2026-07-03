@@ -52,26 +52,26 @@
     "confirmContent": "该成员正在工作中，确定要强制移除吗？"
   },
   "emptyState": {
-    "subtitle": "描述你的目标，我来协调团队搞定它",
+    "subtitle": "描述你的目标，我来协调团队",
     "suggestions": {
-      "debate": "组织一场辩论赛，让不同助手各持立场",
-      "interview": "策划一场深度访谈",
-      "expert_review": "多位专家会诊同一个问题"
+      "feature_team": "让产品、工程和 QA 角色一起规划一个功能",
+      "code_review": "让前端、后端和评审 Agent 检查这个代码库",
+      "options_review": "探索三种实现方案，然后推荐一条路径"
     }
   },
   "onboarding": {
     "title": "团队设置",
     "openTooltip": "团队设置",
     "run": {
-      "title": "运行团队设置",
-      "description": "向当前团队发送一条设置 prompt。Leader 只会协调由用户已连接运行时支持的助手。",
-      "defaultPrompt": "使用当前已连接的运行时设置这个团队。只添加有匹配已连接运行时的缺失角色 Agent：前端工程师、后端工程师、QA 工程师和产品经理。Ping 每个已添加的 Agent。如果某个角色无法添加，请在“已跳过”下列出缺少的运行时。",
-      "currentTeamLabel": "当前团队将运行这条设置 prompt",
-      "defaultNote": "本次运行会使用当前团队已配置的负责人。",
+      "title": "演示团队模式",
+      "description": "让 Leader 添加角色 Agent 并逐个 ping 它们，让团队流程直观看见。",
+      "defaultPrompt": "设置一个演示团队：添加可用的前端、后端、QA 和产品 Agent，然后逐个 ping 它们说明角色。跳过没有已连接运行时的角色。",
+      "currentTeamLabel": "Leader 会添加并简要说明队友角色",
+      "defaultNote": "只使用已连接的运行时。缺失角色会被报告，而不是静默失败。",
       "promptRequired": "请先输入设置 prompt",
       "started": "设置 prompt 已发送给团队",
       "failed": "启动团队设置失败",
-      "action": "运行设置 prompt"
+      "action": "开始团队演示"
     }
   }
 }

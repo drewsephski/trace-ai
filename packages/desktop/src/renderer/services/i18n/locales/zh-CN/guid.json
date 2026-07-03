@@ -13,5 +13,10 @@
     "specifyWorkspace": "选择项目文件夹",
     "searchPlaceholder": "搜索项目…",
     "noProject": "不使用项目"
+  },
+  "teamHint": {
+    "title": "需要多个 Agent 吗？",
+    "description": "当任务需要规划、实现、评审或并行探索时，可以创建团队。",
+    "action": "创建团队"
   }
 }

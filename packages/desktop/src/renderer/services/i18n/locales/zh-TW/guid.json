@@ -13,5 +13,10 @@
     "specifyWorkspace": "選擇專案資料夾",
     "searchPlaceholder": "搜尋專案…",
     "noProject": "不使用專案"
+  },
+  "teamHint": {
+    "title": "需要多個 Agent 嗎？",
+    "description": "當任務需要規劃、實作、審查或並行探索時，可以建立團隊。",
+    "action": "建立團隊"
   }
 }

@@ -13,5 +13,10 @@
     "specifyWorkspace": "Selecionar pasta do projeto",
     "searchPlaceholder": "Procurar projetos…",
     "noProject": "Nenhum Projeto"
+  },
+  "teamHint": {
+    "title": "Precisa de mais de um agente?",
+    "description": "Crie uma equipe quando a tarefa exigir planejamento, implementação, revisão ou exploração paralela.",
+    "action": "Criar equipe"
   }
 }

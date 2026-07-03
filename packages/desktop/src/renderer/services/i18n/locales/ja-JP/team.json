@@ -52,26 +52,26 @@
     "confirmContent": "このメンバーは現在稼働中です。強制的に削除しますか？"
   },
   "emptyState": {
-    "subtitle": "目標を教えてください。チームを調整してタスクを完了します",
+    "subtitle": "目標を説明してください。チームを調整します",
     "suggestions": {
-      "debate": "異なる立場をとるアシスタント同士でディベートを開催する",
-      "interview": "アシスタント同士による深掘りインタビューを企画する",
-      "expert_review": "複数の専門家が同じ問題を分析する"
+      "feature_team": "プロダクト、エンジニアリング、QAの役割で機能を計画する",
+      "code_review": "フロントエンド、バックエンド、レビュアーのエージェントでコードベースを確認する",
+      "options_review": "3つの実装案を検討し、推奨案を選ぶ"
     }
   },
   "onboarding": {
-    "title": "Team setup",
-    "openTooltip": "Team setup",
+    "title": "チーム設定",
+    "openTooltip": "チーム設定",
     "run": {
-      "title": "Run team setup",
-      "description": "Send a setup prompt to this team. The leader will coordinate only assistants that are backed by connected user runtimes.",
-      "defaultPrompt": "Set up this team using the connected runtimes available now. Add only missing role agents with a matching connected runtime: Frontend Engineer, Backend Engineer, QA Engineer, and Product Manager. Ping each agent you add. If a role cannot be added, list it under Skipped with the missing runtime.",
-      "currentTeamLabel": "Current team will run this setup prompt",
-      "defaultNote": "This run uses the leader already configured on the current team.",
-      "promptRequired": "Enter a setup prompt first",
-      "started": "Setup prompt sent to the team",
-      "failed": "Failed to start team setup",
-      "action": "Run setup prompt"
+      "title": "チームモードをデモ",
+      "description": "リーダーに役割エージェントを追加してそれぞれに連絡させ、チームの流れを見えるようにします。",
+      "defaultPrompt": "デモチームを設定してください。利用可能なフロントエンド、バックエンド、QA、プロダクトのエージェントを追加し、それぞれに役割を伝えてください。接続済みランタイムがない役割はスキップしてください。",
+      "currentTeamLabel": "リーダーがメンバーを追加して役割を伝えます",
+      "defaultNote": "接続済みランタイムのみを使用します。足りない役割は失敗させずに報告します。",
+      "promptRequired": "先に設定プロンプトを入力してください",
+      "started": "設定プロンプトをチームに送信しました",
+      "failed": "チーム設定を開始できませんでした",
+      "action": "チームデモを開始"
     }
   }
 }
