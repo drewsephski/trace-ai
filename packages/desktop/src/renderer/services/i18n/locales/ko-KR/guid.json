@@ -13,5 +13,10 @@
     "specifyWorkspace": "프로젝트 폴더 선택",
     "searchPlaceholder": "프로젝트 검색…",
     "noProject": "프로젝트 없음"
+  },
+  "teamHint": {
+    "title": "에이전트가 여러 명 필요하신가요?",
+    "description": "계획, 구현, 리뷰 또는 병렬 탐색이 필요한 작업에는 팀을 만드세요.",
+    "action": "팀 만들기"
   }
 }

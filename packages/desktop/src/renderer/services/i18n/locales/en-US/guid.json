@@ -13,5 +13,10 @@
     "specifyWorkspace": "Select project folder",
     "searchPlaceholder": "Search projects…",
     "noProject": "No Project"
+  },
+  "teamHint": {
+    "title": "Need more than one agent?",
+    "description": "Create a team when a task needs planning, implementation, review, or parallel exploration.",
+    "action": "Create team"
   }
 }

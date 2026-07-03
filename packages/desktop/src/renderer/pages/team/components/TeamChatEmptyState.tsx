@@ -20,15 +20,15 @@ type Props = {
 };
 
 const SUGGESTIONS = [
-  { key: 'debate', icon: '🎭' },
-  { key: 'interview', icon: '🎙️' },
-  { key: 'expert_review', icon: '🧠' },
+  { key: 'feature_team', icon: '🧩' },
+  { key: 'code_review', icon: '🔎' },
+  { key: 'options_review', icon: '🧭' },
 ];
 
 const SUGGESTION_DEFAULTS: Record<string, string> = {
-  debate: 'Organize a debate with assistants taking different sides',
-  interview: 'Plan an in-depth interview between assistants',
-  expert_review: 'Have multiple experts analyze the same problem',
+  feature_team: 'Plan a feature with product, engineering, and QA roles',
+  code_review: 'Have frontend, backend, and reviewer agents inspect this codebase',
+  options_review: 'Explore three implementation options, then recommend one path',
 };
 
 type TeamDraftKind = 'acp' | 'aionrs';

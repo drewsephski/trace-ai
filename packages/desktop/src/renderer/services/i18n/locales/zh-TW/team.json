@@ -52,26 +52,26 @@
     "confirmContent": "該成員正在工作中，確定要強制移除嗎？"
   },
   "emptyState": {
-    "subtitle": "描述你的目標，我來協調團隊搞定它",
+    "subtitle": "描述你的目標，我來協調團隊",
     "suggestions": {
-      "debate": "組織一場辯論賽，讓不同助手各持立場",
-      "interview": "策劃一場深度訪談",
-      "expert_review": "多位專家會診同一個問題"
+      "feature_team": "讓產品、工程和 QA 角色一起規劃一個功能",
+      "code_review": "讓前端、後端和審查 Agent 檢查這個程式碼庫",
+      "options_review": "探索三種實作方案，然後推薦一條路徑"
     }
   },
   "onboarding": {
     "title": "團隊設定",
     "openTooltip": "團隊設定",
     "run": {
-      "title": "執行團隊設定",
-      "description": "向目前團隊傳送一條設定 prompt。Leader 只會協調由使用者已連接執行環境支援的助手。",
-      "defaultPrompt": "使用目前已連接的執行環境設定這個團隊。只新增有匹配已連接執行環境的缺少角色 Agent：前端工程師、後端工程師、QA 工程師和產品經理。Ping 每個已新增的 Agent。如果某個角色無法新增，請在「已跳過」下列出缺少的執行環境。",
-      "currentTeamLabel": "目前團隊將執行這條設定 prompt",
-      "defaultNote": "本次執行會使用目前團隊已設定的負責人。",
+      "title": "演示團隊模式",
+      "description": "讓 Leader 新增角色 Agent 並逐個 ping 它們，讓團隊流程直觀看見。",
+      "defaultPrompt": "設定一個演示團隊：新增可用的前端、後端、QA 和產品 Agent，然後逐個 ping 它們說明角色。跳過沒有已連接執行環境的角色。",
+      "currentTeamLabel": "Leader 會新增並簡要說明隊友角色",
+      "defaultNote": "只使用已連接的執行環境。缺少角色會被回報，而不是靜默失敗。",
       "promptRequired": "請先輸入設定 prompt",
       "started": "設定 prompt 已傳送給團隊",
       "failed": "啟動團隊設定失敗",
-      "action": "執行設定 prompt"
+      "action": "開始團隊演示"
     }
   }
 }

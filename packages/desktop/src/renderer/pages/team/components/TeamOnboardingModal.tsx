@@ -14,7 +14,7 @@ type Props = {
 };
 
 const DEFAULT_TOUR_PROMPT =
-  'Set up this team using the connected runtimes available now. Add only missing role agents with a matching connected runtime: Frontend Engineer, Backend Engineer, QA Engineer, and Product Manager. Ping each agent you add. If a role cannot be added, list it under Skipped with the missing runtime.';
+  'Set up a demo team: add available Frontend, Backend, QA, and Product agents, then ping each with its role. Skip roles without a connected runtime.';
 
 const TeamOnboardingModal: React.FC<Props> = ({ visible, teamId, onClose, onTeamRunAck }) => {
   const { t } = useTranslation();
@@ -61,7 +61,7 @@ const TeamOnboardingModal: React.FC<Props> = ({ visible, teamId, onClose, onTeam
           onClick={() => void handleRunTour()}
           data-testid='team-onboarding-run-tour'
         >
-          {t('team.onboarding.run.action', { defaultValue: 'Run setup prompt' })}
+          {t('team.onboarding.run.action', { defaultValue: 'Start team demo' })}
         </Button>
       </div>
     ),
@@ -81,31 +81,30 @@ const TeamOnboardingModal: React.FC<Props> = ({ visible, teamId, onClose, onTeam
       <div className='flex flex-col gap-14px'>
         <div>
           <div className='text-16px font-600 text-t-primary'>
-            {t('team.onboarding.run.title', { defaultValue: 'Run team setup' })}
+            {t('team.onboarding.run.title', { defaultValue: 'Demo team mode' })}
           </div>
           <div className='mt-4px text-12px leading-18px text-t-secondary'>
             {t('team.onboarding.run.description', {
-              defaultValue:
-                'Send a setup prompt to this team. The leader will coordinate only assistants that are backed by connected user runtimes.',
+              defaultValue: 'Ask the leader to add role agents and ping each one so the team flow is visible.',
             })}
           </div>
         </div>
         <Input.TextArea
           value={tourPrompt}
           onChange={setTourPrompt}
-          autoSize={{ minRows: 6, maxRows: 8 }}
+          autoSize={{ minRows: 3, maxRows: 5 }}
           data-testid='team-onboarding-tour-prompt'
         />
         <div className='rounded-8px border border-border-2 bg-fill-1 px-12px py-10px text-12px leading-18px text-t-secondary'>
           <div className='flex items-center gap-8px font-600 text-t-primary'>
             <Robot size='16' />
             <span>
-              {t('team.onboarding.run.currentTeamLabel', { defaultValue: 'Current team will run this setup prompt' })}
+              {t('team.onboarding.run.currentTeamLabel', { defaultValue: 'Leader will add and brief teammates' })}
             </span>
           </div>
           <div className='mt-4px'>
             {t('team.onboarding.run.defaultNote', {
-              defaultValue: 'This run uses the leader already configured on the current team.',
+              defaultValue: 'Only connected runtimes are used. Missing roles are reported instead of failing silently.',
             })}
           </div>
         </div>

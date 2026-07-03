@@ -52,26 +52,26 @@
     "confirmContent": "Bu üye şu anda aktif. Zorla kaldırılsın mı?"
   },
   "emptyState": {
-    "subtitle": "Hedefini söyle, ekibi koordine ederek tamamlayayım",
+    "subtitle": "Hedefini anlat, ekibi koordine edeyim",
     "suggestions": {
-      "debate": "Farklı tarafları savunan asistanlarla bir tartışma düzenle",
-      "interview": "Asistanlar arasında derinlemesine bir röportaj planla",
-      "expert_review": "Aynı problemi birden fazla uzmanın analiz etmesini sağla"
+      "feature_team": "Ürün, mühendislik ve QA rolleriyle bir özellik planla",
+      "code_review": "Frontend, backend ve inceleme ajanları bu kod tabanını denetlesin",
+      "options_review": "Üç uygulama seçeneğini keşfet ve bir yol öner"
     }
   },
   "onboarding": {
-    "title": "Team setup",
-    "openTooltip": "Team setup",
+    "title": "Ekip kurulumu",
+    "openTooltip": "Ekip kurulumu",
     "run": {
-      "title": "Run team setup",
-      "description": "Send a setup prompt to this team. The leader will coordinate only assistants that are backed by connected user runtimes.",
-      "defaultPrompt": "Set up this team using the connected runtimes available now. Add only missing role agents with a matching connected runtime: Frontend Engineer, Backend Engineer, QA Engineer, and Product Manager. Ping each agent you add. If a role cannot be added, list it under Skipped with the missing runtime.",
-      "currentTeamLabel": "Current team will run this setup prompt",
-      "defaultNote": "This run uses the leader already configured on the current team.",
-      "promptRequired": "Enter a setup prompt first",
-      "started": "Setup prompt sent to the team",
-      "failed": "Failed to start team setup",
-      "action": "Run setup prompt"
+      "title": "Ekip modunu göster",
+      "description": "Liderden rol ajanları eklemesini ve her birine ping atmasını isteyerek ekip akışını görünür kılar.",
+      "defaultPrompt": "Bir demo ekibi kur: uygun Frontend, Backend, QA ve Ürün ajanlarını ekle, sonra her birine rolünü ping ile bildir. Bağlı çalışma zamanı olmayan rolleri atla.",
+      "currentTeamLabel": "Lider ekip arkadaşlarını ekleyip bilgilendirecek",
+      "defaultNote": "Yalnızca bağlı çalışma zamanları kullanılır. Eksik roller sessizce başarısız olmaz, raporlanır.",
+      "promptRequired": "Önce bir kurulum istemi girin",
+      "started": "Kurulum istemi ekibe gönderildi",
+      "failed": "Ekip kurulumu başlatılamadı",
+      "action": "Ekip demosunu başlat"
     }
   }
 }

@@ -31,5 +31,10 @@
     "statusTesting": "Latenz wird gemessen...",
     "statusUnreachable": "Nicht erreichbar",
     "statusAvailable": "Verfügbar"
+  },
+  "teamHint": {
+    "title": "Mehr als einen Agenten nötig?",
+    "description": "Erstelle ein Team, wenn eine Aufgabe Planung, Umsetzung, Review oder parallele Erkundung braucht.",
+    "action": "Team erstellen"
   }
 }

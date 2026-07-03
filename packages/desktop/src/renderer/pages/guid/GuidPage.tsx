@@ -16,6 +16,7 @@ import GuidActionRow from './components/GuidActionRow';
 import GuidInputCard from './components/GuidInputCard';
 import GuidModelSelector from './components/GuidModelSelector';
 import QuickActionButtons from './components/QuickActionButtons';
+import TeamCreateModal from '@/renderer/pages/team/components/TeamCreateModal';
 import FeedbackReportModal from '@/renderer/components/settings/SettingsModal/contents/FeedbackReportModal';
 import { useGuidAssistantSelection } from './hooks/useGuidAssistantSelection';
 import { useGuidInput } from './hooks/useGuidInput';
@@ -33,6 +34,7 @@ import SpeechInputButton from '@/renderer/components/chat/SpeechInputButton';
 import { appendSpeechTranscript } from '@/renderer/hooks/system/useSpeechInput';
 import { useLiveTranscriptInsertion } from '@/renderer/hooks/system/useLiveTranscriptInsertion';
 import { Button, ConfigProvider } from '@arco-design/web-react';
+import { Peoples } from '@icon-park/react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -48,6 +50,7 @@ const GuidPage: React.FC = () => {
 
   const localeKey = resolveLocaleKey(i18n.language);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [createTeamVisible, setCreateTeamVisible] = useState(false);
 
   // Open external link
   const openLink = useCallback(async (url: string) => {
@@ -528,6 +531,24 @@ const GuidPage: React.FC = () => {
             onClearWorkspace={() => guidInput.setDir('')}
           />
 
+          <div className={styles.teamHint} data-testid='guid-team-hint'>
+            <div className={styles.teamHintIcon}>
+              <Peoples theme='outline' size='16' fill='currentColor' />
+            </div>
+            <div className={styles.teamHintCopy}>
+              <div className={styles.teamHintTitle}>{t('guid.teamHint.title')}</div>
+              <div className={styles.teamHintDescription}>{t('guid.teamHint.description')}</div>
+            </div>
+            <Button
+              type='outline'
+              className={styles.teamHintAction}
+              onClick={() => setCreateTeamVisible(true)}
+              data-testid='guid-create-team-button'
+            >
+              {t('guid.teamHint.action')}
+            </Button>
+          </div>
+
           {selectedAssistantPrompts.length > 0 ? (
             <div className='mt-18px w-full animate-fade-in'>
               <div className={`${styles.assistantPromptHint} mb-10px text-left`}>
@@ -559,6 +580,16 @@ const GuidPage: React.FC = () => {
           activeShadow={activeShadow}
         />
         <FeedbackReportModal visible={showFeedbackModal} onCancel={() => setShowFeedbackModal(false)} />
+        {createTeamVisible ? (
+          <TeamCreateModal
+            visible={createTeamVisible}
+            onClose={() => setCreateTeamVisible(false)}
+            onCreated={(team) => {
+              setCreateTeamVisible(false);
+              Promise.resolve(navigate(`/team/${team.id}`)).catch(console.error);
+            }}
+          />
+        ) : null}
       </div>
     </ConfigProvider>
   );

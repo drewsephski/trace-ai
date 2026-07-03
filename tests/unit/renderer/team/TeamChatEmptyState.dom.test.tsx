@@ -103,7 +103,7 @@ describe('TeamChatEmptyState', () => {
 
     render(<TeamChatEmptyState conversation_id='conv-1' isLeader />);
 
-    expect(screen.getByText('Organize a debate with assistants taking different sides')).toBeInTheDocument();
-    expect(screen.getByText('Plan an in-depth interview between assistants')).toBeInTheDocument();
+    expect(screen.getByText('Plan a feature with product, engineering, and QA roles')).toBeInTheDocument();
+    expect(screen.getByText('Have frontend, backend, and reviewer agents inspect this codebase')).toBeInTheDocument();
   });
 });

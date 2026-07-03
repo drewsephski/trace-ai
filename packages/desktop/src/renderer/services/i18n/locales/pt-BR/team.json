@@ -52,26 +52,26 @@
     "confirmContent": "Este membro está ativo no momento. Forçar remoção?"
   },
   "emptyState": {
-    "subtitle": "Descreva seu objetivo e farei a equipe trabalhar nisso",
+    "subtitle": "Descreva seu objetivo e eu coordeno a equipe",
     "suggestions": {
-      "debate": "Organizar um debate com assistentes defendendo lados diferentes",
-      "interview": "Planejar uma entrevista aprofundada entre assistentes",
-      "expert_review": "Ter vários especialistas analisando o mesmo problema"
+      "feature_team": "Planejar um recurso com papéis de produto, engenharia e QA",
+      "code_review": "Fazer agentes de frontend, backend e revisão inspecionarem este código",
+      "options_review": "Explorar três opções de implementação e recomendar um caminho"
     }
   },
   "onboarding": {
-    "title": "Team setup",
-    "openTooltip": "Team setup",
+    "title": "Configuração da equipe",
+    "openTooltip": "Configuração da equipe",
     "run": {
-      "title": "Run team setup",
-      "description": "Send a setup prompt to this team. The leader will coordinate only assistants that are backed by connected user runtimes.",
-      "defaultPrompt": "Set up this team using the connected runtimes available now. Add only missing role agents with a matching connected runtime: Frontend Engineer, Backend Engineer, QA Engineer, and Product Manager. Ping each agent you add. If a role cannot be added, list it under Skipped with the missing runtime.",
-      "currentTeamLabel": "Current team will run this setup prompt",
-      "defaultNote": "This run uses the leader already configured on the current team.",
-      "promptRequired": "Enter a setup prompt first",
-      "started": "Setup prompt sent to the team",
-      "failed": "Failed to start team setup",
-      "action": "Run setup prompt"
+      "title": "Demonstrar modo de equipe",
+      "description": "Peça ao líder para adicionar agentes por papel e chamar cada um, deixando o fluxo da equipe visível.",
+      "defaultPrompt": "Configure uma equipe demo: adicione agentes disponíveis de Frontend, Backend, QA e Produto, depois chame cada um com seu papel. Ignore papéis sem runtime conectado.",
+      "currentTeamLabel": "O líder adicionará e orientará os colegas",
+      "defaultNote": "Somente runtimes conectados são usados. Papéis ausentes são reportados em vez de falhar silenciosamente.",
+      "promptRequired": "Insira um prompt de configuração primeiro",
+      "started": "Prompt de configuração enviado à equipe",
+      "failed": "Falha ao iniciar configuração da equipe",
+      "action": "Iniciar demo da equipe"
     }
   }
 }

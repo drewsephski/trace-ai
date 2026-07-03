@@ -33,6 +33,8 @@
     "noSupportedAgents": "Keine unterstützten Agenten installiert",
     "supportedAgentsHint": "Unterstützt derzeit Claude und Codex. Weitere Agenten folgen bald.",
     "leaderDesc": "Versteht deine Ziele und koordiniert Agenten zur Aufgabenerledigung",
+    "searchPlaceholder": "Assistenten suchen...",
+    "noSearchResults": "Keine Ergebnisse gefunden",
     "step": {
       "dispatch": "Teamleiter",
       "subAgents": "Unteragenten",
@@ -50,26 +52,26 @@
     "confirmContent": "Dieses Mitglied ist aktuell aktiv. Trotzdem entfernen?"
   },
   "emptyState": {
-    "subtitle": "Beschreibe dein Ziel und ich bringe das Team an die Arbeit",
+    "subtitle": "Beschreibe dein Ziel und ich koordiniere das Team",
     "suggestions": {
-      "debate": "Eine Debatte mit Agenten auf verschiedenen Seiten organisieren",
-      "interview": "Ein eingehendes Interview zwischen Agenten planen",
-      "expert_review": "Mehrere Experten das gleiche Problem analysieren lassen"
+      "feature_team": "Ein Feature mit Produkt-, Engineering- und QA-Rollen planen",
+      "code_review": "Frontend-, Backend- und Review-Agenten diese Codebasis prüfen lassen",
+      "options_review": "Drei Umsetzungsoptionen erkunden und einen Weg empfehlen"
     }
   },
   "onboarding": {
-    "title": "Team setup",
-    "openTooltip": "Team setup",
+    "title": "Team einrichten",
+    "openTooltip": "Team einrichten",
     "run": {
-      "title": "Run team setup",
-      "description": "Send a setup prompt to this team. The leader will coordinate only assistants that are backed by connected user runtimes.",
-      "defaultPrompt": "Set up this team using the connected runtimes available now. Add only missing role agents with a matching connected runtime: Frontend Engineer, Backend Engineer, QA Engineer, and Product Manager. Ping each agent you add. If a role cannot be added, list it under Skipped with the missing runtime.",
-      "currentTeamLabel": "Current team will run this setup prompt",
-      "defaultNote": "This run uses the leader already configured on the current team.",
-      "promptRequired": "Enter a setup prompt first",
-      "started": "Setup prompt sent to the team",
-      "failed": "Failed to start team setup",
-      "action": "Run setup prompt"
+      "title": "Teammodus demoen",
+      "description": "Bitte den Leiter, Rollenagenten hinzuzufügen und jeden anzupingen, damit der Teamfluss sichtbar wird.",
+      "defaultPrompt": "Richte ein Demo-Team ein: füge verfügbare Frontend-, Backend-, QA- und Produkt-Agenten hinzu und pinge jeden mit seiner Rolle an. Überspringe Rollen ohne verbundenen Runtime.",
+      "currentTeamLabel": "Der Leiter fügt Teammitglieder hinzu und briefed sie",
+      "defaultNote": "Es werden nur verbundene Runtimes genutzt. Fehlende Rollen werden gemeldet statt still zu scheitern.",
+      "promptRequired": "Gib zuerst einen Setup-Prompt ein",
+      "started": "Setup-Prompt an das Team gesendet",
+      "failed": "Team-Setup konnte nicht gestartet werden",
+      "action": "Teamdemo starten"
     }
   }
 }

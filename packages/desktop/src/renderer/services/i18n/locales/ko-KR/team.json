@@ -52,26 +52,26 @@
     "confirmContent": "이 멤버는 현재 활성 상태입니다. 강제 제거하시겠습니까?"
   },
   "emptyState": {
-    "subtitle": "목표를 알려주세요. 팀을 조율해서 완료하겠습니다",
+    "subtitle": "목표를 설명하면 팀을 조율하겠습니다",
     "suggestions": {
-      "debate": "서로 다른 입장을 가진 어시스턴트들로 토론 진행",
-      "interview": "어시스턴트 간 심층 인터뷰 기획",
-      "expert_review": "여러 전문가가 같은 문제를 분석"
+      "feature_team": "제품, 엔지니어링, QA 역할로 기능 계획하기",
+      "code_review": "프론트엔드, 백엔드, 리뷰어 에이전트가 코드베이스를 점검하기",
+      "options_review": "세 가지 구현 옵션을 살펴보고 하나를 추천하기"
     }
   },
   "onboarding": {
-    "title": "Team setup",
-    "openTooltip": "Team setup",
+    "title": "팀 설정",
+    "openTooltip": "팀 설정",
     "run": {
-      "title": "Run team setup",
-      "description": "Send a setup prompt to this team. The leader will coordinate only assistants that are backed by connected user runtimes.",
-      "defaultPrompt": "Set up this team using the connected runtimes available now. Add only missing role agents with a matching connected runtime: Frontend Engineer, Backend Engineer, QA Engineer, and Product Manager. Ping each agent you add. If a role cannot be added, list it under Skipped with the missing runtime.",
-      "currentTeamLabel": "Current team will run this setup prompt",
-      "defaultNote": "This run uses the leader already configured on the current team.",
-      "promptRequired": "Enter a setup prompt first",
-      "started": "Setup prompt sent to the team",
-      "failed": "Failed to start team setup",
-      "action": "Run setup prompt"
+      "title": "팀 모드 데모",
+      "description": "리더가 역할 에이전트를 추가하고 각각에게 핑을 보내 팀 흐름을 보여줍니다.",
+      "defaultPrompt": "데모 팀을 설정하세요. 사용 가능한 프론트엔드, 백엔드, QA, 제품 에이전트를 추가한 뒤 각 역할을 알려 주세요. 연결된 런타임이 없는 역할은 건너뛰세요.",
+      "currentTeamLabel": "리더가 팀원을 추가하고 역할을 안내합니다",
+      "defaultNote": "연결된 런타임만 사용합니다. 누락된 역할은 조용히 실패하지 않고 보고됩니다.",
+      "promptRequired": "먼저 설정 프롬프트를 입력하세요",
+      "started": "설정 프롬프트를 팀에 보냈습니다",
+      "failed": "팀 설정을 시작하지 못했습니다",
+      "action": "팀 데모 시작"
     }
   }
 }

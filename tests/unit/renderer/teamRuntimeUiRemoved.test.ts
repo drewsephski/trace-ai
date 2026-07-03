@@ -18,15 +18,12 @@ describe('team onboarding default preference', () => {
   it('uses a brief general team setup prompt for the onboarding tour', () => {
     const prompt = enUSTeamLocale.onboarding.run.defaultPrompt;
 
-    expect(prompt).toContain('Set up this team');
-    expect(prompt).toContain('connected runtimes available now');
-    expect(prompt).toContain('Add only missing role agents with a matching connected runtime');
-    expect(prompt).toContain('Frontend Engineer');
-    expect(prompt).toContain('Backend Engineer');
-    expect(prompt).toContain('QA Engineer');
-    expect(prompt).toContain('Product Manager');
-    expect(prompt).toContain('Ping each agent you add');
-    expect(prompt).toContain('Skipped');
+    expect(prompt).toContain('Set up a demo team');
+    expect(prompt).toContain('Frontend, Backend, QA, and Product agents');
+    expect(prompt).toContain('ping each with its role');
+    expect(prompt).toContain('Skip roles without a connected runtime');
+    expect(prompt.length).toBeLessThan(160);
+    expect(prompt).not.toContain('Add only missing role agents with a matching connected runtime');
     expect(prompt).not.toContain('do not use Aion CLI or aionrs');
     expect(prompt).not.toContain('spawned, pinged, and skipped');
     expect(prompt).not.toContain('settings modal');

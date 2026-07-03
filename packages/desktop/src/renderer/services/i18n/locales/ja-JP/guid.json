@@ -13,5 +13,10 @@
     "specifyWorkspace": "プロジェクトフォルダを選択",
     "searchPlaceholder": "プロジェクトを検索…",
     "noProject": "プロジェクトなし"
+  },
+  "teamHint": {
+    "title": "複数のエージェントが必要ですか？",
+    "description": "計画、実装、レビュー、並行調査が必要なタスクではチームを作成できます。",
+    "action": "チームを作成"
   }
 }
