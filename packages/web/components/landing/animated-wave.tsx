@@ -15,19 +15,33 @@ export function AnimatedWave() {
 
     const chars = '·∘○◯◌●◉';
     let time = 0;
+    let isVisible = true;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resize();
     window.addEventListener('resize', resize);
 
+    const observer = new IntersectionObserver(([entry]) => {
+      isVisible = entry?.isIntersecting !== false;
+      if (isVisible && !frameRef.current && !reduceMotion) {
+        frameRef.current = requestAnimationFrame(render);
+      }
+    });
+    observer.observe(canvas);
+
     const render = () => {
+      frameRef.current = 0;
+      if (reduceMotion || !isVisible) {
+        return;
+      }
       const rect = canvas.getBoundingClientRect();
       ctx.clearRect(0, 0, rect.width, rect.height);
 
@@ -63,10 +77,13 @@ export function AnimatedWave() {
       frameRef.current = requestAnimationFrame(render);
     };
 
-    render();
+    if (!reduceMotion) {
+      render();
+    }
 
     return () => {
       window.removeEventListener('resize', resize);
+      observer.disconnect();
       cancelAnimationFrame(frameRef.current);
     };
   }, []);

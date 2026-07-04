@@ -99,12 +99,18 @@ type ConversationListSyncSnapshot = {
   conversations: TChatConversation[];
   generatingConversationIds: Set<string>;
   completionUnreadConversationIds: Set<string>;
+  hasMore: boolean;
+  isLoadingMore: boolean;
 };
 
 const listeners = new Set<() => void>();
+const CONVERSATION_PAGE_SIZE = 80;
 
 let isStoreInitialized = false;
 let conversationsState: TChatConversation[] = [];
+let nextCursorState: string | undefined;
+let hasMoreState = false;
+let isLoadingMoreState = false;
 let generatingConversationIdsState = new Set<string>();
 let completionUnreadConversationIdsState = new Set<string>();
 let completedConversationIdsState = new Set<string>();
@@ -114,6 +120,8 @@ let snapshotState: ConversationListSyncSnapshot = {
   conversations: conversationsState,
   generatingConversationIds: generatingConversationIdsState,
   completionUnreadConversationIds: completionUnreadConversationIdsState,
+  hasMore: hasMoreState,
+  isLoadingMore: isLoadingMoreState,
 };
 
 const emitStoreChange = () => {
@@ -121,6 +129,8 @@ const emitStoreChange = () => {
     conversations: conversationsState,
     generatingConversationIds: generatingConversationIdsState,
     completionUnreadConversationIds: completionUnreadConversationIdsState,
+    hasMore: hasMoreState,
+    isLoadingMore: isLoadingMoreState,
   };
   listeners.forEach((listener) => listener());
 };
@@ -134,37 +144,96 @@ const subscribeConversationListSync = (listener: () => void) => {
 
 const getConversationListSyncSnapshot = (): ConversationListSyncSnapshot => snapshotState;
 
+export const isVisibleConversation = (conv: TChatConversation): boolean => {
+  const extra = conv.extra as { is_health_check?: boolean; team_id?: string; teamId?: string } | undefined;
+  return extra?.is_health_check !== true && !extra?.team_id && !extra?.teamId;
+};
+
+export const mergeConversations = (
+  previous: TChatConversation[],
+  incoming: TChatConversation[],
+  mode: 'replace' | 'append'
+): TChatConversation[] => {
+  const merged = mode === 'append' ? [...previous] : [];
+  const ids = new Set(merged.map((conversation) => conversation.id));
+  incoming.forEach((conversation) => {
+    if (!ids.has(conversation.id)) {
+      ids.add(conversation.id);
+      merged.push(conversation);
+    }
+  });
+  return merged;
+};
+
 const refreshConversations = () => {
+  isLoadingMoreState = true;
+  emitStoreChange();
   void ipcBridge.database.getUserConversations
-    .invoke({ limit: 10000 })
+    .invoke({ limit: CONVERSATION_PAGE_SIZE })
     .then((result) => {
       const items = result?.items;
       if (items && Array.isArray(items)) {
-        const filteredData = items.filter((conv) => {
-          // Legacy rows from the pre-provider-probe health check flow are hidden
-          // from normal history. New health checks must not create conversations.
-          const extra = conv.extra as { is_health_check?: boolean; team_id?: string; teamId?: string } | undefined;
-          return extra?.is_health_check !== true && !extra?.team_id && !extra?.teamId;
-        });
-        conversationsState = filteredData;
+        conversationsState = items.filter(isVisibleConversation);
         // Use ALL conversation IDs (including team/legacy health-check rows) so the
         // responseStream listener recognises them as known and doesn't
         // trigger an infinite refreshConversations loop.
         conversation_idsState = new Set(items.map((conversation) => conversation.id));
+        nextCursorState = items.at(-1)?.id;
+        hasMoreState = result.has_more;
+        isLoadingMoreState = false;
         emitStoreChange();
         return;
       }
 
       conversationsState = [];
       conversation_idsState = new Set();
+      nextCursorState = undefined;
+      hasMoreState = false;
+      isLoadingMoreState = false;
       emitStoreChange();
     })
     .catch((error) => {
       console.error('[WorkspaceGroupedHistory] Failed to load conversations:', error);
       conversationsState = [];
       conversation_idsState = new Set();
+      nextCursorState = undefined;
+      hasMoreState = false;
+      isLoadingMoreState = false;
       emitStoreChange();
     });
+};
+
+const loadMoreConversations = async (): Promise<boolean> => {
+  if (isLoadingMoreState || !hasMoreState || !nextCursorState) {
+    return false;
+  }
+
+  isLoadingMoreState = true;
+  emitStoreChange();
+  try {
+    const result = await ipcBridge.database.getUserConversations.invoke({
+      cursor: nextCursorState,
+      limit: CONVERSATION_PAGE_SIZE,
+    });
+    const items = result?.items;
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      hasMoreState = false;
+      nextCursorState = undefined;
+      return false;
+    }
+
+    conversationsState = mergeConversations(conversationsState, items.filter(isVisibleConversation), 'append');
+    conversation_idsState = new Set([...conversation_idsState, ...items.map((conversation) => conversation.id)]);
+    nextCursorState = items.at(-1)?.id;
+    hasMoreState = result.has_more;
+    return true;
+  } catch (error) {
+    console.error('[WorkspaceGroupedHistory] Failed to load more conversations:', error);
+    return false;
+  } finally {
+    isLoadingMoreState = false;
+    emitStoreChange();
+  }
 };
 
 const markGenerating = (conversation_id: string) => {
@@ -305,11 +374,12 @@ export const useConversationListSync = () => {
     initializeConversationListSyncStore();
   }, []);
 
-  const { conversations, generatingConversationIds, completionUnreadConversationIds } = useSyncExternalStore(
-    subscribeConversationListSync,
-    getConversationListSyncSnapshot,
-    getConversationListSyncSnapshot
-  );
+  const { conversations, generatingConversationIds, completionUnreadConversationIds, hasMore, isLoadingMore } =
+    useSyncExternalStore(
+      subscribeConversationListSync,
+      getConversationListSyncSnapshot,
+      getConversationListSyncSnapshot
+    );
 
   const clearCompletionUnread = useCallback((conversation_id: string) => {
     clearCompletionUnreadState(conversation_id);
@@ -335,6 +405,9 @@ export const useConversationListSync = () => {
 
   return {
     conversations,
+    hasMore,
+    isLoadingMore,
+    loadMoreConversations,
     isConversationGenerating,
     hasCompletionUnread,
     clearCompletionUnread,

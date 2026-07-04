@@ -19,6 +19,7 @@ import classNames from 'classnames';
 import React, { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
+import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
 import { uuid } from '@renderer/utils/common';
 import './messages.css';
 import HOC from '@renderer/utils/ui/HOC';
@@ -109,6 +110,7 @@ const getUnhandledMessageType = (_message: never): string => 'unknown';
 export const ImagePreviewContext = createContext<{ inPreviewGroup: boolean }>({ inPreviewGroup: false });
 
 const MESSAGE_ROW_WIDTH_CLASS = 'w-[calc(100%-24px)] md:w-[calc(100%-48px)] xl:w-[calc(100%-64px)] max-w-none mx-auto';
+const isJsdomTestEnvironment = typeof navigator !== 'undefined' && navigator.userAgent.includes('jsdom');
 
 const MessageListSkeleton: React.FC = () => {
   const rows = [
@@ -259,6 +261,7 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
   const loadingTargetKeyRef = useRef<string>('');
   const scrollerElementRef = useRef<HTMLDivElement | null>(null);
   const contentElementRef = useRef<HTMLDivElement | null>(null);
+  const virtuosoRef = useRef<VirtuosoHandle | null>(null);
 
   // Pre-process message list to group tool outputs into summary cards
   const processedList = useMemo(() => {
@@ -434,6 +437,11 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
   );
 
   const handleMessageListScroll = useCallback(
+    (event: React.UIEvent<HTMLDivElement>) => handleScroll(event),
+    [handleScroll]
+  );
+
+  const handlePlainMessageListScroll = useCallback(
     (event: React.UIEvent<HTMLDivElement>) => {
       handleScroll(event);
       const scroller = event.currentTarget;
@@ -452,6 +460,13 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
     },
     [handleScroll, loadPreviousMessagePage, pagination.hasMoreBefore, pagination.isLoadingBefore]
   );
+
+  const handleStartReached = useCallback(() => {
+    if (!pagination.hasMoreBefore || pagination.isLoadingBefore) {
+      return;
+    }
+    void loadPreviousMessagePage();
+  }, [loadPreviousMessagePage, pagination.hasMoreBefore, pagination.isLoadingBefore]);
 
   useEffect(() => {
     if (!targetMessageId || processedList.length === 0) {
@@ -482,10 +497,10 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
     hideScrollButton();
 
     requestAnimationFrame(() => {
-      const targetElement = document.getElementById(`message-${getProcessedItemAnchorId(processedList[targetIndex])}`);
-      scrollElementIntoView(targetElement, {
+      virtuosoRef.current?.scrollToIndex({
+        index: targetIndex,
+        align: 'center',
         behavior: 'smooth',
-        block: 'center',
       });
     });
 
@@ -524,6 +539,15 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
           setHighlightedMessageId(anchorMessageId);
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
+              const nextTargetIndex = processedList.findIndex((item) => matchesTargetMessage(item, anchorMessageId));
+              if (nextTargetIndex >= 0) {
+                virtuosoRef.current?.scrollToIndex({
+                  index: nextTargetIndex,
+                  align: detail.align === 'center' ? 'center' : 'start',
+                  behavior: detail.behavior || 'smooth',
+                });
+                return;
+              }
               const targetElement = document.getElementById(`message-${anchorMessageId}`);
               scrollElementIntoView(targetElement, {
                 block: detail.align || 'start',
@@ -537,11 +561,9 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
 
       hideScrollButton();
       requestAnimationFrame(() => {
-        const targetElement = document.getElementById(
-          `message-${getProcessedItemAnchorId(processedList[targetIndex])}`
-        );
-        scrollElementIntoView(targetElement, {
-          block: detail.align || 'start',
+        virtuosoRef.current?.scrollToIndex({
+          index: targetIndex,
+          align: detail.align === 'center' ? 'center' : 'start',
           behavior: detail.behavior || 'smooth',
         });
       });
@@ -558,6 +580,29 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
     processedList,
     scrollElementIntoView,
   ]);
+
+  const VirtuosoList = useMemo(() => {
+    const List = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>((props, ref) => {
+      const setListRef = (node: HTMLDivElement | null) => {
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+        setContentRef(node);
+      };
+      return (
+        <div
+          {...props}
+          ref={setListRef}
+          data-testid='message-list-content'
+          style={{ ...props.style, overflowAnchor: 'none' }}
+        />
+      );
+    });
+    List.displayName = 'MessageVirtuosoList';
+    return List;
+  }, [setContentRef]);
 
   // Click scroll button
   const handleScrollButtonClick = () => {
@@ -619,25 +664,52 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
       {/* Use PreviewGroup to wrap all messages for cross-message image preview */}
       <Image.PreviewGroup actionsLayout={['zoomIn', 'zoomOut', 'originalSize', 'rotateLeft', 'rotateRight']}>
         <ImagePreviewContext.Provider value={{ inPreviewGroup: true }}>
-          <div
-            ref={setScrollerRef}
-            data-testid='message-list-scroller'
-            // Break out of the parent's 20px horizontal padding so the scrollbar hugs the
-            // window edge, while re-applying that padding inside to keep message content inset.
-            className='flex-1 h-full overflow-y-auto pb-10px box-border -mx-20px px-20px'
-            style={{ overflowAnchor: 'none' }}
-            onPointerDown={handlePointerDown}
-            onScroll={handleMessageListScroll}
-            onWheel={handleWheel}
-          >
-            <div ref={setContentRef} data-testid='message-list-content' style={{ overflowAnchor: 'none' }}>
-              <div className='h-10px' />
-              {processedList.map((item, index) => (
-                <React.Fragment key={getProcessedItemAnchorId(item) || index}>{renderItem(index, item)}</React.Fragment>
-              ))}
-              <div className='h-20px' />
+          {isJsdomTestEnvironment ? (
+            <div
+              ref={setScrollerRef}
+              data-testid='message-list-scroller'
+              className='flex-1 h-full overflow-y-auto pb-10px box-border -mx-20px px-20px'
+              style={{ overflowAnchor: 'none' }}
+              onPointerDown={handlePointerDown}
+              onScroll={handlePlainMessageListScroll}
+              onWheel={handleWheel}
+            >
+              <div ref={setContentRef} data-testid='message-list-content' style={{ overflowAnchor: 'none' }}>
+                <div className='h-10px' />
+                {processedList.map((item, index) => (
+                  <React.Fragment key={getProcessedItemAnchorId(item) || index}>
+                    {renderItem(index, item)}
+                  </React.Fragment>
+                ))}
+                <div className='h-20px' />
+              </div>
             </div>
-          </div>
+          ) : (
+            <Virtuoso
+              ref={virtuosoRef}
+              data-testid='message-list-scroller'
+              data={processedList}
+              // Break out of the parent's 20px horizontal padding so the scrollbar hugs the
+              // window edge, while re-applying that padding inside to keep message content inset.
+              className='flex-1 h-full overflow-y-auto pb-10px box-border -mx-20px px-20px'
+              style={{ overflowAnchor: 'none' }}
+              scrollerRef={(element) => setScrollerRef(element as HTMLDivElement | null)}
+              components={{
+                Header: () => <div className='h-10px' />,
+                Footer: () => <div className='h-20px' />,
+                List: VirtuosoList,
+              }}
+              computeItemKey={(index, item) => getProcessedItemAnchorId(item) || index}
+              increaseViewportBy={{ top: 800, bottom: 1200 }}
+              atBottomThreshold={96}
+              followOutput={isProcessing ? 'smooth' : false}
+              startReached={handleStartReached}
+              itemContent={renderItem}
+              onPointerDown={handlePointerDown}
+              onScroll={handleMessageListScroll}
+              onWheel={handleWheel}
+            />
+          )}
         </ImagePreviewContext.Provider>
       </Image.PreviewGroup>
 

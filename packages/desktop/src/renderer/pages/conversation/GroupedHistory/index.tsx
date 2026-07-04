@@ -114,6 +114,9 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
     expandedWorkspaces,
     pinnedConversations,
     timelineSections,
+    hasMore,
+    isLoadingMore,
+    loadMoreConversations,
     handleToggleWorkspace,
   } = useConversations();
 
@@ -647,6 +650,21 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
                   )}
                 </div>
               ))}
+          </div>
+        )}
+        {hasMore && (
+          <div className='px-12px py-8px'>
+            <Button
+              size='mini'
+              type='secondary'
+              long
+              loading={isLoadingMore}
+              onClick={() => {
+                void loadMoreConversations();
+              }}
+            >
+              {t('common.loadMore', { defaultValue: 'Load more' })}
+            </Button>
           </div>
         )}
       </div>

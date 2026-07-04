@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import SettingsPageWrapper from './components/SettingsPageWrapper';
 import TalkToButlerButton from '@/renderer/components/base/TalkToButlerButton';
+import { invalidateAvailableSkills } from '@/renderer/hooks/useAvailableSkills';
 import { buildSkillImportNotice, getSkillImportErrorMessage } from './skillImportMessages';
 
 // Skill 信息类型 / Skill info type
@@ -219,6 +220,7 @@ const SkillsHubSettings: React.FC<SkillsHubSettingsProps> = ({ withWrapper = tru
       }
       if (notice.importedNames.length > 0) {
         setSearchQuery('');
+        await invalidateAvailableSkills();
         void fetchData();
       } else if (notice.type !== 'success') {
         void fetchData();
@@ -233,6 +235,7 @@ const SkillsHubSettings: React.FC<SkillsHubSettingsProps> = ({ withWrapper = tru
     try {
       await ipcBridge.fs.deleteSkill.invoke({ skill_name: skillName });
       Message.success(t('settings.skillsHub.deleteSuccess', { defaultValue: 'Skill deleted' }));
+      await invalidateAvailableSkills();
       void fetchData();
     } catch (error) {
       console.error('Failed to delete skill:', error);

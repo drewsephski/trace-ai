@@ -19,7 +19,7 @@ import ChannelTelegramLogo from '@/renderer/assets/channel-logos/telegram.svg';
 import ChannelWecomLogo from '@/renderer/assets/channel-logos/wecom.svg';
 import ChannelWeixinLogo from '@/renderer/assets/channel-logos/weixin.svg';
 import { isElectronDesktop } from '@/renderer/utils/platform';
-import { Button, Form, Input, Message, Switch, Tabs, Tooltip } from '@arco-design/web-react';
+import { Button, Form, Input, Message, Modal, Switch, Tabs, Tooltip } from '@arco-design/web-react';
 import { CheckOne, Communication, Copy, Earth, EditTwo, Refresh } from '@icon-park/react';
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -66,6 +66,11 @@ const QRCodeSVGLazy = React.lazy(async () => {
 const DESKTOP_WEBUI_ENABLED_KEY = 'webui.desktop.enabled';
 const DESKTOP_WEBUI_ALLOW_REMOTE_KEY = 'webui.desktop.allowRemote';
 const DEFAULT_ADMIN_USERNAME = 'Drew';
+
+const formatExpiresAt = (timestamp: number) => {
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+};
 
 /**
  * WebUI 设置内容组件
@@ -299,6 +304,22 @@ const WebuiModalContent: React.FC = () => {
   // 处理允许远程访问切换 / Handle allow remote toggle
   // 需要重启服务器才能更改绑定地址 / Need to restart server to change binding address
   const handleAllowRemoteChange = async (checked: boolean) => {
+    if (checked && !allowRemotePreference) {
+      const confirmed = await new Promise<boolean>((resolve) => {
+        Modal.confirm({
+          title: t('settings.webui.allowRemoteConfirmTitle'),
+          content: t('settings.webui.allowRemoteConfirmContent'),
+          okText: t('common.confirm'),
+          cancelText: t('common.cancel'),
+          onOk: () => resolve(true),
+          onCancel: () => resolve(false),
+        });
+      });
+      if (!confirmed) {
+        return;
+      }
+    }
+
     // 保存原始值用于回滚 / Save original value for rollback
     const previousAllowRemote = allowRemotePreference;
     setAllowRemotePreference(checked);
@@ -535,12 +556,6 @@ const WebuiModalContent: React.FC = () => {
     }
   }, [status?.allowRemote, status?.running]);
 
-  // 格式化过期时间 / Format expiration time
-  const formatExpiresAt = (timestamp: number) => {
-    const date = new Date(timestamp);
-    return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  };
-
   // 获取实际密码 / Get actual password
   const actualPassword = status?.initialPassword || cachedPassword;
   // 获取显示的密码 / Get display password
@@ -660,11 +675,11 @@ const WebuiModalContent: React.FC = () => {
           <PreferenceRow
             label={t('settings.webui.allowRemote')}
             description={
-              <span className='text-t-secondary'>
-                {t('settings.webui.allowRemoteDesc')}
-                {'  '}
+              <span className='text-t-secondary flex flex-col gap-2px'>
+                <span>{t('settings.webui.allowRemoteDesc')}</span>
+                <span className='text-warning'>{t('settings.webui.allowRemoteLanOnlyWarning')}</span>
                 <button
-                  className='text-primary hover:underline cursor-pointer bg-transparent border-none p-0 text-12px'
+                  className='self-start text-primary hover:underline cursor-pointer bg-transparent border-none p-0 text-12px'
                   onClick={() =>
                     void talkToButler({
                       prompt: t('settings.talkToButler.prompt.setupRemote', {
@@ -739,6 +754,7 @@ const WebuiModalContent: React.FC = () => {
               <div className='border-t border-line my-12px' />
               <div className='text-14px font-500 mb-4px text-t-primary'>{t('settings.webui.qrLogin')}</div>
               <div className='text-12px text-t-tertiary mb-12px'>{t('settings.webui.qrLoginHint')}</div>
+              <div className='text-12px text-warning mb-12px'>{t('settings.webui.qrExpiryHint')}</div>
 
               <div className='flex flex-col items-center gap-12px'>
                 {/* 二维码显示区域 / QR Code display area */}

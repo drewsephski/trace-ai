@@ -24,6 +24,7 @@ import { useGuidModelSelection } from './hooks/useGuidModelSelection';
 import { useGuidSend } from './hooks/useGuidSend';
 import { useTypewriterPlaceholder } from './hooks/useTypewriterPlaceholder';
 import { ensureBackendMcpCatalog } from '@/renderer/hooks/mcp/catalog';
+import { useAvailableSkills } from '@/renderer/hooks/useAvailableSkills';
 import { resolveGuidAssistantDefaults } from './utils/assistantDefaults';
 import {
   readLastProviderModelPreference,
@@ -70,21 +71,18 @@ const GuidPage: React.FC = () => {
   const [guidEnabledSkills, setGuidEnabledSkills] = useState<string[] | undefined>(undefined);
   const [availableMcpServers, setAvailableMcpServers] = useState<IMcpServer[]>([]);
   const [guidSelectedMcpServerIds, setGuidSelectedMcpServerIds] = useState<string[] | undefined>(undefined);
+  const { data: availableSkillsData } = useAvailableSkills();
 
   useEffect(() => {
-    ipcBridge.fs.listAvailableSkills
-      .invoke()
-      .then((availableSkills) => {
-        setAllSkills(
-          availableSkills.map((s) => ({
-            name: s.name,
-            description: s.description,
-            isAuto: s.source === 'builtin' && s.is_auto_inject,
-          }))
-        );
-      })
-      .catch(() => setAllSkills([]));
-  }, []);
+    const availableSkills = Array.isArray(availableSkillsData) ? availableSkillsData : [];
+    setAllSkills(
+      availableSkills.map((s) => ({
+        name: s.name,
+        description: s.description,
+        isAuto: s.source === 'builtin' && s.is_auto_inject,
+      }))
+    );
+  }, [availableSkillsData]);
 
   useEffect(() => {
     void ensureBackendMcpCatalog()

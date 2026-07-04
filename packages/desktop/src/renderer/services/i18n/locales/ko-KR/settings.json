@@ -1210,5 +1210,9 @@
       "setupRemote": "휴대폰이나 외부에서 Trace를 열 수 있도록 원격 접속을 설정해 주세요.",
       "diagnose": "Trace 사용 중 문제가 발생했습니다. 진단을 도와주세요.\n\n[모듈] {{module}}\n[문제 설명] {{description}}\n[첨부] 입력창의 스크린샷 참조.\n\n원인을 진단하고 해결 방법을 알려주세요."
     }
-  }
+  },
+  "webui.allowRemoteLanOnlyWarning": "LAN/VPN only: WebUI rejects direct public-internet clients, but you should still avoid exposing this port publicly.",
+  "webui.allowRemoteConfirmTitle": "Enable LAN remote access?",
+  "webui.allowRemoteConfirmContent": "Remote WebUI is intended for trusted private networks or VPNs only. Do not expose this port directly to the public internet.",
+  "webui.qrExpiryHint": "QR login links expire at the time shown below; copied QR links stop working after that time."
 }

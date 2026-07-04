@@ -4,15 +4,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ipcBridge } from '@/common';
 import type { TChatConversation } from '@/common/config/storage';
+import { useAvailableSkills } from '@/renderer/hooks/useAvailableSkills';
 import { iconColors } from '@/renderer/styles/colors';
 import { Popover } from '@arco-design/web-react';
 import { Lightning } from '@icon-park/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import useSWR from 'swr';
 
 type ConversationSkillsIndicatorProps = {
   conversation: TChatConversation | undefined;
@@ -29,9 +28,7 @@ const ConversationSkillsIndicator: React.FC<ConversationSkillsIndicatorProps> = 
 
   const names = (conversation?.extra as { skills?: string[] } | undefined)?.skills ?? [];
 
-  const { data: skillIndex } = useSWR(names.length > 0 ? 'skills-index' : null, () =>
-    ipcBridge.fs.listAvailableSkills.invoke()
-  );
+  const { data: skillIndex } = useAvailableSkills(names.length > 0);
 
   if (names.length === 0) return null;
 

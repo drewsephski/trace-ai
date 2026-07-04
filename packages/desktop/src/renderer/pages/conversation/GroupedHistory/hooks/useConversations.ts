@@ -18,6 +18,9 @@ export const useConversations = () => {
   const { id } = useParams();
   const {
     conversations,
+    hasMore,
+    isLoadingMore,
+    loadMoreConversations,
     isConversationGenerating,
     hasCompletionUnread,
     clearCompletionUnread,
@@ -121,6 +124,9 @@ export const useConversations = () => {
 
   return {
     conversations,
+    hasMore,
+    isLoadingMore,
+    loadMoreConversations,
     isConversationGenerating,
     hasCompletionUnread,
     expandedWorkspaces,

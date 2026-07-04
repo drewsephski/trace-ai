@@ -53,6 +53,7 @@ const constVoid = (): void => undefined;
 const MAX_SINGLE_LINE_CHARACTERS = 800;
 const BTW_COMMAND_RE = /^\/btw(?:\s+([\s\S]*))?$/i;
 const AT_FILE_HIGHLIGHT_COLOR = theme.Color.PrimaryColor;
+const AT_FILE_SEARCH_CACHE_LIMIT = 50;
 
 const getSelectedItemMatchKeys = (item: FileSelectionItem): string[] => {
   if (typeof item === 'string') {
@@ -251,6 +252,7 @@ const SendBox: React.FC<{
   const selectedItemByPathRef = useRef<Map<string, FileSelectionItem>>(new Map());
   const suppressedExternalAppendPathsRef = useRef<Set<string>>(new Set());
   const fetchedAtFileSessionKeyRef = useRef<string | null>(null);
+  const atFileSearchCacheRef = useRef<Map<string, FileOrFolderItem[]>>(new Map());
   const highlightScrollRef = useRef<HTMLDivElement>(null);
 
   // Listen for reply events from message actions
@@ -405,8 +407,8 @@ const SendBox: React.FC<{
     if (!conversationContext?.workspace || !activeAtFileQuery) {
       return null;
     }
-    return `${conversationContext.workspace}:${activeAtFileQuery.start}`;
-  }, [activeAtFileQuery, conversationContext?.workspace]);
+    return `${conversationContext.workspace}:${conversationContext.conversation_id}:${activeAtFileQuery.start}:${activeAtFileQuery.query}`;
+  }, [activeAtFileQuery, conversationContext?.conversation_id, conversationContext?.workspace]);
   const allAtFileQueries = useMemo(() => getAllAtFileQueries(input), [input]);
   const deferredAtFileQuery = useDeferredValue(activeAtFileQuery?.query ?? '');
   const inputHistory = useMemo(
@@ -683,18 +685,50 @@ const SendBox: React.FC<{
     fetchedAtFileSessionKeyRef.current = atFileSessionKey;
     setWorkspaceMentionLoading(true);
 
-    void ipcBridge.fs.listWorkspaceFiles
-      .invoke({ root: conversationContext.workspace })
+    const query = activeAtFileQuery.query.trim();
+    if (!query) {
+      setWorkspaceMentionItems([]);
+      setWorkspaceMentionLoading(false);
+      return;
+    }
+
+    const cacheKey = `${conversationContext.conversation_id}:${conversationContext.workspace}:${query.toLowerCase()}`;
+    const cached = atFileSearchCacheRef.current.get(cacheKey);
+    if (cached) {
+      setWorkspaceMentionItems(cached);
+      setWorkspaceMentionLoading(false);
+      return;
+    }
+
+    void ipcBridge.conversation.getWorkspace
+      .invoke({
+        conversation_id: conversationContext.conversation_id,
+        workspace: conversationContext.workspace,
+        path: conversationContext.workspace,
+        search: query,
+      })
       .then((result) => {
         if (cancelled) {
           return;
         }
-        const files = result.map((item) => ({
-          path: item.fullPath,
-          name: item.name,
-          isFile: true,
-          relativePath: item.relativePath || undefined,
-        }));
+        const root = result[0];
+        const children = root?.children ?? result;
+        const files = children
+          .filter((item) => item.isFile)
+          .slice(0, 100)
+          .map((item) => ({
+            path: item.fullPath,
+            name: item.name,
+            isFile: true,
+            relativePath: item.relativePath || undefined,
+          }));
+        atFileSearchCacheRef.current.set(cacheKey, files);
+        if (atFileSearchCacheRef.current.size > AT_FILE_SEARCH_CACHE_LIMIT) {
+          const firstKey = atFileSearchCacheRef.current.keys().next().value;
+          if (firstKey) {
+            atFileSearchCacheRef.current.delete(firstKey);
+          }
+        }
         setWorkspaceMentionItems(files);
       })
       .catch((error) => {
@@ -713,7 +747,13 @@ const SendBox: React.FC<{
     return () => {
       cancelled = true;
     };
-  }, [atFileSessionKey, conversationContext?.workspace, isAtFileMenuOpen]);
+  }, [
+    activeAtFileQuery,
+    atFileSessionKey,
+    conversationContext?.conversation_id,
+    conversationContext?.workspace,
+    isAtFileMenuOpen,
+  ]);
 
   useEffect(() => {
     if (!activeAtFileTokenKey) {

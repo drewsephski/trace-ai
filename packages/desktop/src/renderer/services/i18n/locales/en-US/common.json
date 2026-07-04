@@ -137,5 +137,6 @@
   "unit": {
     "minute_short": "m",
     "second_short": "s"
-  }
+  },
+  "loadMore": "Load more"
 }

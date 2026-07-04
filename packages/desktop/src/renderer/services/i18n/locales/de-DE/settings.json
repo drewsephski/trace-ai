@@ -1151,5 +1151,9 @@
       "setupRemote": "Hilf mir, den Fernzugriff einzurichten, damit ich Trace vom Handy oder über das Internet öffnen kann.",
       "diagnose": "Ich habe ein Problem mit Trace, hilf mir bei der Diagnose.\n\n[Modul] {{module}}\n[Beschreibung] {{description}}\n[Anhänge] siehe die Screenshots im Eingabefeld.\n\nBitte diagnostiziere die Ursache und sag mir, wie ich es behebe."
     }
-  }
+  },
+  "webui.allowRemoteLanOnlyWarning": "LAN/VPN only: WebUI rejects direct public-internet clients, but you should still avoid exposing this port publicly.",
+  "webui.allowRemoteConfirmTitle": "Enable LAN remote access?",
+  "webui.allowRemoteConfirmContent": "Remote WebUI is intended for trusted private networks or VPNs only. Do not expose this port directly to the public internet.",
+  "webui.qrExpiryHint": "QR login links expire at the time shown below; copied QR links stop working after that time."
 }

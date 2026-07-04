@@ -9,6 +9,7 @@ import type {
   SkillInfo,
 } from '@/renderer/pages/settings/AssistantSettings/types';
 import { ensureBackendMcpCatalog } from '@/renderer/hooks/mcp/catalog';
+import { invalidateAvailableSkills } from '@/renderer/hooks/useAvailableSkills';
 import { getSkillImportErrorMessage } from '@/renderer/pages/settings/skillImportMessages';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -394,6 +395,7 @@ export const useAssistantEditor = ({
         }
 
         if (skillsToImport.length > 0) {
+          await invalidateAvailableSkills();
           const skillsList = await ipcBridge.fs.listAvailableSkills.invoke();
           setAvailableSkills(skillsList);
         }

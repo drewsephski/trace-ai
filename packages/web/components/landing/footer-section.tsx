@@ -1,5 +1,3 @@
-'use client';
-
 import { ArrowUpRight } from 'lucide-react';
 import { AnimatedWave } from './animated-wave';
 import { drewGithubProfile, footerLinks, githubRepo, releasePage } from '@/lib/landing-content';

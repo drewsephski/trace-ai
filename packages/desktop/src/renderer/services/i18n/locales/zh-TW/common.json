@@ -133,5 +133,6 @@
   "unit": {
     "minute_short": "分",
     "second_short": "秒"
-  }
+  },
+  "loadMore": "Load more"
 }

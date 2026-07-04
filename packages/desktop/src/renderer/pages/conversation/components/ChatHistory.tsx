@@ -20,6 +20,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLayoutContext } from '@/renderer/hooks/context/LayoutContext';
+import { Virtuoso } from 'react-virtuoso';
 
 const useTimeline = () => {
   const { t } = useTranslation();
@@ -68,6 +69,9 @@ const ChatHistory: React.FC<{ onSessionClick?: () => void; collapsed?: boolean }
   const layout = useLayoutContext();
   const isMobile = layout?.isMobile ?? false;
   const [chatHistory, setChatHistory] = useState<TChatConversation[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | undefined>();
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState<string>('');
   const { id } = useParams();
@@ -105,29 +109,75 @@ const ChatHistory: React.FC<{ onSessionClick?: () => void; collapsed?: boolean }
   useEffect(() => {
     const refresh = () => {
       // Get conversations from database instead of file storage
+      setLoadingMore(true);
       ipcBridge.database.getUserConversations
-        .invoke({ limit: 10000 })
+        .invoke({ limit: 80 })
         .then((result) => {
           const items = result?.items;
           if (items && Array.isArray(items) && items.length > 0) {
             const sortedHistory = items.toSorted((a, b) => getActivityTime(b) - getActivityTime(a));
             setChatHistory(sortedHistory);
+            setNextCursor(items.at(-1)?.id);
+            setHasMore(result.has_more);
           } else {
             setChatHistory([]);
+            setNextCursor(undefined);
+            setHasMore(false);
           }
         })
         .catch((error) => {
           console.error('[ChatHistory] Failed to load conversations from database:', error);
           setChatHistory([]);
+          setNextCursor(undefined);
+          setHasMore(false);
+        })
+        .finally(() => {
+          setLoadingMore(false);
         });
     };
     refresh();
     return addEventListener('chat.history.refresh', refresh);
   }, [isConversation]);
 
-  const handleRemoveConversation = (id: string) => {
+  const loadMoreHistory = () => {
+    if (!hasMore || loadingMore || !nextCursor) {
+      return;
+    }
+    setLoadingMore(true);
+    ipcBridge.database.getUserConversations
+      .invoke({ cursor: nextCursor, limit: 80 })
+      .then((result) => {
+        const items = result?.items;
+        if (!items || !Array.isArray(items) || items.length === 0) {
+          setHasMore(false);
+          setNextCursor(undefined);
+          return;
+        }
+        setChatHistory((current) => {
+          const seen = new Set(current.map((conversation) => conversation.id));
+          const merged = [...current];
+          items.forEach((conversation) => {
+            if (!seen.has(conversation.id)) {
+              seen.add(conversation.id);
+              merged.push(conversation);
+            }
+          });
+          return merged.toSorted((a, b) => getActivityTime(b) - getActivityTime(a));
+        });
+        setNextCursor(items.at(-1)?.id);
+        setHasMore(result.has_more);
+      })
+      .catch((error) => {
+        console.error('[ChatHistory] Failed to load more conversations:', error);
+      })
+      .finally(() => {
+        setLoadingMore(false);
+      });
+  };
+
+  const handleRemoveConversation = (conversationId: string) => {
     void ipcBridge.conversation.remove
-      .invoke({ id })
+      .invoke({ id: conversationId })
       .then((success) => {
         if (success) {
           // Trigger refresh to reload from database
@@ -296,19 +346,31 @@ const ChatHistory: React.FC<{ onSessionClick?: () => void; collapsed?: boolean }
         {!chatHistory.length ? (
           <Empty className='chat-history__placeholder' description={t('conversation.history.noHistory')} />
         ) : (
-          chatHistory.map((item) => {
-            const timeline = formatTimeline(item);
-            return (
-              <React.Fragment key={item.id}>
-                {timeline && (
-                  <div className='chat-history__section px-12px py-8px text-13px text-t-secondary font-bold'>
-                    {timeline}
-                  </div>
-                )}
-                {renderConversation(item)}
-              </React.Fragment>
-            );
-          })
+          <Virtuoso
+            className='size-full'
+            data={chatHistory}
+            endReached={loadMoreHistory}
+            overscan={200}
+            itemContent={(_index, item) => {
+              const timeline = formatTimeline(item);
+              return (
+                <>
+                  {timeline && (
+                    <div className='chat-history__section px-12px py-8px text-13px text-t-secondary font-bold'>
+                      {timeline}
+                    </div>
+                  )}
+                  {renderConversation(item)}
+                </>
+              );
+            }}
+            components={{
+              Footer: () =>
+                loadingMore ? (
+                  <div className='px-12px py-8px text-12px text-t-tertiary'>{t('common.loading')}</div>
+                ) : null,
+            }}
+          />
         )}
       </div>
     </FlexFullContainer>

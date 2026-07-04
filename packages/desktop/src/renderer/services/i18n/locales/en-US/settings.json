@@ -1208,5 +1208,9 @@
       "setupRemote": "Help me set up remote access so I can open Trace from my phone or over the internet.",
       "diagnose": "I ran into a problem with Trace, please help me diagnose it.\n\n[Module] {{module}}\n[Description] {{description}}\n[Attachments] see the screenshots in the input.\n\nPlease diagnose the cause and tell me how to fix it."
     }
-  }
+  },
+  "webui.allowRemoteLanOnlyWarning": "LAN/VPN only: WebUI rejects direct public-internet clients, but you should still avoid exposing this port publicly.",
+  "webui.allowRemoteConfirmTitle": "Enable LAN remote access?",
+  "webui.allowRemoteConfirmContent": "Remote WebUI is intended for trusted private networks or VPNs only. Do not expose this port directly to the public internet.",
+  "webui.qrExpiryHint": "QR login links expire at the time shown below; copied QR links stop working after that time."
 }

@@ -5,7 +5,6 @@
  */
 
 import type { IConversationMcpStatus, IConversationMcpStatusKind } from '@/common/config/storage';
-import { ipcBridge } from '@/common';
 import { Button, Message, Trigger } from '@arco-design/web-react';
 import { FolderOpen, Lightning, Paperclip, Plus, Right, Shield } from '@icon-park/react';
 import { useConversationContextSafe } from '@/renderer/hooks/context/ConversationContext';
@@ -14,10 +13,10 @@ import { isElectronDesktop } from '@/renderer/utils/platform';
 import { FileService } from '@/renderer/services/FileService';
 import type { FileMetadata } from '@/renderer/services/FileService';
 import { emitter } from '@/renderer/utils/emitter';
+import { useAvailableSkills } from '@/renderer/hooks/useAvailableSkills';
 import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import useSWR from 'swr';
 
 interface FileAttachButtonProps {
   openFileSelector: () => void;
@@ -92,9 +91,7 @@ const FileAttachButton: React.FC<FileAttachButtonProps> = ({
     loadedMcpStatuses ?? conversationContext?.loadedMcpStatuses,
     conversationContext?.loadedMcpServers
   );
-  const { data: skillIndex } = useSWR(skillNames.length > 0 ? 'skills-index' : null, () =>
-    ipcBridge.fs.listAvailableSkills.invoke()
-  );
+  const { data: skillIndex } = useAvailableSkills(skillNames.length > 0);
   const descriptionByName = new Map((skillIndex ?? []).map((s) => [s.name, s.description]));
 
   const handleSkillClick = useCallback((name: string) => {
@@ -161,6 +158,7 @@ const FileAttachButton: React.FC<FileAttachButtonProps> = ({
           key={name}
           icon={<Lightning theme='outline' size={15} strokeWidth={2.5} />}
           label={name}
+          description={descriptionByName.get(name)}
           onClick={() => handleSkillClick(name)}
           className='mx-6px'
         />

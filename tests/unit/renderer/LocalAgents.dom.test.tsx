@@ -92,7 +92,7 @@ vi.mock('@/renderer/components/base/AionModal', () => ({ default: () => null }))
 vi.mock('@renderer/pages/settings/AgentSettings/InlineAgentEditor', () => ({ default: () => null }));
 vi.mock('@renderer/pages/settings/AgentSettings/AgentHubModal', () => ({ AgentHubModal: () => null }));
 
-import LocalAgents from '@renderer/pages/settings/AgentSettings/LocalAgents';
+import LocalAgents from '@renderer/pages/settings/AgentSettings/agents/LocalAgents';
 import AgentModalContent from '@renderer/components/settings/SettingsModal/contents/AgentModalContent';
 import { SettingsViewModeProvider } from '@renderer/components/settings/SettingsModal/settingsViewContext';
 import { ipcBridge } from '@/common';

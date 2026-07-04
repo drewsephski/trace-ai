@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import path from 'path';
+import { execSync } from 'child_process';
 
 const aliases = {
   '@/': path.resolve(__dirname, './packages/desktop/src') + '/',
@@ -10,6 +11,54 @@ const aliases = {
   '@mcp/types/': path.resolve(__dirname, './packages/desktop/src/common') + '/',
   '@mcp/': path.resolve(__dirname, './packages/desktop/src/common') + '/',
 };
+
+const COVERAGE_RATCHET_THRESHOLD = {
+  statements: 80,
+  branches: 80,
+  functions: 80,
+  lines: 80,
+} as const;
+
+const isCoverageSourceFile = (filePath: string): boolean => {
+  return (
+    /^packages\/.+\/src\/.+\.(ts|tsx)$/.test(filePath) &&
+    !filePath.endsWith('.d.ts') &&
+    !filePath.includes('/tests/') &&
+    !filePath.includes('.test.') &&
+    !filePath.includes('.dom.test.')
+  );
+};
+
+const getChangedCoverageFiles = (): string[] => {
+  const explicitFiles = process.env.TRACE_COVERAGE_CHANGED_FILES;
+  if (explicitFiles) {
+    return explicitFiles
+      .split(',')
+      .map((file) => file.trim())
+      .filter(isCoverageSourceFile);
+  }
+
+  if (process.env.TRACE_COVERAGE_RATCHET !== '1') {
+    return [];
+  }
+
+  try {
+    const baseRef = process.env.TRACE_COVERAGE_BASE_REF || 'origin/main';
+    return execSync(`git diff --name-only --diff-filter=ACMR ${baseRef}...HEAD`, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .split('\n')
+      .map((file) => file.trim())
+      .filter(isCoverageSourceFile);
+  } catch {
+    return [];
+  }
+};
+
+const changedFileCoverageThresholds = Object.fromEntries(
+  getChangedCoverageFiles().map((file) => [file, COVERAGE_RATCHET_THRESHOLD])
+);
 
 export default defineConfig({
   resolve: {
@@ -83,12 +132,15 @@ export default defineConfig({
         'packages/desktop/src/common/config/i18n-config.json',
       ],
       // Thresholds apply to the included file set.
-      // Keeping them informational until coverage ramps up across all files.
+      // Global coverage stays informational while legacy coverage ramps up.
+      // Set TRACE_COVERAGE_RATCHET=1 (or TRACE_COVERAGE_CHANGED_FILES) to enforce
+      // the stated 80% target on new/changed source files first.
       thresholds: {
         statements: 0,
         branches: 0,
         functions: 0,
         lines: 0,
+        ...changedFileCoverageThresholds,
       },
     },
   },

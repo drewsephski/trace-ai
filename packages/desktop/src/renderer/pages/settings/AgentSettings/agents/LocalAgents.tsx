@@ -14,16 +14,16 @@ import { Button, Message, Radio, Typography } from '@arco-design/web-react';
 import TalkToButlerButton from '@/renderer/components/base/TalkToButlerButton';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import AgentCard from './AgentCard';
+import AgentCard from '../AgentCard';
 import { isDeprecatedRuntimeAgentType } from '@/renderer/utils/model/agentTypeSupportPolicy';
-import InlineAgentEditor, { type CustomAgentDraft } from './InlineAgentEditor';
-import { getBoundAssistants, useAssistantsForAgents } from './BoundAssistants';
+import InlineAgentEditor, { type CustomAgentDraft } from '../InlineAgentEditor';
+import { getBoundAssistants, useAssistantsForAgents } from '../BoundAssistants';
 import { useNavigate } from 'react-router-dom';
 import {
   filterAgentsByAvailability,
   getAgentAvailabilityFilterStats,
   type AgentAvailabilityFilter,
-} from './agentFilters';
+} from '../agentFilters';
 
 const LOCAL_AGENT_SETUP_GUIDE_URL = 'https://github.com/drewsephski/trace-ai/wiki/ACP-Setup';
 

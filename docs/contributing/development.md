@@ -21,6 +21,18 @@ bun install
 bun start
 ```
 
+## Package Managers
+
+Use **Bun at the repository root** for desktop, shared packages, scripts, tests, and Electron packaging. The root
+`bun.lock` is the canonical install lockfile for those surfaces.
+
+`packages/web` is the exception: it is a Next.js landing package with its own `pnpm-lock.yaml`, and the root landing
+scripts intentionally delegate with `pnpm --dir packages/web ...`. Do not replace those scripts with Bun unless the web
+package lockfile and install flow are migrated in the same change.
+
+Some platform packaging recipes may invoke `npm` for external tools or native packaging setup. Treat those as tool
+installation commands, not as a signal to install repository dependencies with npm.
+
 ## Scripts Reference
 
 ### Development
@@ -91,6 +103,16 @@ bun start
 | `bun run test:e2e`           | Run end-to-end tests (Playwright)                 |
 | `bun run test:packaged:i18n` | Run i18n integration tests against packaged build |
 | `bun run test:packaged:bun`  | Run Bun packaged integration tests                |
+
+Coverage is currently global-informational while legacy files ramp up to the documented 80% target. To enforce the
+80% ratchet on changed source files, run:
+
+```bash
+TRACE_COVERAGE_RATCHET=1 bun run test:coverage
+```
+
+Use `TRACE_COVERAGE_BASE_REF=<ref>` to compare against a non-default base, or
+`TRACE_COVERAGE_CHANGED_FILES=packages/desktop/src/foo.ts,packages/desktop/src/bar.tsx` for explicit file lists.
 
 ### Debug
 
