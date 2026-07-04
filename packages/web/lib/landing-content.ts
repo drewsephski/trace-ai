@@ -3,8 +3,40 @@ export const githubRepo = 'https://github.com/drewsephski/trace-ai';
 export const drewGithubProfile = 'https://github.com/drewsephski';
 export const releasePage = `${githubRepo}/releases`;
 export const releaseBase = `${releasePage}/download/v${releaseVersion}`;
-export const macDownloadHref = `${releaseBase}/Trace-${releaseVersion}-mac-arm64.dmg`;
 export const downloadPageHref = '/download';
+
+export const normalizeReleaseAssetBase = (base: string | undefined): string | undefined => {
+  const normalized = base?.trim().replace(/\/+$/, '');
+  return normalized || undefined;
+};
+
+export const releaseAssetBase =
+  normalizeReleaseAssetBase(process.env.NEXT_PUBLIC_RELEASE_ASSET_BASE_URL) ?? releaseBase;
+
+export const githubReleaseAssetHref = (assetName: string): string => `${releaseBase}/${assetName}`;
+
+export const primaryReleaseAssetHref = (assetName: string): string =>
+  releaseAssetBase === releaseBase
+    ? githubReleaseAssetHref(assetName)
+    : `${releaseAssetBase}/${releaseVersion}/${assetName}`;
+
+export const downloadHrefForAsset = (assetName: string): string => primaryReleaseAssetHref(assetName);
+
+const desktopReleaseAssetNames = {
+  macArm64: `Trace-${releaseVersion}-mac-arm64.dmg`,
+  macX64: `Trace-${releaseVersion}-mac-x64.dmg`,
+  winX64: `Trace-${releaseVersion}-win-x64.exe`,
+  winArm64: `Trace-${releaseVersion}-win-arm64.exe`,
+  linuxAmd64: `Trace-${releaseVersion}-linux-amd64.deb`,
+  linuxArm64: `Trace-${releaseVersion}-linux-arm64.deb`,
+} as const;
+
+const desktopDownloadOptionHrefs = (assetName: string) => ({
+  href: downloadHrefForAsset(assetName),
+  fallbackHref: githubReleaseAssetHref(assetName),
+});
+
+export const macDownloadHref = downloadHrefForAsset(desktopReleaseAssetNames.macArm64);
 
 export const navLinks = [
   { name: 'Features', href: '/#features' },
@@ -281,14 +313,14 @@ export const desktopDownloadGroups = [
         detail: 'M1, M2, M3, M4, and newer Macs',
         arch: 'arm64',
         format: 'DMG',
-        href: macDownloadHref,
+        ...desktopDownloadOptionHrefs(desktopReleaseAssetNames.macArm64),
       },
       {
         name: 'Intel Mac',
         detail: 'Older Intel-based Macs',
         arch: 'x64',
         format: 'DMG',
-        href: `${releaseBase}/Trace-${releaseVersion}-mac-x64.dmg`,
+        ...desktopDownloadOptionHrefs(desktopReleaseAssetNames.macX64),
       },
     ],
   },
@@ -301,14 +333,14 @@ export const desktopDownloadGroups = [
         detail: 'Most Intel and AMD Windows PCs',
         arch: 'x64',
         format: 'EXE',
-        href: `${releaseBase}/Trace-${releaseVersion}-win-x64.exe`,
+        ...desktopDownloadOptionHrefs(desktopReleaseAssetNames.winX64),
       },
       {
         name: 'Windows ARM64',
         detail: 'ARM-based Windows devices',
         arch: 'arm64',
         format: 'EXE',
-        href: `${releaseBase}/Trace-${releaseVersion}-win-arm64.exe`,
+        ...desktopDownloadOptionHrefs(desktopReleaseAssetNames.winArm64),
       },
     ],
   },
@@ -321,14 +353,14 @@ export const desktopDownloadGroups = [
         detail: 'Debian, Ubuntu, and compatible x64 systems',
         arch: 'x64',
         format: 'DEB',
-        href: `${releaseBase}/Trace-${releaseVersion}-linux-amd64.deb`,
+        ...desktopDownloadOptionHrefs(desktopReleaseAssetNames.linuxAmd64),
       },
       {
         name: 'Linux ARM64',
         detail: 'Debian, Ubuntu, and compatible ARM64 systems',
         arch: 'arm64',
         format: 'DEB',
-        href: `${releaseBase}/Trace-${releaseVersion}-linux-arm64.deb`,
+        ...desktopDownloadOptionHrefs(desktopReleaseAssetNames.linuxArm64),
       },
     ],
   },

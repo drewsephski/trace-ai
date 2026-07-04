@@ -118,6 +118,14 @@ export default function DownloadPage() {
                             Download {option.name}
                           </a>
                         </Button>
+                        {option.href !== option.fallbackHref && (
+                          <a
+                            href={option.fallbackHref}
+                            className='mt-3 text-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors'
+                          >
+                            GitHub fallback
+                          </a>
+                        )}
                       </article>
                     ))}
                   </div>
