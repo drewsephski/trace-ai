@@ -8,7 +8,7 @@ import type { TMessage } from '../chat/chatLib';
 import type { TChatConversation } from '../config/storage';
 import type { IMessageSearchItem } from '../types/team/database';
 import type { PaginatedResult } from './ipcBridge';
-import { fromApiConversation } from './apiModelMapper';
+import { fromApiConversation } from './conversation';
 
 export interface ApiMessageSearchItem {
   message_id: string;
