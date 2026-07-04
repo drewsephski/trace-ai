@@ -75,6 +75,15 @@ describe('release packaging configuration', () => {
     expect(workflow).toContain('aioncore-cache-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles');
   });
 
+  it('pins Bun for deterministic release installs', () => {
+    const releaseWorkflow = readProjectFile('.github/workflows/build-and-release.yml');
+    const reusableBuildWorkflow = readProjectFile('.github/workflows/_build-reusable.yml');
+
+    expect(releaseWorkflow).toContain('bun-version: 1.3.5');
+    expect(reusableBuildWorkflow).toContain('bun-version: 1.3.5');
+    expect(`${releaseWorkflow}\n${reusableBuildWorkflow}`).not.toContain('bun-version: latest');
+  });
+
   it('enforces a desktop artifact size budget before upload', () => {
     const workflow = readProjectFile('.github/workflows/_build-reusable.yml');
 
