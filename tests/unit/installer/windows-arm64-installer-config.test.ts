@@ -5,6 +5,7 @@ const buildScript = readFileSync('scripts/build-with-builder.js', 'utf8');
 const arm64NsisScript = readFileSync('resources/windows-installer-arm64.nsh', 'utf8');
 const prChecksWorkflow = readFileSync('.github/workflows/pr-checks.yml', 'utf8');
 const releaseWorkflow = readFileSync('.github/workflows/build-and-release.yml', 'utf8');
+const manualBuildWorkflow = readFileSync('.github/workflows/build-manual.yml', 'utf8');
 
 describe('Windows ARM64 installer hardening', () => {
   it('uses zip packaging for the ARM64 NSIS installer to avoid the Nsis7z extraction path', () => {
@@ -54,6 +55,14 @@ describe('Windows ARM64 installer hardening', () => {
     );
 
     expect(releaseBuildMatrix).toContain('"platform":"windows-arm64"');
+    expect(releaseBuildMatrix).toContain('"os":"windows-2022"');
     expect(releaseBuildMatrix).toContain('node scripts/build-with-builder.js arm64 --win --arm64');
+  });
+
+  it('runs Windows ARM64 release builds on a Bun-supported Windows runner', () => {
+    expect(`${releaseWorkflow}\n${manualBuildWorkflow}`).not.toContain('windows-11-arm');
+    expect(manualBuildWorkflow).toContain(
+      `WINDOWS_ARM64='{"platform":"windows-arm64","os":"windows-2022","command":"node scripts/build-with-builder.js arm64 --win --arm64","artifact-name":"windows-build-arm64","arch":"arm64"}'`
+    );
   });
 });
