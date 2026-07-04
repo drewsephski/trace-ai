@@ -103,6 +103,25 @@ describe('verifyBundledAioncoreResources', () => {
     expect(result.missing).toEqual([]);
   });
 
+  it('passes without managed ACP resources when the manifest uses download mode', () => {
+    rmSync(managedResourcesDir, { recursive: true, force: true });
+    writeJson(join(resourcesDir, 'bundled-aioncore', 'win32-x64', 'manifest.json'), {
+      platform: 'win32',
+      arch: 'x64',
+      managedResourcesMode: 'download',
+      files: ['aioncore.exe'],
+    });
+
+    const result = verifyBundledAioncoreResources({
+      resourcesDir,
+      electronPlatformName: 'win32',
+      targetArch: 'x64',
+    });
+
+    expect(result.managedResourcesMode).toBe('download');
+    expect(result.missing).toEqual([]);
+  });
+
   it('reports missing managed node runtime executable', () => {
     rmSync(join(managedResourcesDir, 'node', 'node-v24.11.0-win-x64', 'node.exe'));
 

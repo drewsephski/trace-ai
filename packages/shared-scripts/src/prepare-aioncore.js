@@ -20,6 +20,8 @@ const path = require('path');
 
 const GITHUB_OWNER = 'iOfficeAI';
 const GITHUB_REPO = 'AionCore';
+const DOWNLOAD_TIMEOUT_MS = 900_000;
+const DEFAULT_CACHE_DIR = path.join(os.homedir(), '.cache', 'trace', 'aioncore');
 
 const ACTIONS_ARTIFACT_TARGETS = {
   'darwin-arm64': {
@@ -78,8 +80,20 @@ function writeJson(filePath, payload) {
   fs.writeFileSync(filePath, JSON.stringify(payload, null, 2) + '\n', 'utf-8');
 }
 
+function readJsonSafe(filePath) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+  } catch {
+    return null;
+  }
+}
+
 function getBinaryName(platform) {
   return platform === 'win32' ? 'aioncore.exe' : 'aioncore';
+}
+
+function getAioncoreCacheDir() {
+  return process.env.TRACE_AIONCORE_CACHE_DIR || DEFAULT_CACHE_DIR;
 }
 
 function getActionsTarget(platform, arch) {
@@ -126,6 +140,57 @@ function prepareManagedResources(binaryPath, targetDir) {
 
   removeDirectorySafe(dataDir);
   return bundleOut;
+}
+
+function normalizeManagedResourcesMode(mode) {
+  if (mode === 'bundled' || mode === 'download') return mode;
+  return 'bundled';
+}
+
+function pruneBundledManagedResources(managedResourcesDir) {
+  const nodeRoot = path.join(managedResourcesDir, 'node');
+  if (fs.existsSync(nodeRoot)) {
+    for (const version of fs.readdirSync(nodeRoot)) {
+      const nodeVersionRoot = path.join(nodeRoot, version);
+      if (!fs.statSync(nodeVersionRoot).isDirectory()) continue;
+
+      for (const relativePath of ['include', 'share', 'CHANGELOG.md', 'README.md']) {
+        removeDirectorySafe(path.join(nodeVersionRoot, relativePath));
+      }
+    }
+  }
+}
+
+function preparedManifestFilesExist(targetDir, files) {
+  if (!Array.isArray(files) || files.length === 0) return false;
+
+  for (const file of files) {
+    if (typeof file !== 'string' || file.length === 0) return false;
+    const filePath = path.join(targetDir, file);
+
+    if (file.endsWith('/')) {
+      if (!fs.existsSync(filePath) || !fs.statSync(filePath).isDirectory()) return false;
+      continue;
+    }
+
+    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return false;
+  }
+
+  return true;
+}
+
+function findReusablePreparedAioncore({ targetDir, platform, arch, expectedVersion, managedResourcesMode }) {
+  const manifestPath = path.join(targetDir, 'manifest.json');
+  const manifest = readJsonSafe(manifestPath);
+  if (!manifest) return null;
+
+  if (manifest.platform !== platform) return null;
+  if (manifest.arch !== arch) return null;
+  if (manifest.version !== expectedVersion) return null;
+  if (manifest.managedResourcesMode !== managedResourcesMode) return null;
+  if (!preparedManifestFilesExist(targetDir, manifest.files)) return null;
+
+  return manifest;
 }
 
 // ---------------------------------------------------------------------------
@@ -194,14 +259,24 @@ function downloadFile(url, outputPath) {
   if (process.platform === 'win32') {
     const ps = `$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -Uri '${url}' -OutFile '${outputPath.replace(/'/g, "''")}'`;
     execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], {
-      timeout: 120000,
+      timeout: DOWNLOAD_TIMEOUT_MS,
     });
     return;
   }
   try {
-    execFileSync('curl', ['-L', '--fail', '--silent', '--show-error', '-o', outputPath, url], { timeout: 120000 });
-  } catch {
-    execFileSync('wget', ['-q', '-O', outputPath, url], { timeout: 120000 });
+    execFileSync('curl', ['-L', '--fail', '--silent', '--show-error', '-o', outputPath, url], {
+      timeout: DOWNLOAD_TIMEOUT_MS,
+    });
+  } catch (curlError) {
+    try {
+      execFileSync('wget', ['-q', '-O', outputPath, url], { timeout: DOWNLOAD_TIMEOUT_MS });
+    } catch (wgetError) {
+      const curlMessage = curlError instanceof Error ? curlError.message : String(curlError);
+      const wgetMessage = wgetError instanceof Error ? wgetError.message : String(wgetError);
+      throw new Error(`Failed to download aioncore with curl (${curlMessage}) or wget (${wgetMessage})`, {
+        cause: wgetError,
+      });
+    }
   }
 }
 
@@ -295,7 +370,7 @@ function downloadFileWithAuth(url, outputPath) {
 
   try {
     execFileSync('curl', ['-L', '--fail', '--silent', '--show-error', ...headers, '-o', outputPath, url], {
-      timeout: 120000,
+      timeout: DOWNLOAD_TIMEOUT_MS,
     });
     return;
   } catch {
@@ -303,7 +378,7 @@ function downloadFileWithAuth(url, outputPath) {
   }
 
   execFileSync('gh', ['api', url, '--output', outputPath], {
-    timeout: 120000,
+    timeout: DOWNLOAD_TIMEOUT_MS,
     env: {
       ...process.env,
       GH_TOKEN: token || process.env.GH_TOKEN,
@@ -379,7 +454,7 @@ function downloadAndExtractActionsArtifact(platform, arch, runId) {
   };
 }
 
-function downloadAndExtract(platform, arch, tag) {
+function downloadAndExtract(platform, arch, tag, cacheDir = getAioncoreCacheDir()) {
   const assetName = getAssetName(platform, arch, tag);
   if (!assetName) {
     throw new Error(`Unsupported aioncore target: ${platform}-${arch}`);
@@ -387,13 +462,22 @@ function downloadAndExtract(platform, arch, tag) {
 
   const url = getDownloadUrl(assetName, tag);
   const tempDir = path.join(os.tmpdir(), 'aioncore-prepare', tag, `${platform}-${arch}`);
-  const archivePath = path.join(tempDir, assetName);
+  const archivePath = path.join(cacheDir, tag, assetName);
   const extractDir = path.join(tempDir, 'extracted');
 
   removeDirectorySafe(tempDir);
   ensureDirectory(tempDir);
+  ensureDirectory(path.dirname(archivePath));
 
-  downloadFile(url, archivePath);
+  if (fs.existsSync(archivePath)) {
+    console.log(`  Using cached aioncore archive: ${archivePath}`);
+  } else {
+    const partialArchivePath = `${archivePath}.download`;
+    removeDirectorySafe(partialArchivePath);
+    downloadFile(url, partialArchivePath);
+    fs.renameSync(partialArchivePath, archivePath);
+  }
+
   extractArchive(archivePath, extractDir, platform);
 
   const binaryName = getBinaryName(platform);
@@ -417,10 +501,12 @@ function downloadAndExtract(platform, arch, tag) {
  * @param {string} options.platform - Target platform (process.platform)
  * @param {string} options.arch - Target architecture (process.arch)
  * @param {string} options.version - Backend version (default: 'latest')
+ * @param {'bundled'|'download'} options.managedResourcesMode - Whether to bundle managed ACP resources
  * @returns {{ prepared: true; dir: string; sourceType: string }}
  */
 function prepareAioncore(options) {
   const { projectRoot, platform, arch, version = 'latest' } = options;
+  const managedResourcesMode = normalizeManagedResourcesMode(options.managedResourcesMode);
   const runtimeKey = `${platform}-${arch}`;
   const actionsRunId = (process.env.TRACE_BACKEND_RUN_ID || '').trim();
 
@@ -442,10 +528,23 @@ function prepareAioncore(options) {
   const targetDir = path.join(projectRoot, 'resources', 'bundled-aioncore', runtimeKey);
   const binaryName = getBinaryName(platform);
   const targetBinaryPath = path.join(targetDir, binaryName);
+  const expectedVersion = tag || `actions-run-${actionsRunId}`;
 
   console.log(
     `Preparing aioncore for ${runtimeKey} (${actionsRunId ? `actions run: ${actionsRunId}` : `version: ${tag}`})`
   );
+
+  const existingManifest = findReusablePreparedAioncore({
+    targetDir,
+    platform,
+    arch,
+    expectedVersion,
+    managedResourcesMode,
+  });
+  if (existingManifest) {
+    console.log(`  Reusing prepared aioncore at resources/bundled-aioncore/${runtimeKey}`);
+    return { prepared: true, dir: targetDir, sourceType: existingManifest.sourceType || 'existing' };
+  }
 
   removeDirectorySafe(targetDir);
   ensureDirectory(targetDir);
@@ -487,7 +586,14 @@ function prepareAioncore(options) {
   if (sourcePath) {
     copyFileSafe(sourcePath, targetBinaryPath);
     ensureExecutableMode(targetBinaryPath);
-    const bundledManagedResourcesDir = prepareManagedResources(targetBinaryPath, targetDir);
+    let bundledManagedResourcesDir = null;
+
+    if (managedResourcesMode === 'bundled') {
+      bundledManagedResourcesDir = prepareManagedResources(targetBinaryPath, targetDir);
+      pruneBundledManagedResources(bundledManagedResourcesDir);
+    } else {
+      console.log('  Managed resources mode: download (not bundling ACP runtimes)');
+    }
 
     // The release tag is the authoritative version — the aioncore
     // binary does not expose a --version flag (it has --app-version which
@@ -495,18 +601,21 @@ function prepareAioncore(options) {
     const manifest = {
       platform,
       arch,
-      version: tag || `actions-run-${actionsRunId}`,
+      version: expectedVersion,
       generatedAt: new Date().toISOString(),
       sourceType,
       source: sourceDetail,
-      files: [binaryName, 'managed-resources/'],
+      managedResourcesMode,
+      files: managedResourcesMode === 'bundled' ? [binaryName, 'managed-resources/'] : [binaryName],
     };
 
     writeJson(path.join(targetDir, 'manifest.json'), manifest);
     console.log(
       `  Bundled aioncore prepared: resources/bundled-aioncore/${runtimeKey}/${binaryName} [source=${sourceType}]`
     );
-    console.log(`  Bundled managed resources prepared: ${bundledManagedResourcesDir}`);
+    if (bundledManagedResourcesDir) {
+      console.log(`  Bundled managed resources prepared: ${bundledManagedResourcesDir}`);
+    }
 
     if (tempDir) removeDirectorySafe(tempDir);
     return { prepared: true, dir: targetDir, sourceType };
@@ -518,5 +627,6 @@ function prepareAioncore(options) {
 module.exports = {
   getActionsArtifactMissingMessage,
   getActionsArtifactName,
+  getAioncoreCacheDir,
   prepareAioncore,
 };

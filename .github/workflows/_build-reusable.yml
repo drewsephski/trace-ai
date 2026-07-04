@@ -137,6 +137,19 @@ jobs:
       - name: Cache status
         run: echo "electron-cache-hit=${{ steps.electron-cache.outputs.cache-hit }}"
 
+      - name: Cache AionCore archives
+        id: aioncore-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/aioncore-cache
+          key: aioncore-cache-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles('package.json') }}
+          restore-keys: |
+            aioncore-cache-${{ matrix.platform }}-${{ matrix.arch }}-
+            aioncore-cache-${{ matrix.platform }}-
+
+      - name: AionCore cache status
+        run: echo "aioncore-cache-hit=${{ steps.aioncore-cache.outputs.cache-hit }}"
+
       - name: Install dependencies
         uses: nick-fields/retry@v3
         with:
@@ -412,6 +425,8 @@ jobs:
           # Set TRACE_BACKEND_VERSION here only to override for ad-hoc builds.
           TRACE_BACKEND_RUN_ID: ${{ inputs.aioncore_run_id }}
           TRACE_BACKEND_ARCH: ${{ matrix.arch }}
+          TRACE_MANAGED_RESOURCES_MODE: download
+          TRACE_AIONCORE_CACHE_DIR: ${{ runner.temp }}/aioncore-cache
           GH_TOKEN: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -442,6 +457,8 @@ jobs:
         env:
           WINDOWS_BUILD_COMMAND: ${{ matrix.command }}
           TRACE_BACKEND_RUN_ID: ${{ inputs.aioncore_run_id }}
+          TRACE_MANAGED_RESOURCES_MODE: download
+          TRACE_AIONCORE_CACHE_DIR: ${{ runner.temp }}/aioncore-cache
           # Node.js memory limit for vite bundling (prevents OOM during build)
           # Node.js 内存限制，防止 vite 打包时内存不足
           NODE_OPTIONS: '--max-old-space-size=8192'
@@ -551,6 +568,8 @@ jobs:
           NODE_OPTIONS: '--max-old-space-size=8192'
           TRACE_BACKEND_RUN_ID: ${{ inputs.aioncore_run_id }}
           REQUIRE_MACOS_DISTRIBUTION_SIGNING: ${{ inputs.require_macos_distribution_signing }}
+          TRACE_MANAGED_RESOURCES_MODE: download
+          TRACE_AIONCORE_CACHE_DIR: ${{ runner.temp }}/aioncore-cache
           npm_config_arch: ${{ matrix.arch }}
           APP_ID: ${{ secrets.APP_ID }}
           appleId: ${{ secrets.APPLE_ID }}
@@ -589,6 +608,8 @@ jobs:
         env:
           NODE_OPTIONS: '--max-old-space-size=8192'
           TRACE_BACKEND_RUN_ID: ${{ inputs.aioncore_run_id }}
+          TRACE_MANAGED_RESOURCES_MODE: download
+          TRACE_AIONCORE_CACHE_DIR: ${{ runner.temp }}/aioncore-cache
           npm_config_arch: ${{ matrix.arch }}
           npm_config_cache: ${{ runner.temp }}/.npm
           ELECTRON_CACHE: ${{ runner.temp }}/.cache/electron
@@ -651,6 +672,15 @@ jobs:
           else
             echo "No out directory found!"
           fi
+
+      - name: Verify desktop artifact size budget
+        if: >-
+          success() &&
+          (!startsWith(matrix.platform, 'windows') || steps.windows-build.outputs.result == 'success')
+        shell: bash
+        run: node scripts/verify-desktop-artifact-size.js out
+        env:
+          TRACE_MAX_DESKTOP_ARTIFACT_BYTES: 335544320
 
       # Verify desktop asar does not contain packages/web-cli/ contamination
       # 验证桌面 asar 没有被 web-cli 代码污染

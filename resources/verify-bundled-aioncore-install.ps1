@@ -112,6 +112,7 @@ function Test-BundledResourcesOnce {
 
   Test-NonEmptyFile $failures 'aioncore' '' (Join-Path $baseDir 'aioncore.exe') $true $baseDir | Out-Null
 
+  $requiresManagedResources = $true
   $bundleManifestPath = Join-Path $baseDir 'manifest.json'
   if (Test-NonEmptyFile $failures 'aioncore-manifest' '' $bundleManifestPath $false $baseDir) {
     $bundleManifest = Read-JsonFile $bundleManifestPath
@@ -124,7 +125,16 @@ function Test-BundledResourcesOnce {
       if ($bundleManifest.arch -ne $expectedArch) {
         $failures.Add((New-Failure 'publish_or_install_missing' 'aioncore-manifest' '' $bundleManifestPath "arch_mismatch:$($bundleManifest.arch)")) | Out-Null
       }
+      if ($bundleManifest.managedResourcesMode -eq 'download') {
+        $requiresManagedResources = $false
+      } elseif ($bundleManifest.files -and -not (@($bundleManifest.files) -contains 'managed-resources/')) {
+        $requiresManagedResources = $false
+      }
     }
+  }
+
+  if (-not $requiresManagedResources) {
+    return $failures
   }
 
   $managedRoot = Join-Path $baseDir 'managed-resources'

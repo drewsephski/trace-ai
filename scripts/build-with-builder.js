@@ -323,6 +323,26 @@ function cleanupWindowsPackOutput() {
   }
 }
 
+function normalizeManagedResourcesMode() {
+  return process.env.TRACE_MANAGED_RESOURCES_MODE === 'bundled' ? 'bundled' : 'download';
+}
+
+function removeStaleBundledAioncoreRuntimes(projectRoot, runtimeKey) {
+  const bundledRoot = path.join(projectRoot, 'resources', 'bundled-aioncore');
+  if (!fs.existsSync(bundledRoot)) return;
+
+  const removed = [];
+  for (const entry of fs.readdirSync(bundledRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === runtimeKey) continue;
+    fs.rmSync(path.join(bundledRoot, entry.name), { recursive: true, force: true });
+    removed.push(entry.name);
+  }
+
+  if (removed.length > 0) {
+    console.log(`🧹 Removed stale bundled AionCore runtimes: ${removed.join(', ')}`);
+  }
+}
+
 // Parse command line arguments
 const args = process.argv.slice(2);
 const archList = ['x64', 'arm64', 'ia32', 'armv7l'];
@@ -486,11 +506,18 @@ try {
   const { prepareAioncore } = require('../packages/shared-scripts/src/prepare-aioncore.js');
   const { resolveAioncoreVersion } = require('./resolveAioncoreVersion.js');
   const projectRoot = path.resolve(__dirname, '..');
+  const managedResourcesMode = normalizeManagedResourcesMode();
+
+  if (!multiArch) {
+    removeStaleBundledAioncoreRuntimes(projectRoot, `${process.platform}-${targetArch}`);
+  }
+
   prepareAioncore({
     projectRoot,
     platform: process.platform,
     arch: targetArch,
     version: resolveAioncoreVersion(projectRoot),
+    managedResourcesMode,
   });
 
   // 6. Prepare hub resources (index.json + extension zips for offline fallback)

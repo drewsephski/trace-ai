@@ -9,9 +9,11 @@ const {
   getModulesToRebuild,
 } = require('./rebuildNativeModules');
 const { verifyBundledAioncoreResources } = require('../packages/shared-scripts/src/verify-bundled-aioncore-resources');
+const { prunePackagedAppResources } = require('../packages/shared-scripts/src/prune-packaged-resources');
 const { aioncoreVersion } = require('../package.json');
 
 const REQUIRED_CODEX_TEAM_TOOL_STRINGS = ['team_task_list', 'team_members', 'team_send_message', 'team_task_update'];
+const MANAGED_RESOURCES_MODE = process.env.TRACE_MANAGED_RESOURCES_MODE === 'bundled' ? 'bundled' : 'download';
 
 /**
  * afterPack hook for electron-builder
@@ -32,6 +34,7 @@ function verifyBundledResources(resourcesDir, electronPlatformName, targetArch) 
     targetArch,
     expectedAioncoreVersion: aioncoreVersion,
     requiredBackendStrings: REQUIRED_CODEX_TEAM_TOOL_STRINGS,
+    managedResourcesMode: MANAGED_RESOURCES_MODE,
   });
 
   if (result.missing.length > 0) {
@@ -83,6 +86,11 @@ module.exports = async function afterPack(context) {
   }
 
   if (!isCrossCompile && !needsSameArchRebuild && !forceRebuild) {
+    prunePackagedAppResources({
+      resourcesDir,
+      platform: electronPlatformName,
+      arch: targetArch,
+    });
     console.log(`   ✓ Same architecture, rebuild skipped (set FORCE_NATIVE_REBUILD=true to override)\n`);
     return;
   }
@@ -226,6 +234,12 @@ module.exports = async function afterPack(context) {
   if (failedModules.length > 0) {
     throw new Error(`Failed to rebuild modules for ${electronPlatformName}-${targetArch}: ${failedModules.join(', ')}`);
   }
+
+  prunePackagedAppResources({
+    resourcesDir,
+    platform: electronPlatformName,
+    arch: targetArch,
+  });
 
   console.log(`✅ All native modules rebuilt successfully for ${targetArch}\n`);
 };

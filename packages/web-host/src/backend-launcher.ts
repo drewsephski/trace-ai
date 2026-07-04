@@ -71,6 +71,8 @@ type SpawnConfig = {
   isPackaged: boolean;
 };
 
+type ManagedResourcesMode = 'bundled' | 'download';
+
 export type BackendDirConfig = {
   cacheDir: string;
   workDir: string;
@@ -90,6 +92,10 @@ export type BackendLaunchOptions = {
    */
   dirs?: BackendDirConfig;
 };
+
+function getManagedResourcesMode(): ManagedResourcesMode {
+  return process.env.TRACE_MANAGED_RESOURCES_MODE === 'bundled' ? 'bundled' : 'download';
+}
 
 export type BackendHandle = {
   port: number;
@@ -192,7 +198,7 @@ export function buildSpawnArgs(config: SpawnConfig): string[] {
     '--app-version',
     config.appVersion,
   ];
-  if (config.isPackaged) args.push('--managed-resources-mode', 'bundled');
+  if (config.isPackaged) args.push('--managed-resources-mode', getManagedResourcesMode());
   if (!config.isPackaged) args.push('--dump-prompts');
   if (config.logDir) args.push('--log-dir', config.logDir);
   if (config.workDir) args.push('--work-dir', config.workDir);

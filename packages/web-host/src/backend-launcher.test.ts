@@ -95,6 +95,7 @@ function makeFakeSocket(): Socket {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  delete process.env.TRACE_MANAGED_RESOURCES_MODE;
 });
 
 afterEach(() => {
@@ -122,7 +123,7 @@ describe('buildSpawnArgs', () => {
       '--app-version',
       '9.9.9',
       '--managed-resources-mode',
-      'bundled',
+      'download',
       '--log-dir',
       '/log/dir',
       '--local',
@@ -144,7 +145,7 @@ describe('buildSpawnArgs', () => {
     expect(args).not.toContain('--local');
   });
 
-  it('passes bundled managed resources mode when packaged', () => {
+  it('passes download managed resources mode when packaged', () => {
     const args = buildSpawnArgs({
       port: 1,
       dbPath: '/d',
@@ -153,8 +154,27 @@ describe('buildSpawnArgs', () => {
       isPackaged: true,
     });
     expect(args).toContain('--managed-resources-mode');
-    expect(args).toContain('bundled');
+    expect(args).toContain('download');
     expect(args).not.toContain('--dump-prompts');
+  });
+
+  it('allows bundled managed resources mode for offline packaged builds', () => {
+    const prev = process.env.TRACE_MANAGED_RESOURCES_MODE;
+    process.env.TRACE_MANAGED_RESOURCES_MODE = 'bundled';
+    try {
+      const args = buildSpawnArgs({
+        port: 1,
+        dbPath: '/d',
+        local: false,
+        appVersion: '0.0.1',
+        isPackaged: true,
+      });
+      expect(args).toContain('--managed-resources-mode');
+      expect(args).toContain('bundled');
+    } finally {
+      if (prev === undefined) delete process.env.TRACE_MANAGED_RESOURCES_MODE;
+      else process.env.TRACE_MANAGED_RESOURCES_MODE = prev;
+    }
   });
 
   it('respects TRACE_LOG_LEVEL override', () => {
@@ -296,7 +316,7 @@ describe('BackendLifecycleManager.start (success path)', () => {
       '--app-version',
       '1.2.3',
       '--managed-resources-mode',
-      'bundled',
+      'download',
       '--log-dir',
       '/log/dir',
       '--work-dir',
@@ -350,7 +370,7 @@ describe('BackendLifecycleManager.start (success path)', () => {
         '--app-version',
         '1.2.3',
         '--managed-resources-mode',
-        'bundled',
+        'download',
         '--log-dir',
         '/log/dir',
         '--work-dir',

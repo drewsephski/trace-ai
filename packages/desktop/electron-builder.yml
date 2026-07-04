@@ -64,6 +64,13 @@ files:
   - '!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}'
   - '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}'
   - '!**/node_modules/*/{*.test.js,*.spec.js,*.test.ts,*.spec.ts}'
+  - '!**/node_modules/**/{test,__tests__,tests,powered-test,example,examples,demo,demos,fixture,fixtures}/**'
+  - '!**/node_modules/**/*.{test,spec}.{js,cjs,mjs,ts,tsx}'
+  - '!**/node_modules/**/*.{md,markdown,map}'
+  - '!**/node_modules/**/*.d.ts'
+  - '!**/node_modules/**/*.d.mts'
+  - '!**/node_modules/**/*.d.cts'
+  - '!**/node_modules/**/tsconfig.json'
   # Defensive: exclude sibling packages from desktop bundle
   - '!packages/web-host/**'
   - '!packages/web-cli/**'

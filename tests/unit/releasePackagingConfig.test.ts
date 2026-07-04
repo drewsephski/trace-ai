@@ -59,6 +59,30 @@ describe('release packaging configuration', () => {
     expect(script).toMatch(/--mac\s+dmg\s+zip\s+--\$\{targetArch\}\s+--prepackaged/);
   });
 
+  it('builds desktop release artifacts in slim managed-resource mode', () => {
+    const workflow = readProjectFile('.github/workflows/_build-reusable.yml');
+    const prepareScript = readProjectFile('scripts/prepareAioncore.js');
+
+    expect(workflow).toContain('TRACE_MANAGED_RESOURCES_MODE: download');
+    expect(prepareScript).toContain("process.env.TRACE_MANAGED_RESOURCES_MODE === 'bundled' ? 'bundled' : 'download'");
+  });
+
+  it('caches AionCore release archives across CI builds', () => {
+    const workflow = readProjectFile('.github/workflows/_build-reusable.yml');
+
+    expect(workflow).toContain('Cache AionCore archives');
+    expect(workflow).toContain('TRACE_AIONCORE_CACHE_DIR: ${{ runner.temp }}/aioncore-cache');
+    expect(workflow).toContain('aioncore-cache-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles');
+  });
+
+  it('enforces a desktop artifact size budget before upload', () => {
+    const workflow = readProjectFile('.github/workflows/_build-reusable.yml');
+
+    expect(workflow).toContain('Verify desktop artifact size budget');
+    expect(workflow).toContain('node scripts/verify-desktop-artifact-size.js out');
+    expect(workflow).toContain('TRACE_MAX_DESKTOP_ARTIFACT_BYTES: 335544320');
+  });
+
   it('fails release asset preparation when a mac zip is missing', () => {
     const tempDir = mkdtempSync(resolve(tmpdir(), 'trace-release-assets-'));
     const artifactsDir = resolve(tempDir, 'build-artifacts');

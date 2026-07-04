@@ -129,6 +129,17 @@ function verifyBundleManifest(
   }
 }
 
+function manifestRequestsBundledManagedResources(manifest) {
+  if (manifest?.managedResourcesMode === 'bundled') return true;
+  if (manifest?.managedResourcesMode === 'download') return false;
+  if (Array.isArray(manifest?.files)) return manifest.files.includes('managed-resources/');
+  return true;
+}
+
+function readBundleManifestForMode(baseDir) {
+  return readManifest(path.join(baseDir, 'manifest.json'));
+}
+
 function requireManagedNode(baseDir, runtimeKey, platform, checked, missing) {
   const nodeRoot = path.join(baseDir, 'managed-resources', 'node');
   const versions = readDirectories(nodeRoot);
@@ -261,12 +272,17 @@ function verifyBundledAioncoreResources({
   targetArch,
   expectedAioncoreVersion,
   requiredBackendStrings = [],
+  managedResourcesMode,
 }) {
   const runtimeKey = `${electronPlatformName}-${targetArch}`;
   const baseDir = path.join(resourcesDir, 'bundled-aioncore', runtimeKey);
   const checked = [];
   const missing = [];
   const binaryParts = [backendBinaryName(electronPlatformName)];
+  const bundleManifest = readBundleManifestForMode(baseDir);
+  const shouldRequireManagedResources =
+    managedResourcesMode === 'bundled' ||
+    (managedResourcesMode !== 'download' && manifestRequestsBundledManagedResources(bundleManifest));
 
   requireRelativePath(baseDir, runtimeKey, binaryParts, checked, missing);
   requireFileContains(baseDir, runtimeKey, binaryParts, requiredBackendStrings, checked, missing);
@@ -279,12 +295,14 @@ function verifyBundledAioncoreResources({
     checked,
     missing
   );
-  requireRelativeDirectory(baseDir, runtimeKey, ['managed-resources'], checked, missing);
-  requireManagedNode(baseDir, runtimeKey, electronPlatformName, checked, missing);
-  requireManagedAcpTool(baseDir, runtimeKey, electronPlatformName, 'codex-acp', checked, missing);
-  requireManagedAcpTool(baseDir, runtimeKey, electronPlatformName, 'claude-agent-acp', checked, missing);
+  if (shouldRequireManagedResources) {
+    requireRelativeDirectory(baseDir, runtimeKey, ['managed-resources'], checked, missing);
+    requireManagedNode(baseDir, runtimeKey, electronPlatformName, checked, missing);
+    requireManagedAcpTool(baseDir, runtimeKey, electronPlatformName, 'codex-acp', checked, missing);
+    requireManagedAcpTool(baseDir, runtimeKey, electronPlatformName, 'claude-agent-acp', checked, missing);
+  }
 
-  return { runtimeKey, checked, missing };
+  return { runtimeKey, checked, missing, managedResourcesMode: shouldRequireManagedResources ? 'bundled' : 'download' };
 }
 
 module.exports = {
