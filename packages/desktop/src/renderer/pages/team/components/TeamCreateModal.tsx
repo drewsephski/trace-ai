@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ipcBridge } from '@/common';
 import { resolveLocaleKey } from '@/common/utils';
 import type { TTeam } from '@/common/types/team/teamTypes';
-import type { TeamAssistantInput } from '@/common/adapter/teamMapper';
+import type { TeamAssistantInput } from '@/common/adapter/team';
 import { useAuth } from '@renderer/hooks/context/AuthContext';
 import { useConversationAssistants } from '@renderer/pages/conversation/hooks/useConversationAssistants';
 import AionModal from '@renderer/components/base/AionModal';

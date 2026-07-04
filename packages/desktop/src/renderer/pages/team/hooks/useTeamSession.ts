@@ -1,7 +1,7 @@
 // src/renderer/pages/team/hooks/useTeamSession.ts
 import { ipcBridge } from '@/common';
-import { normalizeTeamStatus } from '@/common/adapter/teamMapper';
-import type { TeamAssistantInput } from '@/common/adapter/teamMapper';
+import { normalizeTeamStatus } from '@/common/adapter/team';
+import type { TeamAssistantInput } from '@/common/adapter/team';
 import type {
   ITeamAgentRemovedEvent,
   ITeamAgentRenamedEvent,

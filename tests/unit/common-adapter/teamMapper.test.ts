@@ -5,12 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import {
-  fromBackendAssistant,
-  fromBackendTeam,
-  normalizeTeamStatus,
-  toBackendAssistant,
-} from '@/common/adapter/teamMapper';
+import { fromBackendAssistant, fromBackendTeam, normalizeTeamStatus, toBackendAssistant } from '@/common/adapter/team';
 
 describe('teamMapper', () => {
   describe('normalizeTeamStatus', () => {
