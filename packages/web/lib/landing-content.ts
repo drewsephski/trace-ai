@@ -321,7 +321,7 @@ export const desktopDownloadGroups = [
         detail: 'Debian, Ubuntu, and compatible x64 systems',
         arch: 'x64',
         format: 'DEB',
-        href: `${releaseBase}/Trace-${releaseVersion}-linux-x64.deb`,
+        href: `${releaseBase}/Trace-${releaseVersion}-linux-amd64.deb`,
       },
       {
         name: 'Linux ARM64',

@@ -22,7 +22,7 @@ describe('landing download links', () => {
       `${releaseBase}/Trace-${releaseVersion}-mac-x64.dmg`,
       `${releaseBase}/Trace-${releaseVersion}-win-x64.exe`,
       `${releaseBase}/Trace-${releaseVersion}-win-arm64.exe`,
-      `${releaseBase}/Trace-${releaseVersion}-linux-x64.deb`,
+      `${releaseBase}/Trace-${releaseVersion}-linux-amd64.deb`,
       `${releaseBase}/Trace-${releaseVersion}-linux-arm64.deb`,
     ]);
   });

@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { desktopDownloadGroups, releaseBase, releaseVersion } from '../../packages/web/lib/landing-content';
 
 const projectRoot = resolve(__dirname, '../..');
 
@@ -90,6 +91,38 @@ describe('release packaging configuration', () => {
     expect(workflow).toContain('Verify desktop artifact size budget');
     expect(workflow).toContain('node scripts/verify-desktop-artifact-size.js out');
     expect(workflow).toContain('TRACE_MAX_DESKTOP_ARTIFACT_BYTES: 335544320');
+  });
+
+  it('keeps landing download URLs aligned with release asset names', () => {
+    const expectedAssetsByOption = new Map([
+      ['macOS:arm64:DMG', `Trace-${releaseVersion}-mac-arm64.dmg`],
+      ['macOS:x64:DMG', `Trace-${releaseVersion}-mac-x64.dmg`],
+      ['Windows:x64:EXE', `Trace-${releaseVersion}-win-x64.exe`],
+      ['Windows:arm64:EXE', `Trace-${releaseVersion}-win-arm64.exe`],
+      ['Linux:x64:DEB', `Trace-${releaseVersion}-linux-amd64.deb`],
+      ['Linux:arm64:DEB', `Trace-${releaseVersion}-linux-arm64.deb`],
+    ]);
+
+    const downloadUrls = desktopDownloadGroups.flatMap((group) =>
+      group.options.map((option) => {
+        const optionKey = `${group.platform}:${option.arch}:${option.format}`;
+        const assetName = expectedAssetsByOption.get(optionKey);
+
+        return {
+          optionKey,
+          href: option.href,
+          expectedHref: assetName ? `${releaseBase}/${assetName}` : undefined,
+        };
+      })
+    );
+
+    expect(downloadUrls).toEqual(
+      [...expectedAssetsByOption.keys()].map((optionKey) => ({
+        optionKey,
+        href: `${releaseBase}/${expectedAssetsByOption.get(optionKey)}`,
+        expectedHref: `${releaseBase}/${expectedAssetsByOption.get(optionKey)}`,
+      }))
+    );
   });
 
   it('fails release asset preparation when a mac zip is missing', () => {
