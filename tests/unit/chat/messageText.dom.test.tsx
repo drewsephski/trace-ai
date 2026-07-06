@@ -119,6 +119,18 @@ vi.mock('@/renderer/utils/ui/clipboard', () => ({
 
 vi.mock('@arco-design/web-react', () => ({
   Alert: () => null,
+  Button: ({
+    children,
+    onClick,
+    ...props
+  }: {
+    children?: React.ReactNode;
+    onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  }) => (
+    <button type='button' onClick={onClick} {...props}>
+      {children}
+    </button>
+  ),
   Message: {
     error: vi.fn(),
   },

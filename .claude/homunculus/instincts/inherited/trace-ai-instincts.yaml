@@ -6,411 +6,410 @@
 
 ---
 id: trace-ai-commit-conventional
-trigger: "when writing a commit message"
+trigger: 'when writing a commit message'
 confidence: 0.85
 domain: git
 source: repo-analysis
 source_repo: https://github.com/drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Commit Conventional
+  # Trace Ai Commit Conventional
 
-## Action
+  ## Action
 
-Use conventional commit format with prefixes: fix
+  Use conventional commit format with prefixes: fix
 
-## Evidence
+  ## Evidence
 
-- 1 commits analyzed
-- Detected conventional commit pattern
-- Examples: fix(teams): prevent blank renderer crashes
+  - 1 commits analyzed
+  - Detected conventional commit pattern
+  - Examples: fix(teams): prevent blank renderer crashes
 
 ---
 id: trace-ai-commit-length
-trigger: "when writing a commit message"
+trigger: 'when writing a commit message'
 confidence: 0.6
 domain: git
 source: repo-analysis
 source_repo: https://github.com/drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Commit Length
+  # Trace Ai Commit Length
 
-## Action
+  ## Action
 
-Keep commit messages concise (~42 characters)
+  Keep commit messages concise (~42 characters)
 
-## Evidence
+  ## Evidence
 
-- Average commit message length: 42 chars
-- Based on 1 commits
+  - Average commit message length: 42 chars
+  - Based on 1 commits
 
 ---
 id: trace-ai-naming-files
-trigger: "when creating a new file"
+trigger: 'when creating a new file'
 confidence: 0.8
 domain: code-style
 source: repo-analysis
 source_repo: https://github.com/drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Naming Files
+  # Trace Ai Naming Files
 
-## Action
+  ## Action
 
-Use camelCase naming convention
+  Use camelCase naming convention
 
-## Evidence
+  ## Evidence
 
-- Analyzed file naming patterns in repository
-- Dominant pattern: camelCase
+  - Analyzed file naming patterns in repository
+  - Dominant pattern: camelCase
 
 ---
 id: trace-ai-import-alias
-trigger: "when importing modules"
+trigger: 'when importing modules'
 confidence: 0.85
 domain: code-style
 source: repo-analysis
 source_repo: https://github.com/drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Import Alias
+  # Trace Ai Import Alias
 
-## Action
+  ## Action
 
-Use path aliases (@/, ~/) instead of relative imports
+  Use path aliases (@/, ~/) instead of relative imports
 
-## Evidence
+  ## Evidence
 
-- Import analysis shows alias pattern
-- Example: import { x } from '@/lib/x'
+  - Import analysis shows alias pattern
+  - Example: import { x } from '@/lib/x'
 
 ---
 id: trace-ai-export-style
-trigger: "when exporting from a module"
+trigger: 'when exporting from a module'
 confidence: 0.7
 domain: code-style
 source: repo-analysis
 source_repo: https://github.com/drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Export Style
+  # Trace Ai Export Style
 
-## Action
+  ## Action
 
-Prefer mixed exports
+  Prefer mixed exports
 
-## Evidence
+  ## Evidence
 
-- Export pattern analysis
-- Dominant style: mixed
+  - Export pattern analysis
+  - Dominant style: mixed
 
 ---
 id: trace-ai-test-separate
-trigger: "when writing tests"
+trigger: 'when writing tests'
 confidence: 0.8
 domain: testing
 source: repo-analysis
 source_repo: https://github.com/drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Test Separate
+  # Trace Ai Test Separate
 
-## Action
+  ## Action
 
-Place tests in the tests/ or __tests__/ directory, mirroring src structure
+  Place tests in the tests/ or __tests__/ directory, mirroring src structure
 
-## Evidence
+  ## Evidence
 
-- Separate test directory pattern detected
-- Tests live in dedicated test folders
+  - Separate test directory pattern detected
+  - Tests live in dedicated test folders
 
 ---
 id: trace-ai-test-framework
-trigger: "when writing tests"
+trigger: 'when writing tests'
 confidence: 0.9
 domain: testing
 source: repo-analysis
 source_repo: https://github.com/drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Test Framework
+  # Trace Ai Test Framework
 
-## Action
+  ## Action
 
-Use vitest as the test framework
+  Use vitest as the test framework
 
-## Evidence
+  ## Evidence
 
-- Test framework detected: vitest
-- File pattern: *.test.tsx
+  - Test framework detected: vitest
+  - File pattern: *.test.tsx
 
 ---
 id: trace-ai-test-naming
-trigger: "when creating a test file"
+trigger: 'when creating a test file'
 confidence: 0.85
 domain: testing
 source: repo-analysis
 source_repo: https://github.com/drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Test Naming
+  # Trace Ai Test Naming
 
-## Action
+  ## Action
 
-Name test files using the pattern: *.test.tsx
+  Name test files using the pattern: *.test.tsx
 
-## Evidence
+  ## Evidence
 
-- File pattern: *.test.tsx
-- Consistent across test files
+  - File pattern: *.test.tsx
+  - Consistent across test files
 
 ---
 id: trace-ai-test-mocking
-trigger: "when mocking dependencies in tests"
+trigger: 'when mocking dependencies in tests'
 confidence: 0.75
 domain: testing
 source: repo-analysis
 source_repo: https://github.com/drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Test Mocking
+  # Trace Ai Test Mocking
 
-## Action
+  ## Action
 
-Use vi.mock for mocking
+  Use vi.mock for mocking
 
-## Evidence
+  ## Evidence
 
-- Mocking pattern detected: vi.mock
-- Consistent across test files
+  - Mocking pattern detected: vi.mock
+  - Consistent across test files
 
 ---
 id: trace-ai-instinct-file-naming
-trigger: "When creating a new file"
+trigger: 'When creating a new file'
 confidence: 0.9
 domain: code-style
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct File Naming
+  # Trace Ai Instinct File Naming
 
-## Action
+  ## Action
 
-Name the file using camelCase
+  Name the file using camelCase
 
-## Evidence
+  ## Evidence
 
-- Pattern in namingConventions.files
+  - Pattern in namingConventions.files
 
 ---
 id: trace-ai-instinct-function-naming
-trigger: "When defining a new function"
+trigger: 'When defining a new function'
 confidence: 0.9
 domain: code-style
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Function Naming
+  # Trace Ai Instinct Function Naming
 
-## Action
+  ## Action
 
-Name the function using camelCase
+  Name the function using camelCase
 
-## Evidence
+  ## Evidence
 
-- Pattern in namingConventions.functions
+  - Pattern in namingConventions.functions
 
 ---
 id: trace-ai-instinct-class-naming
-trigger: "When defining a new class"
+trigger: 'When defining a new class'
 confidence: 0.9
 domain: code-style
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Class Naming
+  # Trace Ai Instinct Class Naming
 
-## Action
+  ## Action
 
-Name the class using PascalCase
+  Name the class using PascalCase
 
-## Evidence
+  ## Evidence
 
-- Pattern in namingConventions.classes
+  - Pattern in namingConventions.classes
 
 ---
 id: trace-ai-instinct-constant-naming
-trigger: "When defining a constant"
+trigger: 'When defining a constant'
 confidence: 0.9
 domain: code-style
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Constant Naming
+  # Trace Ai Instinct Constant Naming
 
-## Action
+  ## Action
 
-Name the constant using SCREAMING_SNAKE_CASE
+  Name the constant using SCREAMING_SNAKE_CASE
 
-## Evidence
+  ## Evidence
 
-- Pattern in namingConventions.constants
+  - Pattern in namingConventions.constants
 
 ---
 id: trace-ai-instinct-import-alias
-trigger: "When importing modules"
+trigger: 'When importing modules'
 confidence: 0.8
 domain: code-style
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Import Alias
+  # Trace Ai Instinct Import Alias
 
-## Action
+  ## Action
 
-Use alias import style
+  Use alias import style
 
-## Evidence
+  ## Evidence
 
-- Pattern in importStyle
+  - Pattern in importStyle
 
 ---
 id: trace-ai-instinct-export-mixed
-trigger: "When exporting modules or members"
+trigger: 'When exporting modules or members'
 confidence: 0.7
 domain: code-style
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Export Mixed
+  # Trace Ai Instinct Export Mixed
 
-## Action
+  ## Action
 
-Use mixed export style (default and named exports as needed)
+  Use mixed export style (default and named exports as needed)
 
-## Evidence
+  ## Evidence
 
-- Pattern in exportStyle
+  - Pattern in exportStyle
 
 ---
 id: trace-ai-instinct-test-location
-trigger: "When adding new tests"
+trigger: 'When adding new tests'
 confidence: 0.9
 domain: testing
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Test Location
+  # Trace Ai Instinct Test Location
 
-## Action
+  ## Action
 
-Place test files in the 'tests' folder, separate from source code
+  Place test files in the 'tests' folder, separate from source code
 
-## Evidence
+  ## Evidence
 
-- Pattern in architecture.folderStructure.testLocation
+  - Pattern in architecture.folderStructure.testLocation
 
 ---
 id: trace-ai-instinct-test-pattern
-trigger: "When naming a test file"
+trigger: 'When naming a test file'
 confidence: 0.9
 domain: testing
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Test Pattern
+  # Trace Ai Instinct Test Pattern
 
-## Action
+  ## Action
 
-Use the '*.test.tsx' naming pattern
+  Use the '*.test.tsx' naming pattern
 
-## Evidence
+  ## Evidence
 
-- Pattern in testing.filePattern
+  - Pattern in testing.filePattern
 
 ---
 id: trace-ai-instinct-test-framework
-trigger: "When writing tests"
+trigger: 'When writing tests'
 confidence: 0.9
 domain: testing
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Test Framework
+  # Trace Ai Instinct Test Framework
 
-## Action
+  ## Action
 
-Use the Vitest framework
+  Use the Vitest framework
 
-## Evidence
+  ## Evidence
 
-- Pattern in testing.framework
+  - Pattern in testing.framework
 
 ---
 id: trace-ai-instinct-test-mocking
-trigger: "When mocking modules in tests"
+trigger: 'When mocking modules in tests'
 confidence: 0.9
 domain: testing
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Test Mocking
+  # Trace Ai Instinct Test Mocking
 
-## Action
+  ## Action
 
-Use 'vi.mock' for mocking
+  Use 'vi.mock' for mocking
 
-## Evidence
+  ## Evidence
 
-- Pattern in testing.mockingStyle
+  - Pattern in testing.mockingStyle
 
 ---
 id: trace-ai-instinct-test-type-unit
-trigger: "When writing new tests"
+trigger: 'When writing new tests'
 confidence: 0.8
 domain: testing
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Test Type Unit
+  # Trace Ai Instinct Test Type Unit
 
-## Action
+  ## Action
 
-Write unit tests
+  Write unit tests
 
-## Evidence
+  ## Evidence
 
-- Pattern in testing.testTypes
+  - Pattern in testing.testTypes
 
 ---
 id: trace-ai-instinct-git-commit-format
-trigger: "When making a git commit"
+trigger: 'When making a git commit'
 confidence: 0.9
 domain: git
 source: repo-analysis
 source_repo: drewsephski/trace-ai
----
+body: |
 
-# Trace Ai Instinct Git Commit Format
+  # Trace Ai Instinct Git Commit Format
 
-## Action
+  ## Action
 
-Format the commit message using the conventional commit style with a 'fix' prefix for bug fixes (e.g., 'fix(scope): description')
+  Format the commit message using the conventional commit style with a 'fix' prefix for bug fixes (e.g., 'fix(scope): description')
 
-## Evidence
+  ## Evidence
 
-- Pattern in commits.type
-- Seen in commit: fix(teams): prevent blank renderer crashes
-
+  - Pattern in commits.type
+  - Seen in commit: fix(teams): prevent blank renderer crashes

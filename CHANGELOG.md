@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.1.33](https://github.com/drewsephski/trace-ai/compare/v2.1.32...v2.1.33) (2026-07-06)
+
+### Desktop
+
+#### Features
+
+- Add the trace-ai ECC bundle (#3)
+
+#### Refactoring
+
+- Refactor Trace desktop routing and landing surfaces
+
+---
+
 ## [2.1.32](https://github.com/drewsephski/trace-ai/compare/v2.1.31...v2.1.32) (2026-07-05)
 
 ### Desktop
