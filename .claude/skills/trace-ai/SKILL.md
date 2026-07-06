@@ -1,18 +1,21 @@
-```markdown
+````markdown
 # trace-ai Development Patterns
 
 > Auto-generated skill from repository analysis
 
 ## Overview
+
 This skill teaches you the core development patterns, coding conventions, and workflows used in the `trace-ai` TypeScript codebase. It covers file organization, import/export styles, commit message conventions, and how to write and run tests using Vitest. This guide helps ensure consistency and efficiency when contributing to the project.
 
 ## Coding Conventions
 
 ### File Naming
+
 - Use **camelCase** for file names.
   - Example: `userProfile.ts`, `traceEngine.tsx`
 
 ### Import Style
+
 - Use **alias imports** to reference modules.
   - Example:
     ```typescript
@@ -20,6 +23,7 @@ This skill teaches you the core development patterns, coding conventions, and wo
     ```
 
 ### Export Style
+
 - **Mixed** export style: both named and default exports are used.
   - Named export:
     ```typescript
@@ -31,6 +35,7 @@ This skill teaches you the core development patterns, coding conventions, and wo
     ```
 
 ### Commit Messages
+
 - Use **conventional commit** style.
 - Prefix with the type, such as `fix`.
 - Keep messages concise (average: 42 characters).
@@ -42,6 +47,7 @@ This skill teaches you the core development patterns, coding conventions, and wo
 ## Workflows
 
 ### Testing
+
 **Trigger:** When you want to run the test suite.
 **Command:** `/test`
 
@@ -50,9 +56,12 @@ This skill teaches you the core development patterns, coding conventions, and wo
    ```bash
    npx vitest
    ```
+````
+
 3. Review the output to check for passing and failing tests.
 
 ### Commit Changes
+
 **Trigger:** When committing code changes.
 **Command:** `/commit`
 
@@ -78,6 +87,7 @@ This skill teaches you the core development patterns, coding conventions, and wo
 - All tests use the **Vitest** framework.
 - Test files are named with the pattern `*.test.tsx`.
 - Example test file:
+
   ```typescript
   import { describe, it, expect } from 'vitest';
   import { runTrace } from '@core/traceEngine';
@@ -91,8 +101,11 @@ This skill teaches you the core development patterns, coding conventions, and wo
 
 ## Commands
 
-| Command   | Purpose                                 |
-|-----------|-----------------------------------------|
-| /test     | Run the full test suite with Vitest      |
-| /commit   | Commit changes using conventional style  |
+| Command | Purpose                                 |
+| ------- | --------------------------------------- |
+| /test   | Run the full test suite with Vitest     |
+| /commit | Commit changes using conventional style |
+
+```
+
 ```
