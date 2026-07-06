@@ -96,14 +96,10 @@ class ConfigServiceImpl {
         });
         this.cache.set('theme.activeId', migrated['theme.activeId']);
         this.cache.set('theme.userThemes', migrated['theme.userThemes']);
-        void fetchJson<void>(
-          'PUT',
-          '/api/settings/client',
-          {
-            'theme.activeId': migrated['theme.activeId'],
-            'theme.userThemes': migrated['theme.userThemes'],
-          }
-        ).catch(() => {});
+        void fetchJson<void>('PUT', '/api/settings/client', {
+          'theme.activeId': migrated['theme.activeId'],
+          'theme.userThemes': migrated['theme.userThemes'],
+        }).catch(() => {});
       }
       this.initialized = true;
     })();

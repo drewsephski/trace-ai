@@ -27,11 +27,7 @@ import { warmupConversation } from '@/renderer/pages/conversation/utils/warmupCo
 import { writeLastProviderModelPreference } from '@/renderer/pages/conversation/utils/providerModelPreference';
 import { resolveTeamWorkspaceView } from './utils/teamWorkspaceView';
 import TeamOnboardingModal from './components/TeamOnboardingModal';
-import {
-  classifyTeamMcpRecovery,
-  getTeamSlotMcpReadiness,
-  type TeamMcpReadiness,
-} from './utils/teamMcpReadiness';
+import { classifyTeamMcpRecovery, getTeamSlotMcpReadiness, type TeamMcpReadiness } from './utils/teamMcpReadiness';
 import styles from './TeamPage.module.css';
 
 type Props = {

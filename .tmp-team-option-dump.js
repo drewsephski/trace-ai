@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   await page.locator('.arco-modal').first().waitFor({ state: 'visible', timeout: 10000 });
 
   const leaders = await page.$$eval('[data-testid^="team-create-agent-option-"]', (els) =>
-    els.map((el) => ({id: el.getAttribute('data-testid'), text: (el.textContent || '').trim().replace(/\s+/g,' ')}))
+    els.map((el) => ({ id: el.getAttribute('data-testid'), text: (el.textContent || '').trim().replace(/\s+/g, ' ') }))
   );
   console.log('option count', leaders.length);
   console.log(JSON.stringify(leaders.slice(0, 80), null, 2));

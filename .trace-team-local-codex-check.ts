@@ -101,7 +101,9 @@ async function waitForMessageGrowth(page: any, role: string, prevCount: number, 
   const leaderScroller = page.locator('[data-role="leader"] [data-testid="message-list-scroller"]').first();
 
   const initialLeaderState = await getScrollState(leaderScroller);
-  console.log(`Initial leader scroll atBottom=${initialLeaderState.atBottom} scrollTop=${initialLeaderState.scrollTop}`);
+  console.log(
+    `Initial leader scroll atBottom=${initialLeaderState.atBottom} scrollTop=${initialLeaderState.scrollTop}`
+  );
 
   const beforeLeaderCount = await page.locator('[data-role="leader"] [data-testid^="message-"]').count();
   await leaderTextArea.fill(`Please echo: local-agent-stream-check-${Date.now()}`);
@@ -137,7 +139,9 @@ async function waitForMessageGrowth(page: any, role: string, prevCount: number, 
   await memberTextArea.waitFor({ state: 'visible', timeout: 15_000 });
 
   const initialMemberState = await getScrollState(memberScroller);
-  console.log(`Initial member scroll atBottom=${initialMemberState.atBottom} scrollTop=${initialMemberState.scrollTop}`);
+  console.log(
+    `Initial member scroll atBottom=${initialMemberState.atBottom} scrollTop=${initialMemberState.scrollTop}`
+  );
 
   const beforeMemberCount = await page.locator('[data-role="member"] [data-testid^="message-"]').count();
   await memberTextArea.fill(`Member stream check ${Date.now()} with concise response.`);
@@ -165,10 +169,15 @@ async function waitForMessageGrowth(page: any, role: string, prevCount: number, 
 
   await wait(6000);
   const afterManualScroll = await getScrollState(memberScroller);
-  console.log(`Member scroller after sending while up: atBottom=${afterManualScroll.atBottom}, scrollTop=${afterManualScroll.scrollTop}, scrollHeight=${afterManualScroll.scrollHeight}`);
+  console.log(
+    `Member scroller after sending while up: atBottom=${afterManualScroll.atBottom}, scrollTop=${afterManualScroll.scrollTop}, scrollHeight=${afterManualScroll.scrollHeight}`
+  );
 
   const scrollButton = page.locator('.scroll-to-bottom-btn');
-  const showBtn = await scrollButton.first().isVisible().catch(() => false);
+  const showBtn = await scrollButton
+    .first()
+    .isVisible()
+    .catch(() => false);
   console.log(`Scroll-to-bottom button visible after manual scroll + new message: ${showBtn}`);
 
   if (showBtn) {
@@ -179,7 +188,9 @@ async function waitForMessageGrowth(page: any, role: string, prevCount: number, 
   }
 
   const finalLeaderState = await getScrollState(leaderScroller);
-  console.log(`Final leader scroller atBottom=${finalLeaderState.atBottom}, scrollTop=${finalLeaderState.scrollTop}, scrollHeight=${finalLeaderState.scrollHeight}`);
+  console.log(
+    `Final leader scroller atBottom=${finalLeaderState.atBottom}, scrollTop=${finalLeaderState.scrollTop}, scrollHeight=${finalLeaderState.scrollHeight}`
+  );
 
   const screenshotPath = `/tmp/trace-team-local-${Date.now()}.png`;
   await page.screenshot({ path: screenshotPath });

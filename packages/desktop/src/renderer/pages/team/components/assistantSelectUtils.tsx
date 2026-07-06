@@ -6,13 +6,12 @@ import { resolveAssistantName } from '@renderer/utils/model/assistantDisplay';
 import { assistantRuntimeKey, type Assistant, type AssistantAgentSource } from '@/common/types/agent/assistantTypes';
 
 const INTERNAL_AION_RUNTIME_KEY = 'aionrs';
+const NON_ACP_TEAM_BACKENDS = new Set(['aionrs', 'openclaw-gateway', 'nanobot', 'remote']);
 
 /** Team leader selector entry derived from the unified assistant catalog. */
 export type TeamAssistantOption = {
   id: string;
   name: string;
-  /** Agent protocol family (`acp`, `remote`, `aionrs`, etc.). */
-  agent_type?: string;
   /** Execution backend (claude, gemini, qwen, …). */
   backend?: string;
   /** Runtime source tier from the assistant catalog. */
@@ -31,7 +30,6 @@ export function assistantToOption(assistant: Assistant, localeKey = 'en-US'): Te
   return {
     id: assistant.id,
     name: resolveAssistantName(assistant, localeKey, assistant.name),
-    agent_type: assistant.agent?.type,
     backend: assistantRuntimeKey(assistant),
     agent_source: assistant.agent?.source,
     sort_order: assistant.sort_order,
@@ -56,11 +54,12 @@ export function isInternalAionTeamAssistant(assistant: Pick<TeamAssistantOption,
   return assistant.backend === INTERNAL_AION_RUNTIME_KEY || assistant.agent_source === 'internal';
 }
 
-export function isAcpTeamAssistant(assistant: Pick<TeamAssistantOption, 'agent_type'>): boolean {
-  return assistant.agent_type === 'acp';
+export function isAcpTeamAssistant(assistant: Pick<TeamAssistantOption, 'backend'>): boolean {
+  if (!assistant.backend) return false;
+  return !NON_ACP_TEAM_BACKENDS.has(assistant.backend);
 }
 
-export function isCustomAcpTeamAssistant(assistant: Pick<TeamAssistantOption, 'agent_type' | 'agent_source'>): boolean {
+export function isCustomAcpTeamAssistant(assistant: Pick<TeamAssistantOption, 'backend' | 'agent_source'>): boolean {
   return isAcpTeamAssistant(assistant) && assistant.agent_source === 'custom';
 }
 

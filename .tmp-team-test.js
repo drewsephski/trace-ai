@@ -37,7 +37,10 @@ const { chromium } = require('playwright');
   const leaderStream = page.locator('[data-role="leader"]').locator('[data-role="stream"]');
   const memberStreams = page.locator('[data-role="member"]').locator('[data-role="stream"]');
 
-  await leaderStream.first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
+  await leaderStream
+    .first()
+    .waitFor({ state: 'visible', timeout: 30000 })
+    .catch(() => {});
   const leaderStreamCount = await leaderStream.count();
   const memberStreamCount = await memberStreams.count();
   log('stream sections', { leaderStreamCount, memberStreamCount });
@@ -116,7 +119,7 @@ const { chromium } = require('playwright');
       atBottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 2,
     }));
 
-    log('scroll states after messages', {leadAfter, memAfter});
+    log('scroll states after messages', { leadAfter, memAfter });
   }
 
   await browser.close();

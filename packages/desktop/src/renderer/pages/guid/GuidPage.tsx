@@ -585,7 +585,6 @@ const GuidPage: React.FC = () => {
                 </div>
               </div>
             ) : null}
-
           </main>
         </div>
 
