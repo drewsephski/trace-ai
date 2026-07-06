@@ -1,5 +1,61 @@
 # Changelog
 
+## [2.1.32](https://github.com/drewsephski/trace-ai/compare/v2.1.31...v2.1.32) (2026-07-05)
+
+### Desktop
+
+#### Features
+
+- **team:** improve onboarding discovery (#4)
+- **web:** support mirrored release downloads
+
+#### Bug Fixes
+
+- **web:** correct Linux download asset URL
+
+#### Performance
+
+- **release:** slim desktop artifacts
+
+#### Refactoring
+
+- **adapter:** extract conversation mappers
+- Refactor desktop navigation, settings flows, and team adapter exports
+
+#### CI
+
+- **release:** cross-build Windows ARM64 on x64 runner
+- **release:** pin Bun for release builds
+
+### Core ([v0.1.42](https://github.com/iOfficeAI/AionCore/compare/v0.1.40...v0.1.42))
+
+#### Features
+
+- **assistant:** disable official assistants by default, apply fixed ordering, and reset once (#567)
+
+#### Bug Fixes
+
+- **agent:** align unchecked availability with team runtime selection (#571)
+- **agent:** avoid full availability refresh on reads (#566)
+- **assistant:** normalize avatar storage and identity (#558)
+- **conversation:** derive assistant runtime type from metadata (#555)
+- **conversation:** partition temp workspaces and logs by date (#560)
+- **cron:** preserve existing conversation jobs across lifecycle changes (#572)
+- **cron:** apply custom assistant rules in scheduled runs (#495)
+- **cron:** lock team cron execution mode (#562)
+- **cron:** route skill scheduling through helper (#553)
+- **database:** require explicit corrupted database recovery (#563)
+- **mcp:** support aionrs config path subcommand with legacy fallback (#568)
+- **runtime:** harden managed Node command resolution (#565)
+- **runtime:** protect active ACP tasks from idle cleanup (#561)
+- **skill:** raise import size limits (#564)
+- **skills:** correct AionUi Butler skill drift against current backend (#557)
+- Preserve ACP config catalogs on resume (#570)
+- Preserve Linux GLIBC baselines (#573)
+- Resolve ACP backends from metadata (#559)
+
+---
+
 ## [2.1.31](https://github.com/drewsephski/trace-ai/compare/v2.1.30...v2.1.31) (2026-07-01)
 
 ### Desktop
