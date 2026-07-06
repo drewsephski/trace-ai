@@ -22,6 +22,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import semver from 'semver';
 import { autoUpdaterService } from '../services/autoUpdaterService';
+import { buildReleaseAssetUrl, getReleaseAssetBaseHostname } from '../services/updateFeed';
 
 /** Lazily loads i18n to avoid pulling in initStorage chain at module load time */
 let _i18nCache: Promise<typeof import('../services/i18n')> | null = null;
@@ -60,12 +61,12 @@ interface AutoUpdateCheckParams {
 const DEFAULT_REPO = 'drewsephski/trace-ai';
 const DEFAULT_USER_AGENT = 'Trace';
 const ALLOWED_ASSET_EXTS = new Set(['.exe', '.msi', '.dmg', '.zip', '.deb', '.rpm']);
-const ALLOWED_DOWNLOAD_HOSTS = new Set<string>([
+const GITHUB_RELEASE_DOWNLOAD_HOSTS = [
   'github.com',
   'objects.githubusercontent.com',
   'github-releases.githubusercontent.com',
   'release-assets.githubusercontent.com',
-]);
+] as const;
 const MAX_REDIRECTS = 8;
 
 const isAllowedAssetName = (name: string) => {
@@ -81,12 +82,21 @@ const normalizeTagToSemver = (tag: string): string | null => {
   return semver.valid(withoutV);
 };
 
-const mapAsset = (asset: GitHubReleaseApiAsset): GitHubReleaseAsset => ({
-  name: asset.name,
-  url: asset.browser_download_url,
-  size: asset.size,
-  contentType: asset.content_type,
-});
+const allowedDownloadHosts = (): Set<string> =>
+  new Set([...GITHUB_RELEASE_DOWNLOAD_HOSTS, getReleaseAssetBaseHostname()]);
+
+const mapAsset = (asset: GitHubReleaseApiAsset, version: string): GitHubReleaseAsset => {
+  const primaryUrl = buildReleaseAssetUrl(asset.name, version);
+  const fallbackUrl = asset.browser_download_url === primaryUrl ? undefined : asset.browser_download_url;
+
+  return {
+    name: asset.name,
+    url: primaryUrl,
+    fallbackUrl,
+    size: asset.size,
+    contentType: asset.content_type,
+  };
+};
 
 type RuntimePlatformInfo = {
   platform: NodeJS.Platform;
@@ -199,7 +209,7 @@ const assertAllowedUrl = async (rawUrl: string) => {
   if (parsed.protocol !== 'https:') {
     throw new Error((await getI18n()).t('update.errors.httpsOnly'));
   }
-  if (!ALLOWED_DOWNLOAD_HOSTS.has(parsed.hostname)) {
+  if (!allowedDownloadHosts().has(parsed.hostname)) {
     throw new Error((await getI18n()).t('update.errors.hostNotAllowed', { host: parsed.hostname }));
   }
 };
@@ -275,7 +285,7 @@ const mapRelease = (rel: GitHubReleaseApi): UpdateReleaseInfo | null => {
   const assets = (rel.assets || [])
     .filter((asset) => asset && asset.name && asset.browser_download_url)
     .filter((asset) => isAllowedAssetName(asset.name))
-    .map((asset) => mapAsset(asset));
+    .map((asset) => mapAsset(asset, version));
 
   return {
     tagName: rel.tag_name,

@@ -1,5 +1,5 @@
 import { ArrowRight, Check } from 'lucide-react';
-import { downloadOptions, releasePage } from '@/lib/landing-content';
+import { downloadOptions, releaseDownloadsUseMirror, releasePage } from '@/lib/landing-content';
 
 export function DownloadSection() {
   return (
@@ -14,7 +14,8 @@ export function DownloadSection() {
             <span className='text-stroke'>Optional web companion.</span>
           </h2>
           <p className='text-lg text-muted-foreground max-w-xl'>
-            Trace core usage is local-first and open source. Download the desktop app from GitHub Releases, or use the
+            Trace core usage is local-first and open source. Download the desktop app from{' '}
+            {releaseDownloadsUseMirror ? 'the release CDN with GitHub fallback links' : 'GitHub Releases'}, or use the
             web package for hosted landing/account surfaces when the product needs them.
           </p>
         </div>

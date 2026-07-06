@@ -96,15 +96,16 @@ describe('AutoUpdaterService', () => {
     expect(autoUpdaterMock.checkForUpdates).not.toHaveBeenCalled();
   });
 
-  it('configures electron-updater to read stable metadata from GitHub Releases', async () => {
+  it('configures electron-updater to read stable metadata from the release CDN', async () => {
     const { autoUpdaterService } = await import('@/process/services/autoUpdaterService');
     const { CdnGenericProvider } = await import('@/process/services/cdnGenericProvider');
+    const { DEFAULT_RELEASE_ASSET_BASE_URL } = await import('@/process/services/updateFeed');
 
     autoUpdaterService.resetForTest();
 
     expect(autoUpdaterMock.setFeedURL).toHaveBeenCalledWith({
       provider: 'custom',
-      url: 'https://github.com/drewsephski/trace-ai/releases/download',
+      url: DEFAULT_RELEASE_ASSET_BASE_URL,
       updateProvider: CdnGenericProvider,
     });
   });

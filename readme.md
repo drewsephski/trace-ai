@@ -23,7 +23,7 @@
 
 Trace is a cross-platform Electron desktop app that gives AI agents a visual, local workspace. It is not just a chat window: agents can read and write project files, use tools, run multi-step workflows, and ask for approval when needed.
 
-The desktop app is designed to work local-first. Core usage does not require a hosted server. GitHub Releases provide desktop downloads and update metadata; a separate hosted web app is optional for landing pages, license/billing, or account features.
+The desktop app is designed to work local-first. Core usage does not require a hosted server. GitHub Releases remain the release source of truth, while mirrored release assets can be served through the public release CDN; a separate hosted web app is optional for landing pages, license/billing, or account features.
 
 <p align="center">
   <img src="./resources/trace-readme-agents.png" alt="Trace multi-agent desktop workspace" width="100%">
@@ -43,7 +43,7 @@ The desktop app is designed to work local-first. Core usage does not require a h
 
 ## Installation
 
-Download the latest signed build from [GitHub Releases](https://github.com/drewsephski/trace-ai/releases).
+Download the latest signed build from the [Trace downloads page](https://www.trace.builders/download). GitHub Releases remain available for release notes and fallback assets.
 
 Supported platforms:
 
@@ -66,7 +66,8 @@ Trace should continue to be useful without any hosted backend:
 - Desktop app runtime runs locally.
 - Workspace files remain local unless you explicitly connect remote services.
 - WebUI is optional and can run from the local app.
-- GitHub Releases are enough for publishing installers and auto-update metadata.
+- GitHub Releases publish the canonical release artifacts.
+- The release CDN can mirror installers and update metadata for public downloads and auto-update checks.
 
 A hosted web app can be added later for:
 
@@ -74,7 +75,7 @@ A hosted web app can be added later for:
 - downloads page
 - billing and license checkout
 - account or license validation
-- custom update metadata if GitHub Releases stops being enough
+- custom update metadata if the release CDN needs a different layout
 
 <p align="center">
   <img src="./resources/trace-readme-local-first.png" alt="Trace local-first desktop and hosted companion architecture" width="100%">
@@ -108,7 +109,7 @@ node scripts/check-i18n.js
 
 ## Releases
 
-Desktop releases are published through GitHub Releases.
+Desktop releases are published through GitHub Releases, then mirrored to the release CDN when distribution credentials are configured.
 
 Typical flow:
 

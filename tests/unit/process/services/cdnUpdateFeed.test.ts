@@ -9,7 +9,13 @@ import type { UpdateInfo } from 'electron-updater';
 import type { AppUpdater } from 'electron-updater/out/AppUpdater';
 import type { ProviderRuntimeOptions } from 'electron-updater/out/providers/Provider';
 import { CdnGenericProvider } from '@/process/services/cdnGenericProvider';
-import { buildCdnFeedOptions, CDN_UPDATE_BASE_URL } from '@/process/services/updateFeed';
+import {
+  buildCdnFeedOptions,
+  buildGitHubReleaseAssetUrl,
+  buildReleaseAssetUrl,
+  DEFAULT_RELEASE_ASSET_BASE_URL,
+  normalizeReleaseAssetBaseUrl,
+} from '@/process/services/updateFeed';
 
 const makeRuntimeOptions = (): ProviderRuntimeOptions => ({
   isUseMultipleRangeRequest: true,
@@ -20,12 +26,29 @@ const makeRuntimeOptions = (): ProviderRuntimeOptions => ({
 });
 
 describe('CDN update feed options', () => {
-  it('builds a custom electron-updater provider pointed at the release CDN', () => {
+  it('builds a custom electron-updater provider pointed at the release CDN by default', () => {
     const options = buildCdnFeedOptions();
 
     expect(options.provider).toBe('custom');
-    expect(options.url).toBe(CDN_UPDATE_BASE_URL);
+    expect(options.url).toBe(DEFAULT_RELEASE_ASSET_BASE_URL);
     expect(options.updateProvider).toBe(CdnGenericProvider);
+  });
+
+  it('normalizes HTTPS release base overrides and rejects unsafe values', () => {
+    expect(normalizeReleaseAssetBaseUrl(' https://downloads.example.com/releases/ ')).toBe(
+      'https://downloads.example.com/releases'
+    );
+    expect(normalizeReleaseAssetBaseUrl('http://downloads.example.com/releases')).toBeUndefined();
+    expect(normalizeReleaseAssetBaseUrl('not a url')).toBeUndefined();
+  });
+
+  it('builds primary CDN asset URLs and GitHub fallback URLs', () => {
+    expect(buildReleaseAssetUrl('Trace-2.1.31-win-x64.exe', '2.1.31')).toBe(
+      `${DEFAULT_RELEASE_ASSET_BASE_URL}/2.1.31/Trace-2.1.31-win-x64.exe`
+    );
+    expect(buildGitHubReleaseAssetUrl('Trace-2.1.31-win-x64.exe', '2.1.31')).toBe(
+      'https://github.com/drewsephski/trace-ai/releases/download/v2.1.31/Trace-2.1.31-win-x64.exe'
+    );
   });
 });
 

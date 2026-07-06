@@ -4,11 +4,18 @@ import { ArrowLeft, Download, ExternalLink, Github, MonitorDown } from 'lucide-r
 import { Button } from '@/components/ui/button';
 import { FooterSection } from '@/components/landing/footer-section';
 import { Navigation } from '@/components/landing/navigation';
-import { desktopDownloadGroups, githubRepo, releasePage, releaseVersion } from '@/lib/landing-content';
+import {
+  desktopDownloadGroups,
+  githubRepo,
+  releaseDistributionDescription,
+  releaseDistributionSummary,
+  releasePage,
+  releaseVersion,
+} from '@/lib/landing-content';
 
 export const metadata: Metadata = {
   title: 'Download Trace - Desktop builds',
-  description: 'Download Trace desktop installers for macOS, Windows, and Linux from the latest GitHub release.',
+  description: releaseDistributionDescription,
 };
 
 export default function DownloadPage() {
@@ -46,10 +53,7 @@ export default function DownloadPage() {
                 <MonitorDown className='w-5 h-5' />
                 <h2 className='font-display text-2xl'>Release assets</h2>
               </div>
-              <p className='text-sm text-muted-foreground leading-relaxed mb-6'>
-                Downloads are served from GitHub Releases. Use the release page for checksums, previous versions, and
-                full release notes.
-              </p>
+              <p className='text-sm text-muted-foreground leading-relaxed mb-6'>{releaseDistributionSummary}</p>
               <div className='flex flex-col sm:flex-row lg:flex-col gap-3'>
                 <Button asChild className='bg-foreground text-background hover:bg-foreground/90 rounded-full'>
                   <a href={releasePage}>

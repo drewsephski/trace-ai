@@ -101,6 +101,24 @@ describe('landing download links', () => {
     expect(desktopOptions(content).every((option) => option.href !== option.fallbackHref)).toBe(true);
   });
 
+  it('describes CDN primary downloads when a mirror is configured', async () => {
+    const content = await loadLandingContent('https://downloads.example.com/releases');
+
+    expect(content.releaseDownloadsUseMirror).toBe(true);
+    expect(content.releaseDistributionSummary).toContain('release CDN');
+    expect(content.releaseDistributionSummary).toContain('GitHub Releases kept as fallback');
+    expect(content.releaseDistributionDescription).toContain('GitHub fallback links');
+  });
+
+  it('describes GitHub downloads when no mirror is configured', async () => {
+    const content = await loadLandingContent();
+
+    expect(content.releaseDownloadsUseMirror).toBe(false);
+    expect(content.releaseDistributionSummary).toBe(
+      'Downloads are served from GitHub Releases. Use the release page for checksums, previous versions, and full release notes.'
+    );
+  });
+
   it('keeps Linux x64 mapped to the published linux-amd64 deb asset', async () => {
     const content = await loadLandingContent('https://downloads.example.com/releases');
     const linuxX64Option = content.desktopDownloadGroups

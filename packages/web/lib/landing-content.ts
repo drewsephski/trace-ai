@@ -12,6 +12,13 @@ export const normalizeReleaseAssetBase = (base: string | undefined): string | un
 
 export const releaseAssetBase =
   normalizeReleaseAssetBase(process.env.NEXT_PUBLIC_RELEASE_ASSET_BASE_URL) ?? releaseBase;
+export const releaseDownloadsUseMirror = releaseAssetBase !== releaseBase;
+export const releaseDistributionSummary = releaseDownloadsUseMirror
+  ? 'Primary downloads are served from the release CDN, with GitHub Releases kept as fallback for checksums, previous versions, and full release notes.'
+  : 'Downloads are served from GitHub Releases. Use the release page for checksums, previous versions, and full release notes.';
+export const releaseDistributionDescription = releaseDownloadsUseMirror
+  ? 'Download Trace desktop installers for macOS, Windows, and Linux from the release CDN, with GitHub fallback links.'
+  : 'Download Trace desktop installers for macOS, Windows, and Linux from the latest GitHub release.';
 
 export const githubReleaseAssetHref = (assetName: string): string => `${releaseBase}/${assetName}`;
 
@@ -272,7 +279,9 @@ export const downloadOptions = [
   },
   {
     name: 'Desktop release',
-    description: 'Signed desktop builds for macOS, Windows, and Linux, distributed through GitHub Releases.',
+    description: releaseDownloadsUseMirror
+      ? 'Signed desktop builds for macOS, Windows, and Linux, distributed through the release CDN with GitHub fallbacks.'
+      : 'Signed desktop builds for macOS, Windows, and Linux, distributed through GitHub Releases.',
     price: `v${releaseVersion}`,
     cadence: 'Release',
     features: [

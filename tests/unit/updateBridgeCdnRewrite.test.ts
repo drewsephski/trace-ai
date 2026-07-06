@@ -139,12 +139,35 @@ const makeDeferred = () => {
   return { promise, resolve, reject };
 };
 
+const originalTraceReleaseAssetBase = process.env.TRACE_RELEASE_ASSET_BASE_URL;
+const originalNextPublicReleaseAssetBase = process.env.NEXT_PUBLIC_RELEASE_ASSET_BASE_URL;
+const testReleaseAssetBase = 'https://downloads.example.com/releases';
+
+beforeEach(() => {
+  process.env.TRACE_RELEASE_ASSET_BASE_URL = testReleaseAssetBase;
+  delete process.env.NEXT_PUBLIC_RELEASE_ASSET_BASE_URL;
+});
+
+afterEach(() => {
+  if (originalTraceReleaseAssetBase === undefined) {
+    delete process.env.TRACE_RELEASE_ASSET_BASE_URL;
+  } else {
+    process.env.TRACE_RELEASE_ASSET_BASE_URL = originalTraceReleaseAssetBase;
+  }
+
+  if (originalNextPublicReleaseAssetBase === undefined) {
+    delete process.env.NEXT_PUBLIC_RELEASE_ASSET_BASE_URL;
+  } else {
+    process.env.NEXT_PUBLIC_RELEASE_ASSET_BASE_URL = originalNextPublicReleaseAssetBase;
+  }
+});
+
 describe('updateBridge release asset URLs', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('uses GitHub Release asset URLs directly without an upstream CDN fallback', async () => {
+  it('uses release CDN asset URLs with GitHub Release asset fallbacks', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => makeGitHubReleaseResponse(),
@@ -162,13 +185,14 @@ describe('updateBridge release asset URLs', () => {
 
       const macAsset = assets.find((a: { name: string }) => a.name === 'Trace-1.9.22-mac-arm64.dmg');
       expect(macAsset).toBeDefined();
-      expect(macAsset?.url).toBe(
+      expect(macAsset?.url).toBe(`${testReleaseAssetBase}/1.9.22/Trace-1.9.22-mac-arm64.dmg`);
+      expect(macAsset?.fallbackUrl).toBe(
         'https://github.com/drewsephski/trace-ai/releases/download/v1.9.22/Trace-1.9.22-mac-arm64.dmg'
       );
-      expect(macAsset?.fallbackUrl).toBeUndefined();
 
       const linuxAsset = assets.find((a: { name: string }) => a.name === 'Trace-1.9.22-linux-amd64.deb');
-      expect(linuxAsset?.url).toBe(
+      expect(linuxAsset?.url).toBe(`${testReleaseAssetBase}/1.9.22/Trace-1.9.22-linux-amd64.deb`);
+      expect(linuxAsset?.fallbackUrl).toBe(
         'https://github.com/drewsephski/trace-ai/releases/download/v1.9.22/Trace-1.9.22-linux-amd64.deb'
       );
     } finally {
@@ -187,7 +211,9 @@ describe('updateBridge release asset URLs', () => {
       const handler = await getCheckHandler();
       const result = await handler({ repo: 'drewsephski/trace-ai' });
       const asset = result.data?.latest?.assets?.[0];
-      expect(asset?.url).toMatch(/^https:\/\/github\.com\/drewsephski\/trace-ai\/releases\/download\/v1\.9\.22\//);
+      expect(asset?.fallbackUrl).toMatch(
+        /^https:\/\/github\.com\/drewsephski\/trace-ai\/releases\/download\/v1\.9\.22\//
+      );
     } finally {
       vi.unstubAllGlobals();
     }
@@ -195,7 +221,7 @@ describe('updateBridge release asset URLs', () => {
 });
 
 describe('updateBridge allowlist includes GitHub release hosts', () => {
-  it('accepts GitHub Release URLs for download', async () => {
+  it('accepts configured CDN URLs and GitHub Release fallback URLs for download', async () => {
     vi.resetModules();
     vi.clearAllMocks();
 
@@ -223,7 +249,8 @@ describe('updateBridge allowlist includes GitHub release hosts', () => {
 
       const result = await handler({
         downloadId: 'manual-download-1',
-        url: 'https://github.com/drewsephski/trace-ai/releases/download/v1.9.22/Trace-1.9.22-mac-arm64.dmg',
+        url: `${testReleaseAssetBase}/1.9.22/Trace-1.9.22-mac-arm64.dmg`,
+        fallbackUrl: 'https://github.com/drewsephski/trace-ai/releases/download/v1.9.22/Trace-1.9.22-mac-arm64.dmg',
         file_name: 'Trace-1.9.22-mac-arm64.dmg',
       });
 
