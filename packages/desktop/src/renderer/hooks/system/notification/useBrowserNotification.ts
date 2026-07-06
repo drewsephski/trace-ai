@@ -51,8 +51,9 @@ export const useBrowserNotification = (): void => {
         try {
           const notification = new Notification('Trace', { body });
           notification.onclick = () => {
+            const normalizedConversationId = conversationId?.trim();
             window.focus();
-            if (conversationId) void navigate(`/conversation/${conversationId}`);
+            if (normalizedConversationId) void navigate(`/conversation/${normalizedConversationId}`);
             notification.close();
           };
         } catch (error) {

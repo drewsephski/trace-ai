@@ -27,7 +27,11 @@ import { warmupConversation } from '@/renderer/pages/conversation/utils/warmupCo
 import { writeLastProviderModelPreference } from '@/renderer/pages/conversation/utils/providerModelPreference';
 import { resolveTeamWorkspaceView } from './utils/teamWorkspaceView';
 import TeamOnboardingModal from './components/TeamOnboardingModal';
-import { getTeamSlotMcpReadiness, type TeamMcpReadiness } from './utils/teamMcpReadiness';
+import {
+  classifyTeamMcpRecovery,
+  getTeamSlotMcpReadiness,
+  type TeamMcpReadiness,
+} from './utils/teamMcpReadiness';
 import styles from './TeamPage.module.css';
 
 type Props = {
@@ -69,6 +73,7 @@ function isAcpLikeBackend(backend: string | undefined): boolean {
 type TeamPageContentProps = {
   team: TTeam;
   onRenameTeam: (new_name: string) => Promise<boolean>;
+  onTeamChanged: () => Promise<unknown>;
 };
 
 const configErrorMessageKey = (error: unknown) => {
@@ -244,7 +249,7 @@ const AssistantChatSlot: React.FC<{
 };
 
 /** Inner component that reads active tab from context and renders the chat layout */
-const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam }) => {
+const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam, onTeamChanged }) => {
   const { t } = useTranslation();
   const layout = useLayoutContext();
   const isMobile = layout?.isMobile ?? false;
@@ -454,9 +459,10 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
       {messageContext}
       <TeamOnboardingModal
         visible={teamOnboardingVisible}
-        teamId={team.id}
+        team={team}
         onClose={() => setTeamOnboardingVisible(false)}
         onTeamRunAck={teamRun.applyAck}
+        onTeamChanged={onTeamChanged}
       />
       <ChatLayout
         title={team.name}
@@ -496,7 +502,12 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
             >
               <span className='min-w-0'>
                 {leaderMcpReadiness.error
-                  ? t('team.mcpStatus.leaderBlockedWithError', { error: leaderMcpReadiness.error })
+                  ? t(`team.mcpStatus.recovery.${classifyTeamMcpRecovery(leaderMcpReadiness.error)}`, {
+                      defaultValue:
+                        classifyTeamMcpRecovery(leaderMcpReadiness.error) === 'auth'
+                          ? 'This leader needs authentication before it can coordinate the team.'
+                          : 'This leader could not load team tools. Choose a connected leader or retry setup.',
+                    })
                   : t('team.mcpStatus.leaderBlocked')}
               </span>
               <Button
@@ -665,7 +676,7 @@ const TeamPage: React.FC<Props> = ({ team }) => {
       renameAssistant={renameAssistant}
       removeAssistant={handleRemoveAssistantWithConfirm}
     >
-      <TeamPageContent team={team} onRenameTeam={handleRenameTeam} />
+      <TeamPageContent team={team} onRenameTeam={handleRenameTeam} onTeamChanged={mutateTeam} />
     </TeamTabsProvider>
   );
 };

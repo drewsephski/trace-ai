@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ITeamMcpStatusEvent } from '@/common/types/team/teamTypes';
 import {
   TEAM_MCP_TEAM_STATUS_KEY,
+  classifyTeamMcpRecovery,
   getTeamSlotMcpReadiness,
   normalizeTeamMcpReadiness,
 } from '@/renderer/pages/team/utils/teamMcpReadiness';
@@ -41,5 +42,10 @@ describe('teamMcpReadiness', () => {
       state: 'ready',
       ready: true,
     });
+  });
+
+  it('classifies authentication failures for recovery copy', () => {
+    expect(classifyTeamMcpRecovery('failed to warm up rebuilt agent: Authentication required')).toBe('auth');
+    expect(classifyTeamMcpRecovery('failed to attach rebuilt agent')).toBe('unavailable');
   });
 });

@@ -37,6 +37,7 @@ import { getConversationOrNull } from '@/renderer/pages/conversation/utils/conve
 import { getConversationRuntimeWorkspaceErrorMessage } from '@/renderer/pages/conversation/utils/conversationCreateError';
 import { warmupConversation } from '@/renderer/pages/conversation/utils/warmupConversation';
 import { usePreviewContext } from '@/renderer/pages/conversation/Preview';
+import { isTeamBackendRouteNotFoundError } from '@/renderer/pages/team/utils/teamSendError';
 import { useTeamPermission } from '@/renderer/pages/team/hooks/TeamPermissionContext';
 import type { TeamSendBoxRuntime } from '@/renderer/pages/team/components/teamSendRuntime';
 import { allSupportedExts } from '@/renderer/services/FileService';
@@ -251,14 +252,14 @@ const AionrsSendBox: React.FC<{
 
   const executeCommand = useCallback(
     async ({ input, files }: Pick<ConversationCommandQueueItem, 'input' | 'files'>) => {
-      if (teamPermission) await teamPermission.warmupSession();
-      if (!current_model?.use_model) {
-        Message.warning(t('conversation.chat.noModelSelected'));
-        throw new Error('No model selected');
-      }
-
-      const displayMessage = buildDisplayMessage(input, files, workspacePath);
       try {
+        if (teamPermission) await teamPermission.warmupSession();
+        if (!current_model?.use_model) {
+          Message.warning(t('conversation.chat.noModelSelected'));
+          throw new Error('No model selected');
+        }
+
+        const displayMessage = buildDisplayMessage(input, files, workspacePath);
         void checkAndUpdateTitle(conversation_id, input);
         if (teamSendMessage) {
           await teamSendMessage({ input: displayMessage, files });
@@ -287,7 +288,9 @@ const AionrsSendBox: React.FC<{
           getConversationRuntimeWorkspaceErrorMessage(error, t) ||
           (error instanceof Error ? error.message : String(error));
         runtimeView.markSendFailed(errorMessage);
-        Message.error(errorMessage);
+        if (!isTeamBackendRouteNotFoundError(error)) {
+          Message.error(errorMessage);
+        }
         throw error;
       }
     },

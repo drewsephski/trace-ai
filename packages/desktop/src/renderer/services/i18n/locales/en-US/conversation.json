@@ -15,6 +15,11 @@
     "quickActionsTitle": "What can Trace do?",
     "quickActionFeedback": "Report Issue",
     "quickActionStar": "Star us",
+    "quickActionWebui": "Remote",
+    "quickActionWebuiStart": "Start",
+    "quickActionWebuiOn": "On",
+    "quickActionWebuiChecking": "Check",
+    "quickActionWebuiError": "Error",
     "skillsMarket": "Trace Skills Market",
     "skillsMarketDesc": "Search and activate community Skills on demand. Configure once, available for all agents.",
     "skillsMarketDetails": "View More >>"

@@ -33,7 +33,7 @@
     "confirm": "创建团队",
     "noSupportedAgents": "未检测到可用的助手",
     "supportedAgentsHint": "目前支持 Claude 和 Aion CLI 助手，更多助手适配中",
-    "leaderDesc": "接收你的指令，拆解任务并分配给团队中的助手",
+    "leaderDesc": "Choose an ACP adapter when available. The leader receives your task and coordinates teammates.",
     "searchPlaceholder": "搜索助手...",
     "noSearchResults": "未找到结果",
     "step": {
@@ -46,7 +46,21 @@
     "selectFolder": "选择项目文件夹",
     "recentLabel": "最近使用",
     "chooseDifferentFolder": "选择其他目录",
-    "error": "创建团队失败"
+    "error": "创建团队失败",
+    "assistantUnavailable": "Connect or repair this assistant before using it in a team.",
+    "openAgentSettings": "Open Agents",
+    "leaderUnavailable": "Choose a connected team-capable leader before creating the team.",
+    "compositionTitle": "Start with a leader, add teammates as the work grows",
+    "compositionDescription": "The leader receives your task, coordinates role agents, and keeps the shared team workspace together.",
+    "progress": {
+      "workspace": "Creating team workspace...",
+      "leader": "Preparing leader runtime...",
+      "tools": "Starting team tools..."
+    },
+    "acpAdapterBadge": "ACP adapter",
+    "needsRepairBadge": "Needs repair",
+    "codexCliUnavailable": "Codex CLI is installed, but its ACP session did not initialize. Use a working Codex ACP adapter or repair it in Agents.",
+    "acpAdapterUnavailable": "This ACP adapter is installed but is not team-ready. Open Agents to repair it."
   },
   "removeAgent": {
     "confirmTitle": "移除团队成员",
@@ -65,14 +79,42 @@
     "openTooltip": "团队设置",
     "run": {
       "title": "演示团队模式",
-      "description": "让 Leader 添加角色 Agent 并逐个 ping 它们，让团队流程直观看见。",
+      "description": "Create role-based teammates directly, then send each one a short brief so the team flow is visible.",
       "defaultPrompt": "设置一个演示团队：添加可用的前端、后端、QA 和产品 Agent，然后逐个 ping 它们说明角色。跳过没有已连接运行时的角色。",
-      "currentTeamLabel": "Leader 会添加并简要说明队友角色",
-      "defaultNote": "只使用已连接的运行时。缺失角色会被报告，而不是静默失败。",
+      "currentTeamLabel": "Deterministic team setup",
+      "defaultNote": "Only connected, team-capable assistants are used. Existing demo roles are skipped instead of duplicated.",
       "promptRequired": "请先输入设置 prompt",
       "started": "设置 prompt 已发送给团队",
-      "failed": "启动团队设置失败",
-      "action": "开始团队演示"
+      "failed": "Failed to create demo teammates",
+      "action": "Create demo teammates",
+      "noConnectedAssistants": "Connect a team-capable assistant before creating demo teammates.",
+      "alreadyReady": "This team already has the demo roles.",
+      "roleBriefPrompt": "You are the {{role}} teammate. {{brief}} Reply with one sentence confirming your role.",
+      "completed": "Demo teammates created and briefed.",
+      "creatingProgress": "Creating teammates...",
+      "briefingProgress": "Briefing teammates...",
+      "readySummary": "{{count}} demo role(s) will be added.",
+      "noRolesSummary": "No demo roles need to be added.",
+      "roleExists": "Already in this team",
+      "roleWillUse": "Will use {{assistant}}"
+    },
+    "roles": {
+      "frontend": {
+        "name": "Frontend",
+        "brief": "Focus on UI components, styling, accessibility, and client-side behavior."
+      },
+      "backend": {
+        "name": "Backend",
+        "brief": "Focus on APIs, persistence, validation, and business logic."
+      },
+      "qa": {
+        "name": "QA",
+        "brief": "Focus on tests, regression risks, and verification steps."
+      },
+      "product": {
+        "name": "Product",
+        "brief": "Focus on requirements, user value, edge cases, and prioritization."
+      }
     }
   },
   "mcpStatus": {
@@ -82,8 +124,12 @@
     "phaseUnknown": "unknown",
     "tooltip": "Team tool phase: {{phase}}",
     "tooltipWithError": "Team tool phase: {{phase}}. {{error}}",
-    "leaderBlocked": "Leader tools are still connecting. Wait before sending a team task.",
+    "leaderBlocked": "Preparing team tools. You can send once setup finishes.",
     "leaderBlockedWithError": "Leader tools are not callable: {{error}}",
-    "sendBlocked": "Team tools are not ready yet."
+    "sendBlocked": "Team tools are not ready yet.",
+    "recovery": {
+      "auth": "This leader needs authentication before it can coordinate the team.",
+      "unavailable": "This leader could not load team tools. Choose a connected leader or retry setup."
+    }
   }
 }

@@ -33,7 +33,7 @@
     "confirm": "Create Team",
     "noSupportedAgents": "No supported assistants available",
     "supportedAgentsHint": "Currently supports Claude and Trace CLI assistants. More assistants coming soon.",
-    "leaderDesc": "Understands your goals and coordinates assistants to complete tasks",
+    "leaderDesc": "Choose an ACP adapter when available. The leader receives your task and coordinates teammates.",
     "searchPlaceholder": "Search assistants...",
     "noSearchResults": "No results found",
     "step": {
@@ -46,7 +46,21 @@
     "selectFolder": "Select folder",
     "recentLabel": "Recent",
     "chooseDifferentFolder": "Choose a different folder",
-    "error": "Failed to create team"
+    "error": "Failed to create team",
+    "assistantUnavailable": "Connect or repair this assistant before using it in a team.",
+    "openAgentSettings": "Open Agents",
+    "leaderUnavailable": "Choose a connected team-capable leader before creating the team.",
+    "compositionTitle": "Start with a leader, add teammates as the work grows",
+    "compositionDescription": "The leader receives your task, coordinates role agents, and keeps the shared team workspace together.",
+    "progress": {
+      "workspace": "Creating team workspace...",
+      "leader": "Preparing leader runtime...",
+      "tools": "Starting team tools..."
+    },
+    "acpAdapterBadge": "ACP adapter",
+    "needsRepairBadge": "Needs repair",
+    "codexCliUnavailable": "Codex CLI is installed, but its ACP session did not initialize. Use a working Codex ACP adapter or repair it in Agents.",
+    "acpAdapterUnavailable": "This ACP adapter is installed but is not team-ready. Open Agents to repair it."
   },
   "removeAgent": {
     "confirmTitle": "Remove Team Member",
@@ -65,14 +79,42 @@
     "openTooltip": "Team setup",
     "run": {
       "title": "Demo team mode",
-      "description": "Ask the leader to add role agents and ping each one so the team flow is visible.",
+      "description": "Create role-based teammates directly, then send each one a short brief so the team flow is visible.",
       "defaultPrompt": "Set up a demo team: add available Frontend, Backend, QA, and Product agents, then ping each with its role. Skip roles without a connected runtime.",
-      "currentTeamLabel": "Leader will add and brief teammates",
-      "defaultNote": "Only connected runtimes are used. Missing roles are reported instead of failing silently.",
+      "currentTeamLabel": "Deterministic team setup",
+      "defaultNote": "Only connected, team-capable assistants are used. Existing demo roles are skipped instead of duplicated.",
       "promptRequired": "Enter a setup prompt first",
       "started": "Setup prompt sent to the team",
-      "failed": "Failed to start team setup",
-      "action": "Start team demo"
+      "failed": "Failed to create demo teammates",
+      "action": "Create demo teammates",
+      "noConnectedAssistants": "Connect a team-capable assistant before creating demo teammates.",
+      "alreadyReady": "This team already has the demo roles.",
+      "roleBriefPrompt": "You are the {{role}} teammate. {{brief}} Reply with one sentence confirming your role.",
+      "completed": "Demo teammates created and briefed.",
+      "creatingProgress": "Creating teammates...",
+      "briefingProgress": "Briefing teammates...",
+      "readySummary": "{{count}} demo role(s) will be added.",
+      "noRolesSummary": "No demo roles need to be added.",
+      "roleExists": "Already in this team",
+      "roleWillUse": "Will use {{assistant}}"
+    },
+    "roles": {
+      "frontend": {
+        "name": "Frontend",
+        "brief": "Focus on UI components, styling, accessibility, and client-side behavior."
+      },
+      "backend": {
+        "name": "Backend",
+        "brief": "Focus on APIs, persistence, validation, and business logic."
+      },
+      "qa": {
+        "name": "QA",
+        "brief": "Focus on tests, regression risks, and verification steps."
+      },
+      "product": {
+        "name": "Product",
+        "brief": "Focus on requirements, user value, edge cases, and prioritization."
+      }
     }
   },
   "mcpStatus": {
@@ -82,8 +124,12 @@
     "phaseUnknown": "unknown",
     "tooltip": "Team tool phase: {{phase}}",
     "tooltipWithError": "Team tool phase: {{phase}}. {{error}}",
-    "leaderBlocked": "Leader tools are still connecting. Wait before sending a team task.",
+    "leaderBlocked": "Preparing team tools. You can send once setup finishes.",
     "leaderBlockedWithError": "Leader tools are not callable: {{error}}",
-    "sendBlocked": "Team tools are not ready yet."
+    "sendBlocked": "Team tools are not ready yet.",
+    "recovery": {
+      "auth": "This leader needs authentication before it can coordinate the team.",
+      "unavailable": "This leader could not load team tools. Choose a connected leader or retry setup."
+    }
   }
 }

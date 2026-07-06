@@ -15,6 +15,11 @@
     "quickActionsTitle": "O que o Trace pode fazer?",
     "quickActionFeedback": "Reportar Problema",
     "quickActionStar": "Dar estrela",
+    "quickActionWebui": "Remoto",
+    "quickActionWebuiStart": "Iniciar",
+    "quickActionWebuiOn": "On",
+    "quickActionWebuiChecking": "Check",
+    "quickActionWebuiError": "Erro",
     "skillsMarket": "Mercado de Habilidades Trace",
     "skillsMarketDesc": "Pesquise e ative as Habilidades da comunidade sob demanda. Configure uma vez, disponível para todos os agentes.",
     "skillsMarketDetails": "Ver Mais >>"

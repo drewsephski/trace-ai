@@ -38,6 +38,7 @@ const AionrsChat: React.FC<{
   teamSendMessage?: (payload: { input: string; files: string[] }) => Promise<void>;
   teamRuntime?: TeamSendBoxRuntime;
   assistantId?: string;
+  suppressStreamFollowOutput?: boolean;
 }> = ({
   conversation_id,
   workspace,
@@ -52,6 +53,7 @@ const AionrsChat: React.FC<{
   teamSendMessage,
   teamRuntime,
   assistantId,
+  suppressStreamFollowOutput = false,
 }) => {
   useMessageLstCache(conversation_id);
   usePendingConfirmationsRecovery(conversation_id);
@@ -77,7 +79,11 @@ const AionrsChat: React.FC<{
       <ConversationArtifactProvider conversation_id={conversation_id}>
         <div className='trace-active-chat flex-1 flex flex-col px-20px min-h-0'>
           <FlexFullContainer>
-            <MessageList className='flex-1' emptySlot={emptySlot} />
+            <MessageList
+              className='flex-1'
+              emptySlot={emptySlot}
+              suppressStreamFollowOutput={suppressStreamFollowOutput}
+            />
           </FlexFullContainer>
           <AionrsSendBox
             conversation_id={conversation_id}

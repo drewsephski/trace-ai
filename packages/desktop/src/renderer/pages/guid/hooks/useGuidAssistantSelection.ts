@@ -24,6 +24,8 @@ export { buildAgentRuntimeModeState, buildAgentRuntimeModelInfo, type AgentRunti
 
 const INTERNAL_AION_RUNTIME_KEY = 'aionrs';
 const DEFAULT_GUID_RUNTIME_KEY = 'opencode';
+const BUILTIN_CODEX_ACP_BACKEND = 'codex';
+const CUSTOM_CODEX_ACP_BACKEND_PREFIX = 'codex';
 
 export type GuidAssistantSelectionResult = {
   selectedAssistantId: string | null;
@@ -76,26 +78,70 @@ export function resolveAssistantSelectionKey(
 ): string | undefined {
   if (!savedKey) return undefined;
 
+  const assistantId = savedKey.startsWith('custom:') ? savedKey.slice(7) : savedKey;
+  const selectedAssistant = assistants.find((assistant) => assistant.id === assistantId);
+  if (!selectedAssistant) return undefined;
+
+  const replacementAssistant = findCodexAcpReplacementAssistant(selectedAssistant, assistants);
+  if (replacementAssistant) return replacementAssistant.id;
+
+  if (!isGuidAssistantVisible(selectedAssistant)) return undefined;
+
   if (savedKey.startsWith('custom:')) {
-    const assistantId = savedKey.slice(7);
-    return assistants.some((assistant) => assistant.id === assistantId) ? assistantId : undefined;
+    return assistantId;
   }
 
-  if (assistants.some((assistant) => assistant.id === savedKey)) {
-    return savedKey;
-  }
-
-  return undefined;
+  return assistantId;
 }
 
 export function isGuidAssistantVisible(assistant: Assistant): boolean {
   return assistantRuntimeKey(assistant) !== INTERNAL_AION_RUNTIME_KEY;
 }
 
-export function pickDefaultAssistantSelectionKey(assistants: Assistant[]): string | null {
-  const enabledAssistants = assistants.filter(
-    (assistant) => assistant.enabled !== false && isGuidAssistantVisible(assistant)
+function isBrokenBuiltinCodexAcpAssistant(assistant: Assistant): boolean {
+  return (
+    assistant.agent?.type === 'acp' &&
+    assistant.agent.source === 'builtin' &&
+    assistant.agent.acp_backend === BUILTIN_CODEX_ACP_BACKEND &&
+    assistant.agent_status !== 'online'
   );
+}
+
+function isOnlineCustomCodexAcpAssistant(assistant: Assistant): boolean {
+  return (
+    assistant.enabled !== false &&
+    assistant.agent_status === 'online' &&
+    assistant.agent?.type === 'acp' &&
+    assistant.agent.source === 'custom' &&
+    (assistant.agent.acp_backend ?? '').startsWith(CUSTOM_CODEX_ACP_BACKEND_PREFIX)
+  );
+}
+
+function pickCodexAcpReplacementAssistant(assistants: Assistant[]): Assistant | undefined {
+  return assistants.filter(isOnlineCustomCodexAcpAssistant).toSorted((left, right) => {
+    const orderDelta = left.sort_order - right.sort_order;
+    if (orderDelta !== 0) return orderDelta;
+    return left.name.localeCompare(right.name);
+  })[0];
+}
+
+export function findCodexAcpReplacementAssistant(
+  selectedAssistant: Assistant,
+  assistants: Assistant[]
+): Assistant | undefined {
+  if (!isBrokenBuiltinCodexAcpAssistant(selectedAssistant)) return undefined;
+  return pickCodexAcpReplacementAssistant(assistants);
+}
+
+export function filterGuidAssistantCatalog(assistants: Assistant[]): Assistant[] {
+  const replacementAssistant = pickCodexAcpReplacementAssistant(assistants);
+  return assistants
+    .filter(isGuidAssistantVisible)
+    .filter((assistant) => !(replacementAssistant && isBrokenBuiltinCodexAcpAssistant(assistant)));
+}
+
+export function pickDefaultAssistantSelectionKey(assistants: Assistant[]): string | null {
+  const enabledAssistants = filterGuidAssistantCatalog(assistants).filter((assistant) => assistant.enabled !== false);
   const preferred =
     enabledAssistants.find(
       (assistant) => assistant.source === 'generated' && assistantRuntimeKey(assistant) === DEFAULT_GUID_RUNTIME_KEY
@@ -122,7 +168,7 @@ export const useGuidAssistantSelection = ({
   const [selectedAcpModel, _setSelectedAcpModel] = useState<string | null>(null);
   const { assistants } = useCustomAgentsLoader();
   const managedAgentRuntimeCatalog = useManagedAgentRuntimeCatalog();
-  const guideAssistants = useMemo(() => assistants.filter(isGuidAssistantVisible), [assistants]);
+  const guideAssistants = useMemo(() => filterGuidAssistantCatalog(assistants), [assistants]);
 
   const setSelectedMode = useCallback(
     (mode: React.SetStateAction<string>, _options?: { persistPreference?: boolean }) => {
@@ -146,10 +192,10 @@ export const useGuidAssistantSelection = ({
 
   const setSelectedAssistantId = useCallback(
     (assistantId: string) => {
-      const normalizedId = resolveAssistantSelectionKey(assistantId, guideAssistants) ?? assistantId;
+      const normalizedId = resolveAssistantSelectionKey(assistantId, assistants) ?? assistantId;
       _setSelectedAssistantId(normalizedId);
     },
-    [guideAssistants]
+    [assistants]
   );
 
   const resetHandledRef = useRef(false);
@@ -164,7 +210,7 @@ export const useGuidAssistantSelection = ({
     if (resetHandledRef.current) return;
 
     if (preselectAssistantId) {
-      const resolvedPreselect = resolveAssistantSelectionKey(preselectAssistantId, guideAssistants);
+      const resolvedPreselect = resolveAssistantSelectionKey(preselectAssistantId, assistants);
       if (resolvedPreselect) {
         resetHandledRef.current = true;
         _setSelectedAssistantId(resolvedPreselect);
@@ -177,16 +223,16 @@ export const useGuidAssistantSelection = ({
       const fallbackId = pickDefaultAssistantSelectionKey(guideAssistants);
       _setSelectedAssistantId(fallbackId);
     }
-  }, [guideAssistants, preselectAssistantId, resetAssistant]);
+  }, [assistants, guideAssistants, preselectAssistantId, resetAssistant]);
 
   useEffect(() => {
     if (guideAssistants.length === 0) return;
     if (resetAssistant) return;
-    if (preselectAssistantId && resolveAssistantSelectionKey(preselectAssistantId, guideAssistants)) return;
+    if (preselectAssistantId && resolveAssistantSelectionKey(preselectAssistantId, assistants)) return;
     if (!selectedAssistantIdState || !guideAssistants.some((assistant) => assistant.id === selectedAssistantIdState)) {
       _setSelectedAssistantId(pickDefaultAssistantSelectionKey(guideAssistants));
     }
-  }, [guideAssistants, preselectAssistantId, resetAssistant, selectedAssistantIdState]);
+  }, [assistants, guideAssistants, preselectAssistantId, resetAssistant, selectedAssistantIdState]);
 
   const selectedAssistant = useMemo(
     () =>

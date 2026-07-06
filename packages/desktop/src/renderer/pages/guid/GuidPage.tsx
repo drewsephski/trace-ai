@@ -586,10 +586,6 @@ const GuidPage: React.FC = () => {
               </div>
             ) : null}
 
-            <div className={styles.localStatus}>
-              <span className={styles.localStatusDot} />
-              <span>{t('guid.reference.localStatus')}</span>
-            </div>
           </main>
         </div>
 

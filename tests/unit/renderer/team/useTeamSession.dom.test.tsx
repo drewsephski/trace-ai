@@ -81,6 +81,13 @@ describe('useTeamSession', () => {
     expect(result.current.mcpStatusMap.get(TEAM_MCP_TEAM_STATUS_KEY)?.phase).toBe('mcp_tools_waiting');
   });
 
+  it('infers MCP readiness for a restored one-leader team', () => {
+    const { result } = renderHook(() => useTeamSession(team));
+
+    expect(result.current.mcpStatusMap.get(TEAM_MCP_TEAM_STATUS_KEY)?.phase).toBe('mcp_tools_ready');
+    expect(result.current.mcpStatusMap.get('leader')?.phase).toBe('mcp_tools_ready');
+  });
+
   it('infers MCP readiness after teammates are spawned without masking explicit failures', () => {
     const spawnedTeam: TTeam = {
       ...team,
@@ -89,7 +96,7 @@ describe('useTeamSession', () => {
         {
           slot_id: 'frontend',
           conversation_id: 'conv-2',
-          role: 'frontend',
+          role: 'teammate',
           assistant_backend: 'codex',
           assistant_name: 'Frontend',
           status: 'idle',

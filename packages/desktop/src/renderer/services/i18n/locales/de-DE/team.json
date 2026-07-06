@@ -33,7 +33,7 @@
     "confirm": "Team erstellen",
     "noSupportedAgents": "Keine unterstützten Agenten installiert",
     "supportedAgentsHint": "Unterstützt derzeit Claude und Codex. Weitere Agenten folgen bald.",
-    "leaderDesc": "Versteht deine Ziele und koordiniert Agenten zur Aufgabenerledigung",
+    "leaderDesc": "Choose an ACP adapter when available. The leader receives your task and coordinates teammates.",
     "searchPlaceholder": "Assistenten suchen...",
     "noSearchResults": "Keine Ergebnisse gefunden",
     "step": {
@@ -46,7 +46,21 @@
     "selectFolder": "Ordner auswählen",
     "recentLabel": "Zuletzt",
     "chooseDifferentFolder": "Anderen Ordner wählen",
-    "error": "Team erstellen fehlgeschlagen"
+    "error": "Team erstellen fehlgeschlagen",
+    "assistantUnavailable": "Connect or repair this assistant before using it in a team.",
+    "openAgentSettings": "Open Agents",
+    "leaderUnavailable": "Choose a connected team-capable leader before creating the team.",
+    "compositionTitle": "Start with a leader, add teammates as the work grows",
+    "compositionDescription": "The leader receives your task, coordinates role agents, and keeps the shared team workspace together.",
+    "progress": {
+      "workspace": "Creating team workspace...",
+      "leader": "Preparing leader runtime...",
+      "tools": "Starting team tools..."
+    },
+    "acpAdapterBadge": "ACP adapter",
+    "needsRepairBadge": "Needs repair",
+    "codexCliUnavailable": "Codex CLI is installed, but its ACP session did not initialize. Use a working Codex ACP adapter or repair it in Agents.",
+    "acpAdapterUnavailable": "This ACP adapter is installed but is not team-ready. Open Agents to repair it."
   },
   "removeAgent": {
     "confirmTitle": "Teammitglied entfernen",
@@ -65,14 +79,42 @@
     "openTooltip": "Team einrichten",
     "run": {
       "title": "Teammodus demoen",
-      "description": "Bitte den Leiter, Rollenagenten hinzuzufügen und jeden anzupingen, damit der Teamfluss sichtbar wird.",
+      "description": "Create role-based teammates directly, then send each one a short brief so the team flow is visible.",
       "defaultPrompt": "Richte ein Demo-Team ein: füge verfügbare Frontend-, Backend-, QA- und Produkt-Agenten hinzu und pinge jeden mit seiner Rolle an. Überspringe Rollen ohne verbundenen Runtime.",
-      "currentTeamLabel": "Der Leiter fügt Teammitglieder hinzu und briefed sie",
-      "defaultNote": "Es werden nur verbundene Runtimes genutzt. Fehlende Rollen werden gemeldet statt still zu scheitern.",
+      "currentTeamLabel": "Deterministic team setup",
+      "defaultNote": "Only connected, team-capable assistants are used. Existing demo roles are skipped instead of duplicated.",
       "promptRequired": "Gib zuerst einen Setup-Prompt ein",
       "started": "Setup-Prompt an das Team gesendet",
-      "failed": "Team-Setup konnte nicht gestartet werden",
-      "action": "Teamdemo starten"
+      "failed": "Failed to create demo teammates",
+      "action": "Create demo teammates",
+      "noConnectedAssistants": "Connect a team-capable assistant before creating demo teammates.",
+      "alreadyReady": "This team already has the demo roles.",
+      "roleBriefPrompt": "You are the {{role}} teammate. {{brief}} Reply with one sentence confirming your role.",
+      "completed": "Demo teammates created and briefed.",
+      "creatingProgress": "Creating teammates...",
+      "briefingProgress": "Briefing teammates...",
+      "readySummary": "{{count}} demo role(s) will be added.",
+      "noRolesSummary": "No demo roles need to be added.",
+      "roleExists": "Already in this team",
+      "roleWillUse": "Will use {{assistant}}"
+    },
+    "roles": {
+      "frontend": {
+        "name": "Frontend",
+        "brief": "Focus on UI components, styling, accessibility, and client-side behavior."
+      },
+      "backend": {
+        "name": "Backend",
+        "brief": "Focus on APIs, persistence, validation, and business logic."
+      },
+      "qa": {
+        "name": "QA",
+        "brief": "Focus on tests, regression risks, and verification steps."
+      },
+      "product": {
+        "name": "Product",
+        "brief": "Focus on requirements, user value, edge cases, and prioritization."
+      }
     }
   },
   "mcpStatus": {
@@ -82,8 +124,12 @@
     "phaseUnknown": "unknown",
     "tooltip": "Team tool phase: {{phase}}",
     "tooltipWithError": "Team tool phase: {{phase}}. {{error}}",
-    "leaderBlocked": "Leader tools are still connecting. Wait before sending a team task.",
+    "leaderBlocked": "Preparing team tools. You can send once setup finishes.",
     "leaderBlockedWithError": "Leader tools are not callable: {{error}}",
-    "sendBlocked": "Team tools are not ready yet."
+    "sendBlocked": "Team tools are not ready yet.",
+    "recovery": {
+      "auth": "This leader needs authentication before it can coordinate the team.",
+      "unavailable": "This leader could not load team tools. Choose a connected leader or retry setup."
+    }
   }
 }

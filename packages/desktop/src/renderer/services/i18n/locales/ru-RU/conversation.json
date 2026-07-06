@@ -15,6 +15,11 @@
     "quickActionsTitle": "Что умеет Trace?",
     "quickActionFeedback": "Сообщить о проблеме",
     "quickActionStar": "Дать звезду",
+    "quickActionWebui": "Доступ",
+    "quickActionWebuiStart": "Старт",
+    "quickActionWebuiOn": "Вкл",
+    "quickActionWebuiChecking": "Пров.",
+    "quickActionWebuiError": "Ошибка",
     "skillsMarket": "Маркет навыков Trace",
     "skillsMarketDesc": "Находите и активируйте навыки сообщества по запросу. Настройте один раз — доступно для всех агентов.",
     "skillsMarketDetails": "Подробнее >>"

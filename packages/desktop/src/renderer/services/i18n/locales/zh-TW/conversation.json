@@ -15,6 +15,11 @@
     "quickActionsTitle": "Trace 能做什麼？",
     "quickActionFeedback": "反饋問題",
     "quickActionStar": "點個星",
+    "quickActionWebui": "遠端",
+    "quickActionWebuiStart": "啟動",
+    "quickActionWebuiOn": "開啟",
+    "quickActionWebuiChecking": "檢查",
+    "quickActionWebuiError": "異常",
     "skillsMarket": "Trace Skills Market",
     "skillsMarketDesc": "按需搜尋並啟用社區 Skills，一次設定，所有Agent通用。",
     "skillsMarketDetails": "詳情 >>"

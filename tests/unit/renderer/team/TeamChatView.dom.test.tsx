@@ -158,6 +158,30 @@ describe('TeamChatView', () => {
     expect(aionrsChatMock).toHaveBeenCalledWith(expect.objectContaining({ workspace: '' }));
   });
 
+  it('keeps team chat streams active across tab switches', async () => {
+    usePresetAssistantInfoMock.mockReturnValue({ info: null });
+
+    render(
+      <TeamChatView
+        conversation={{
+          id: 'conv-1',
+          type: 'acp',
+          name: 'Team - Planner',
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          extra: {
+            workspace: '/tmp',
+          },
+        }}
+        team_id='team-1'
+        slot_id='planner'
+      />
+    );
+
+    expect(await screen.findByTestId('mock-acp-chat')).toBeInTheDocument();
+    expect(acpChatMock.mock.calls[0]?.[0]).not.toHaveProperty('suppressStreamFollowOutput');
+  });
+
   it('blocks leader sends before IPC until Team MCP tools are ready', async () => {
     usePresetAssistantInfoMock.mockReturnValue({ info: null });
 

@@ -207,8 +207,17 @@ const TeamSiderSectionInner: React.FC<TeamSiderSectionProps> = ({
             <Tooltip content={t('team.sider.createTeam')} position='top'>
               <div
                 data-testid='team-create-btn'
+                role='button'
+                tabIndex={0}
+                aria-label={t('team.sider.createTeam')}
                 className='ml-auto -mr-4px size-20px rd-4px flex items-center justify-center hover:bg-fill-4 transition-all shrink-0 cursor-pointer text-t-secondary hover:text-t-primary'
                 onClick={(e) => {
+                  e.stopPropagation();
+                  setCreateTeamVisible(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return;
+                  e.preventDefault();
                   e.stopPropagation();
                   setCreateTeamVisible(true);
                 }}

@@ -36,6 +36,7 @@ import { getConversationRuntimeWorkspaceErrorMessage } from '@/renderer/pages/co
 import { warmupConversation } from '@/renderer/pages/conversation/utils/warmupConversation';
 import { useTeamPermission } from '@/renderer/pages/team/hooks/TeamPermissionContext';
 import type { TeamSendBoxRuntime } from '@/renderer/pages/team/components/teamSendRuntime';
+import { isTeamBackendRouteNotFoundError } from '@/renderer/pages/team/utils/teamSendError';
 import { allSupportedExts } from '@/renderer/services/FileService';
 import { iconColors } from '@/renderer/styles/colors';
 import { emitter, useAddEventListener } from '@/renderer/utils/emitter';
@@ -206,9 +207,9 @@ const AcpSendBox: React.FC<{
         fetchSlashCommands();
       })
       .catch((error) => {
-        Message.error(getConversationRuntimeWorkspaceErrorMessage(error, t));
+        console.debug('[AcpSendBox] Team warmup before slash-command refresh failed:', error);
       });
-  }, [teamPermission, conversation_id, fetchSlashCommands, t]);
+  }, [teamPermission, conversation_id, fetchSlashCommands]);
 
   const handleContentChange = useCallback(
     (val: string) => {
@@ -342,7 +343,7 @@ Please check your local CLI tool authentication status`,
           };
 
           ipcBridge.acpConversation.responseStream.emit(errorMessage);
-        } else {
+        } else if (!isTeamBackendRouteNotFoundError(error)) {
           addOrUpdateMessageRef.current(
             {
               id: uuid(),

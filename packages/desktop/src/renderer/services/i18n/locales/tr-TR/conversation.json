@@ -15,6 +15,11 @@
     "quickActionsTitle": "Trace neler yapabilir?",
     "quickActionFeedback": "Sorun Bildir",
     "quickActionStar": "Yıldız ver",
+    "quickActionWebui": "Uzak",
+    "quickActionWebuiStart": "Başlat",
+    "quickActionWebuiOn": "Açık",
+    "quickActionWebuiChecking": "Kontrol",
+    "quickActionWebuiError": "Hata",
     "skillsMarket": "Trace Skills Market",
     "skillsMarketDesc": "Topluluk Skills'lerini ihtiyaç duyduğunuzda arayın ve etkinleştirin. Bir kez yapılandırın, tüm Agent'larda kullanılabilir.",
     "skillsMarketDetails": "Ayrıntılar >>"

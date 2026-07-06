@@ -8,27 +8,26 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Assistant } from '@/common/types/agent/assistantTypes';
-import type { ManagedAgent } from '@/renderer/utils/model/agentTypes';
+import type { TTeam } from '@/common/types/team/teamTypes';
 
-const sendTeamMessageMock = vi.fn();
+const addAgentMock = vi.fn();
+const sendMessageToAgentMock = vi.fn();
 const messageWarningMock = vi.fn();
 const messageSuccessMock = vi.fn();
-const mutateRuntimesMock = vi.fn();
-const tMock = (_key: string, options?: { defaultValue?: string }) => options?.defaultValue || _key;
+const messageErrorMock = vi.fn();
+
+const tMock = (_key: string, options?: Record<string, unknown>) => {
+  let value = typeof options?.defaultValue === 'string' ? options.defaultValue : _key;
+  for (const [key, replacement] of Object.entries(options ?? {})) {
+    value = value.replaceAll(`{{${key}}}`, String(replacement));
+  }
+  return value;
+};
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: tMock,
     i18n: { language: 'en-US' },
-  }),
-}));
-
-vi.mock('swr', () => ({
-  default: () => ({
-    data: managedAgents(),
-    isLoading: false,
-    isValidating: false,
-    mutate: mutateRuntimesMock,
   }),
 }));
 
@@ -42,7 +41,8 @@ vi.mock('@renderer/pages/conversation/hooks/useConversationAssistants', () => ({
 vi.mock('@/common', () => ({
   ipcBridge: {
     team: {
-      sendMessage: { invoke: (...args: unknown[]) => sendTeamMessageMock(...args) },
+      addAgent: { invoke: (...args: unknown[]) => addAgentMock(...args) },
+      sendMessageToAgent: { invoke: (...args: unknown[]) => sendMessageToAgentMock(...args) },
     },
   },
 }));
@@ -58,18 +58,8 @@ vi.mock('@/renderer/components/base/AionModal', () => ({
     ) : null,
 }));
 
-vi.mock('@/renderer/components/base/AionSteps', () => {
-  const Step = ({ title, description }: { title: React.ReactNode; description?: React.ReactNode }) => (
-    <div>
-      <span>{title}</span>
-      {description ? <small>{description}</small> : null}
-    </div>
-  );
-  const Steps = ({ children }: { children: React.ReactNode }) => <nav>{children}</nav>;
-  return { default: Object.assign(Steps, { Step }) };
-});
-
 vi.mock('@arco-design/web-react', () => {
+  // eslint-disable-next-line unicorn/consistent-function-scoping -- Vitest hoists mock factories before top-level test helpers.
   const Button = ({
     children,
     disabled,
@@ -90,37 +80,14 @@ vi.mock('@arco-design/web-react', () => {
       {children}
     </button>
   );
-  const Radio = ({
-    children,
-    value,
-    ...props
-  }: {
-    children: (state: { checked: boolean }) => React.ReactNode;
-    value: string;
-  }) => (
-    <label {...props}>
-      <input type='radio' value={value} />
-      {children({ checked: value === 'codex' })}
-    </label>
-  );
-  Radio.Group = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
-  const TextArea = ({ value, onChange, ...props }: { value: string; onChange: (value: string) => void }) => (
-    <textarea value={value} onChange={(event) => onChange(event.target.value)} {...props} />
-  );
 
   return {
     Button,
-    Empty: ({ description }: { description: React.ReactNode }) => <div>{description}</div>,
-    Input: { TextArea },
     Message: {
       success: (...args: unknown[]) => messageSuccessMock(...args),
       warning: (...args: unknown[]) => messageWarningMock(...args),
-      error: vi.fn(),
+      error: (...args: unknown[]) => messageErrorMock(...args),
     },
-    Radio,
-    Spin: () => <div>Loading</div>,
-    Tag: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
-    Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   };
 });
 
@@ -128,56 +95,165 @@ import TeamOnboardingModal from '@/renderer/pages/team/components/TeamOnboarding
 
 describe('TeamOnboardingModal', () => {
   beforeEach(() => {
-    sendTeamMessageMock.mockReset();
+    addAgentMock.mockReset();
+    sendMessageToAgentMock.mockReset();
     messageWarningMock.mockReset();
     messageSuccessMock.mockReset();
-    mutateRuntimesMock.mockReset();
-    window.localStorage.clear();
+    messageErrorMock.mockReset();
   });
 
-  it('shows the simplified setup prompt', async () => {
-    render(<TeamOnboardingModal visible teamId='team-1' onClose={vi.fn()} onTeamRunAck={vi.fn()} />);
+  it('shows deterministic demo roles instead of a prompt-only flow', () => {
+    render(
+      <TeamOnboardingModal
+        visible
+        team={team()}
+        onClose={vi.fn()}
+        onTeamRunAck={vi.fn()}
+        onTeamChanged={vi.fn().mockResolvedValue(undefined)}
+      />
+    );
 
     expect(screen.getByRole('heading', { name: 'Team setup' })).toBeInTheDocument();
     expect(screen.getByText('Demo team mode')).toBeInTheDocument();
-    expect((screen.getByTestId('team-onboarding-tour-prompt') as HTMLTextAreaElement).value).toContain(
-      'Set up a demo team'
-    );
-    expect((screen.getByTestId('team-onboarding-tour-prompt') as HTMLTextAreaElement).value).toContain(
-      'Frontend, Backend, QA, and Product agents'
-    );
-    expect(screen.getByRole('button', { name: 'Start team demo' })).toBeInTheDocument();
-    expect(screen.queryByTestId('team-onboarding-briefing')).not.toBeInTheDocument();
+    expect(screen.getByTestId('team-onboarding-role-frontend')).toHaveTextContent('Frontend');
+    expect(screen.getByTestId('team-onboarding-role-backend')).toHaveTextContent('Backend');
+    expect(screen.getByRole('button', { name: 'Create demo teammates' })).toBeInTheDocument();
+    expect(screen.queryByTestId('team-onboarding-tour-prompt')).not.toBeInTheDocument();
   });
 
-  it('keeps the launch action blocked when the prompt is empty', async () => {
-    render(<TeamOnboardingModal visible teamId='team-1' onClose={vi.fn()} onTeamRunAck={vi.fn()} />);
+  it('creates missing demo teammates and briefs each role', async () => {
+    const onClose = vi.fn();
+    const onTeamChanged = vi.fn().mockResolvedValue(undefined);
+    const onTeamRunAck = vi.fn();
 
-    fireEvent.change(screen.getByTestId('team-onboarding-tour-prompt'), {
-      target: { value: '   ' },
+    addAgentMock.mockImplementation(async ({ assistant: assistantInput }) => ({
+      slot_id: `slot-${assistantInput.assistant_name.toLowerCase()}`,
+      conversation_id: `conv-${assistantInput.assistant_name.toLowerCase()}`,
+      role: 'teammate',
+      assistant_backend: 'opencode',
+      assistant_name: assistantInput.assistant_name,
+      status: 'idle',
+      assistant_id: assistantInput.assistant_id,
+      model: assistantInput.model,
+    }));
+    sendMessageToAgentMock.mockResolvedValue({
+      team_run_id: 'run-1',
+      team_id: 'team-1',
+      target_slot_id: 'slot-frontend',
+      target_role: 'teammate',
+      accepted_slot_id: 'slot-frontend',
+      accepted_role: 'teammate',
+      status: 'accepted',
     });
+
+    render(
+      <TeamOnboardingModal
+        visible
+        team={team()}
+        onClose={onClose}
+        onTeamRunAck={onTeamRunAck}
+        onTeamChanged={onTeamChanged}
+      />
+    );
+
     fireEvent.click(screen.getByTestId('team-onboarding-run-tour'));
 
-    await waitFor(() => expect(messageWarningMock).toHaveBeenCalledWith('Enter a setup prompt first'));
-    expect(sendTeamMessageMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(addAgentMock).toHaveBeenCalledTimes(4));
+    expect(addAgentMock).toHaveBeenCalledWith({
+      team_id: 'team-1',
+      assistant: {
+        role: 'teammate',
+        assistant_name: 'Frontend',
+        assistant_id: 'opencode',
+        model: 'opencode/big-pickle',
+      },
+    });
+    await waitFor(() => expect(sendMessageToAgentMock).toHaveBeenCalledTimes(4));
+    expect(sendMessageToAgentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        team_id: 'team-1',
+        slot_id: 'slot-frontend',
+        input: expect.stringContaining('You are the Frontend teammate.'),
+      })
+    );
+    expect(onTeamRunAck).toHaveBeenCalledTimes(4);
+    expect(onTeamChanged).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+    expect(messageSuccessMock).toHaveBeenCalledWith('Demo teammates created and briefed.');
+  });
+
+  it('does not duplicate demo roles that already exist', async () => {
+    const onTeamChanged = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <TeamOnboardingModal
+        visible
+        team={{
+          ...team(),
+          assistants: [
+            ...team().assistants,
+            {
+              slot_id: 'slot-frontend',
+              conversation_id: 'conv-frontend',
+              role: 'teammate',
+              assistant_backend: 'opencode',
+              assistant_name: 'Frontend',
+              status: 'idle',
+              assistant_id: 'opencode',
+              model: 'opencode/big-pickle',
+            },
+          ],
+        }}
+        onClose={vi.fn()}
+        onTeamRunAck={vi.fn()}
+        onTeamChanged={onTeamChanged}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId('team-onboarding-run-tour'));
+
+    await waitFor(() => expect(addAgentMock).toHaveBeenCalledTimes(3));
+    expect(addAgentMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        assistant: expect.objectContaining({ assistant_name: 'Frontend' }),
+      })
+    );
   });
 });
+
+function team(): TTeam {
+  return {
+    id: 'team-1',
+    user_id: 'system_default_user',
+    name: 'Local UX OpenCode Team',
+    workspace: '',
+    workspace_mode: 'shared',
+    leader_assistant_id: 'leader-slot',
+    assistants: [
+      {
+        slot_id: 'leader-slot',
+        conversation_id: 'leader-conv',
+        role: 'leader',
+        assistant_backend: 'opencode',
+        assistant_name: 'OpenCode',
+        status: 'idle',
+        assistant_id: 'opencode',
+        model: 'opencode/big-pickle',
+      },
+    ],
+    created_at: 1,
+    updated_at: 1,
+  };
+}
 
 function assistants(): Assistant[] {
   return [
     assistant({
-      id: 'codex',
-      name: 'Codex',
+      id: 'opencode',
+      name: 'OpenCode',
       source: 'generated',
-      preset_agent_type: 'codex',
-      agent: { type: 'acp', source: 'builtin', acp_backend: 'codex' },
-    }),
-    assistant({
-      id: 'reviewer',
-      name: 'Reviewer',
-      source: 'generated',
-      preset_agent_type: 'remote',
-      agent: { type: 'remote', source: 'custom' },
+      preset_agent_type: 'opencode',
+      agent: { type: 'acp', source: 'builtin', acp_backend: 'opencode' },
     }),
   ];
 }
@@ -206,43 +282,6 @@ function assistant(
     team_selectable: true,
     team_block_reason: undefined,
     deletable: false,
-    ...overrides,
-  };
-}
-
-function managedAgents(): ManagedAgent[] {
-  return [
-    managedAgent({ id: 'codex-runtime', name: 'Codex CLI', backend: 'codex', installed: true, status: 'online' }),
-    managedAgent({ id: 'claude-runtime', name: 'Claude CLI', backend: 'claude', installed: true, status: 'offline' }),
-    managedAgent({
-      id: 'remote-runtime',
-      name: 'Remote Runner',
-      backend: 'remote',
-      installed: false,
-      status: 'missing',
-    }),
-    managedAgent({
-      id: 'aionrs-runtime',
-      name: 'Aion CLI',
-      backend: 'aionrs',
-      agent_type: 'aionrs',
-      agent_source: 'internal',
-      installed: true,
-      status: 'online',
-    }),
-  ];
-}
-
-function managedAgent(overrides: Partial<ManagedAgent> & Pick<ManagedAgent, 'id' | 'name'>): ManagedAgent {
-  return {
-    id: overrides.id,
-    name: overrides.name,
-    agent_type: 'acp',
-    agent_source: 'builtin',
-    enabled: true,
-    installed: false,
-    status: 'missing',
-    team_capable: true,
     ...overrides,
   };
 }

@@ -5,7 +5,7 @@
  */
 
 import type { Theme } from './types';
-import { LIGHT_THEME_ID, DARK_THEME_ID } from './constants';
+import { LIGHT_THEME_ID, DARK_THEME_ID, SYSTEM_THEME_ID } from './constants';
 
 type OldCssTheme = {
   id: string;
@@ -36,7 +36,7 @@ export function migrateThemeConfig(old: OldThemeConfig): NewThemeConfig {
 
   let activeId: string;
   const oldActive = old['css.activeThemeId'] || '';
-  if (oldActive && oldActive !== OLD_DEFAULT_ID) {
+  if (oldActive && oldActive !== OLD_DEFAULT_ID && oldActive !== SYSTEM_THEME_ID) {
     activeId = oldActive;
   } else {
     activeId = appearance === 'dark' ? DARK_THEME_ID : LIGHT_THEME_ID;

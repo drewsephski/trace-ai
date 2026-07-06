@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Assistant } from '@/common/types/agent/assistantTypes';
 import {
+  filterGuidAssistantCatalog,
   isGuidAssistantVisible,
   pickDefaultAssistantSelectionKey,
   resolveAssistantSelectionKey,
@@ -24,8 +25,55 @@ describe('guid assistant selection helpers', () => {
     expect(resolveAssistantSelectionKey('aionrs', assistants)).toBeUndefined();
   });
 
+  it('replaces an unavailable built-in Codex ACP assistant with the online custom Codex ACP adapter', () => {
+    const catalog = [
+      assistant({
+        id: 'bare:codex-cli',
+        source: 'generated',
+        runtimeKey: 'codex',
+        agent_status: 'offline',
+        agent: { type: 'acp', source: 'builtin', acp_backend: 'codex' },
+      }),
+      assistant({
+        id: 'bare:custom-codex-acp',
+        source: 'generated',
+        runtimeKey: 'codex-custom',
+        sort_order: 50,
+        agent: { type: 'acp', source: 'custom', acp_backend: 'codex-custom' },
+      }),
+    ];
+
+    expect(resolveAssistantSelectionKey('bare:codex-cli', catalog)).toBe('bare:custom-codex-acp');
+    expect(filterGuidAssistantCatalog(catalog).map((item) => item.id)).toEqual(['bare:custom-codex-acp']);
+  });
+
+  it('keeps an unavailable built-in Codex ACP assistant when no custom adapter is online', () => {
+    const catalog = [
+      assistant({
+        id: 'bare:codex-cli',
+        source: 'generated',
+        runtimeKey: 'codex',
+        agent_status: 'offline',
+        agent: { type: 'acp', source: 'builtin', acp_backend: 'codex' },
+      }),
+      assistant({
+        id: 'bare:custom-codex-acp',
+        source: 'generated',
+        runtimeKey: 'codex-custom',
+        agent_status: 'offline',
+        agent: { type: 'acp', source: 'custom', acp_backend: 'codex-custom' },
+      }),
+    ];
+
+    expect(resolveAssistantSelectionKey('bare:codex-cli', catalog)).toBe('bare:codex-cli');
+    expect(filterGuidAssistantCatalog(catalog).map((item) => item.id)).toEqual([
+      'bare:codex-cli',
+      'bare:custom-codex-acp',
+    ]);
+  });
+
   it('hides the internal Aion assistant from the guide provider list', () => {
-    expect(assistants.filter(isGuidAssistantVisible).map((assistant) => assistant.id)).toEqual([
+    expect(assistants.filter(isGuidAssistantVisible).map((item) => item.id)).toEqual([
       'builtin-writer',
       'bare-opencode',
       'user-research',

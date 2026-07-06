@@ -1,71 +1,196 @@
 import { ipcBridge } from '@/common';
-import type { ITeamRunAck } from '@/common/types/team/teamTypes';
+import { resolveLocaleKey } from '@/common/utils';
+import type { ITeamRunAck, TeamAssistant, TTeam } from '@/common/types/team/teamTypes';
 import AionModal from '@/renderer/components/base/AionModal';
-import { Button, Input, Message } from '@arco-design/web-react';
-import { Play, Robot } from '@icon-park/react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button, Message } from '@arco-design/web-react';
+import { CheckOne, Play, Robot } from '@icon-park/react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useConversationAssistants } from '@renderer/pages/conversation/hooks/useConversationAssistants';
+import { assistantToOption, filterTeamSupportedAssistants, type TeamAssistantOption } from './assistantSelectUtils';
+import { resolveDefaultTeamAgentModel } from './teamCreateModelResolver';
+import { buildTeamDemoPlan, toTeamDemoAssistantInput, type TeamDemoPlanItem } from '../utils/teamDemoPlan';
 
 type Props = {
   visible: boolean;
-  teamId: string;
+  team: TTeam;
   onClose: () => void;
   onTeamRunAck: (ack: ITeamRunAck) => void;
+  onTeamChanged: () => Promise<unknown>;
 };
 
-const DEFAULT_TOUR_PROMPT =
-  'Set up a demo team: add available Frontend, Backend, QA, and Product agents, then ping each with its role. Skip roles without a connected runtime.';
+type DemoStage = 'idle' | 'creating' | 'briefing';
 
-const TeamOnboardingModal: React.FC<Props> = ({ visible, teamId, onClose, onTeamRunAck }) => {
-  const { t } = useTranslation();
-  const [tourPrompt, setTourPrompt] = useState(() =>
-    t('team.onboarding.run.defaultPrompt', { defaultValue: DEFAULT_TOUR_PROMPT })
+const getLeaderAssistant = (team: TTeam): TeamAssistant | undefined =>
+  team.assistants.find((assistant) => (assistant.role as string) === 'leader' || (assistant.role as string) === 'lead');
+
+const resolveDemoModel = async (item: TeamDemoPlanItem, leaderAssistant?: TeamAssistant): Promise<string> => {
+  if (item.assistant.id === leaderAssistant?.assistant_id && leaderAssistant.model) {
+    return leaderAssistant.model;
+  }
+
+  return resolveDefaultTeamAgentModel({
+    assistant_id: item.assistant.id,
+    assistant_backend: item.assistant.backend,
+  });
+};
+
+const TeamOnboardingModal: React.FC<Props> = ({ visible, team, onClose, onTeamRunAck, onTeamChanged }) => {
+  const { t, i18n } = useTranslation();
+  const localeKey = resolveLocaleKey(i18n?.language ?? 'en-US');
+  const { presetAssistants } = useConversationAssistants();
+  const [runningDemo, setRunningDemo] = useState(false);
+  const [stage, setStage] = useState<DemoStage>('idle');
+
+  const allAssistants = useMemo<TeamAssistantOption[]>(
+    () => filterTeamSupportedAssistants(presetAssistants.map((assistant) => assistantToOption(assistant, localeKey))),
+    [localeKey, presetAssistants]
   );
-  const [runningTour, setRunningTour] = useState(false);
+  const leaderAssistant = useMemo(() => getLeaderAssistant(team), [team]);
+  const demoPlan = useMemo(
+    () =>
+      buildTeamDemoPlan({
+        assistants: allAssistants,
+        existingTeamAssistants: team.assistants,
+        leaderAssistant,
+      }),
+    [allAssistants, leaderAssistant, team.assistants]
+  );
+  const missingRoles = demoPlan.filter((item) => !item.existingAssistant);
+  const canRunDemo = missingRoles.length > 0 && demoPlan.length > 0;
 
-  useEffect(() => {
-    if (!visible) return;
-    setTourPrompt(t('team.onboarding.run.defaultPrompt', { defaultValue: DEFAULT_TOUR_PROMPT }));
-  }, [t, visible]);
+  const roleName = useCallback(
+    (item: TeamDemoPlanItem) =>
+      t(`team.onboarding.roles.${item.key}.name`, {
+        defaultValue: item.defaultName,
+      }),
+    [t]
+  );
 
-  const handleRunTour = useCallback(async () => {
-    const input = tourPrompt.trim();
-    if (!input) {
-      Message.warning(t('team.onboarding.run.promptRequired', { defaultValue: 'Enter a setup prompt first' }));
+  const roleBrief = useCallback(
+    (item: TeamDemoPlanItem) =>
+      t(`team.onboarding.roles.${item.key}.brief`, {
+        defaultValue: item.defaultBrief,
+      }),
+    [t]
+  );
+
+  const handleRunDemo = useCallback(async () => {
+    if (demoPlan.length === 0) {
+      Message.warning(
+        t('team.onboarding.run.noConnectedAssistants', {
+          defaultValue: 'Connect a team-capable assistant before creating demo teammates.',
+        })
+      );
       return;
     }
-    setRunningTour(true);
+
+    if (missingRoles.length === 0) {
+      Message.success(
+        t('team.onboarding.run.alreadyReady', {
+          defaultValue: 'This team already has the demo roles.',
+        })
+      );
+      return;
+    }
+
+    setRunningDemo(true);
     try {
-      const ack = await ipcBridge.team.sendMessage.invoke({ team_id: teamId, input, files: [] });
-      onTeamRunAck(ack);
-      Message.success(t('team.onboarding.run.started', { defaultValue: 'Setup prompt sent to the team' }));
+      setStage('creating');
+      const created = await Promise.all(
+        missingRoles.map(async (item) => {
+          const model = await resolveDemoModel(item, leaderAssistant);
+          const assistant = await ipcBridge.team.addAgent.invoke({
+            team_id: team.id,
+            assistant: toTeamDemoAssistantInput({
+              item,
+              assistantName: roleName(item),
+              model,
+            }),
+          });
+          return { item, assistant };
+        })
+      );
+
+      setStage('briefing');
+      const acknowledgements = await Promise.all(
+        created.map(async ({ item, assistant }) =>
+          ipcBridge.team.sendMessageToAgent.invoke({
+            team_id: team.id,
+            slot_id: assistant.slot_id,
+            files: [],
+            input: t('team.onboarding.run.roleBriefPrompt', {
+              role: roleName(item),
+              brief: roleBrief(item),
+              defaultValue: 'You are the {{role}} teammate. {{brief}} Reply with one sentence confirming your role.',
+            }),
+          })
+        )
+      );
+      for (const ack of acknowledgements) {
+        onTeamRunAck(ack);
+      }
+
+      await onTeamChanged();
+      Message.success(
+        t('team.onboarding.run.completed', {
+          count: created.length,
+          defaultValue: 'Demo teammates created and briefed.',
+        })
+      );
       onClose();
     } catch (error) {
-      console.error('Failed to run team onboarding tour:', error);
-      Message.error(t('team.onboarding.run.failed', { defaultValue: 'Failed to start team setup' }));
+      console.error('Failed to create demo teammates:', error);
+      void onTeamChanged();
+      Message.error(t('team.onboarding.run.failed', { defaultValue: 'Failed to create demo teammates' }));
     } finally {
-      setRunningTour(false);
+      setRunningDemo(false);
+      setStage('idle');
     }
-  }, [onClose, onTeamRunAck, t, teamId, tourPrompt]);
+  }, [
+    demoPlan.length,
+    leaderAssistant,
+    missingRoles,
+    onClose,
+    onTeamChanged,
+    onTeamRunAck,
+    roleBrief,
+    roleName,
+    t,
+    team.id,
+  ]);
 
-  const modalFooter = useMemo(
-    () => (
-      <div className='mt-12px flex items-center justify-end gap-8px'>
-        <Button onClick={onClose} disabled={runningTour}>
+  const modalFooter = (
+    <div className='mt-12px flex items-center justify-between gap-12px'>
+      <div className='min-w-0 text-12px text-t-tertiary'>
+        {runningDemo
+          ? stage === 'briefing'
+            ? t('team.onboarding.run.briefingProgress', { defaultValue: 'Briefing teammates...' })
+            : t('team.onboarding.run.creatingProgress', { defaultValue: 'Creating teammates...' })
+          : canRunDemo
+            ? t('team.onboarding.run.readySummary', {
+                count: missingRoles.length,
+                defaultValue: '{{count}} demo role(s) will be added.',
+              })
+            : t('team.onboarding.run.noRolesSummary', {
+                defaultValue: 'No demo roles need to be added.',
+              })}
+      </div>
+      <div className='flex shrink-0 items-center gap-8px'>
+        <Button onClick={onClose} disabled={runningDemo}>
           {t('common.cancel', { defaultValue: 'Cancel' })}
         </Button>
         <Button
           type='primary'
           icon={<Play size='14' className='mr-6px' />}
-          loading={runningTour}
-          onClick={() => void handleRunTour()}
+          loading={runningDemo}
+          onClick={() => void handleRunDemo()}
           data-testid='team-onboarding-run-tour'
         >
-          {t('team.onboarding.run.action', { defaultValue: 'Start team demo' })}
+          {t('team.onboarding.run.action', { defaultValue: 'Create demo teammates' })}
         </Button>
       </div>
-    ),
-    [handleRunTour, onClose, runningTour, t]
+    </div>
   );
 
   return (
@@ -85,26 +210,46 @@ const TeamOnboardingModal: React.FC<Props> = ({ visible, teamId, onClose, onTeam
           </div>
           <div className='mt-4px text-12px leading-18px text-t-secondary'>
             {t('team.onboarding.run.description', {
-              defaultValue: 'Ask the leader to add role agents and ping each one so the team flow is visible.',
+              defaultValue:
+                'Create role-based teammates directly, then send each one a short brief so the team flow is visible.',
             })}
           </div>
         </div>
-        <Input.TextArea
-          value={tourPrompt}
-          onChange={setTourPrompt}
-          autoSize={{ minRows: 3, maxRows: 5 }}
-          data-testid='team-onboarding-tour-prompt'
-        />
+        <div className='grid grid-cols-1 gap-8px sm:grid-cols-2'>
+          {demoPlan.map((item) => {
+            const exists = Boolean(item.existingAssistant);
+            return (
+              <div
+                key={item.key}
+                className='rounded-8px border border-border-2 bg-fill-1 px-12px py-10px text-12px leading-18px'
+                data-testid={`team-onboarding-role-${item.key}`}
+              >
+                <div className='flex items-center gap-8px font-600 text-t-primary'>
+                  {exists ? <CheckOne size='16' /> : <Robot size='16' />}
+                  <span>{roleName(item)}</span>
+                </div>
+                <div className='mt-4px text-t-secondary'>{roleBrief(item)}</div>
+                <div className='mt-6px text-11px text-t-tertiary'>
+                  {exists
+                    ? t('team.onboarding.run.roleExists', { defaultValue: 'Already in this team' })
+                    : t('team.onboarding.run.roleWillUse', {
+                        assistant: item.assistant.name,
+                        defaultValue: 'Will use {{assistant}}',
+                      })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
         <div className='rounded-8px border border-border-2 bg-fill-1 px-12px py-10px text-12px leading-18px text-t-secondary'>
           <div className='flex items-center gap-8px font-600 text-t-primary'>
             <Robot size='16' />
-            <span>
-              {t('team.onboarding.run.currentTeamLabel', { defaultValue: 'Leader will add and brief teammates' })}
-            </span>
+            <span>{t('team.onboarding.run.currentTeamLabel', { defaultValue: 'Deterministic team setup' })}</span>
           </div>
           <div className='mt-4px'>
             {t('team.onboarding.run.defaultNote', {
-              defaultValue: 'Only connected runtimes are used. Missing roles are reported instead of failing silently.',
+              defaultValue:
+                'Only connected, team-capable assistants are used. Existing demo roles are skipped instead of duplicated.',
             })}
           </div>
         </div>

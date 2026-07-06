@@ -33,7 +33,7 @@
     "confirm": "Create Team",
     "noSupportedAgents": "利用可能なアシスタントが見つかりません",
     "supportedAgentsHint": "現在 Claude と Trace CLI のアシスタントに対応しています。ほかのアシスタントも順次追加予定です。",
-    "leaderDesc": "目標を理解し、アシスタントを調整してタスクを完了します",
+    "leaderDesc": "Choose an ACP adapter when available. The leader receives your task and coordinates teammates.",
     "searchPlaceholder": "アシスタントを検索...",
     "noSearchResults": "結果が見つかりません",
     "step": {
@@ -46,7 +46,21 @@
     "selectFolder": "フォルダを選択",
     "recentLabel": "最近使用",
     "chooseDifferentFolder": "別のフォルダを選択",
-    "error": "チームの作成に失敗しました"
+    "error": "チームの作成に失敗しました",
+    "assistantUnavailable": "Connect or repair this assistant before using it in a team.",
+    "openAgentSettings": "Open Agents",
+    "leaderUnavailable": "Choose a connected team-capable leader before creating the team.",
+    "compositionTitle": "Start with a leader, add teammates as the work grows",
+    "compositionDescription": "The leader receives your task, coordinates role agents, and keeps the shared team workspace together.",
+    "progress": {
+      "workspace": "Creating team workspace...",
+      "leader": "Preparing leader runtime...",
+      "tools": "Starting team tools..."
+    },
+    "acpAdapterBadge": "ACP adapter",
+    "needsRepairBadge": "Needs repair",
+    "codexCliUnavailable": "Codex CLI is installed, but its ACP session did not initialize. Use a working Codex ACP adapter or repair it in Agents.",
+    "acpAdapterUnavailable": "This ACP adapter is installed but is not team-ready. Open Agents to repair it."
   },
   "removeAgent": {
     "confirmTitle": "チームメンバーを削除",
@@ -65,14 +79,42 @@
     "openTooltip": "チーム設定",
     "run": {
       "title": "チームモードをデモ",
-      "description": "リーダーに役割エージェントを追加してそれぞれに連絡させ、チームの流れを見えるようにします。",
+      "description": "Create role-based teammates directly, then send each one a short brief so the team flow is visible.",
       "defaultPrompt": "デモチームを設定してください。利用可能なフロントエンド、バックエンド、QA、プロダクトのエージェントを追加し、それぞれに役割を伝えてください。接続済みランタイムがない役割はスキップしてください。",
-      "currentTeamLabel": "リーダーがメンバーを追加して役割を伝えます",
-      "defaultNote": "接続済みランタイムのみを使用します。足りない役割は失敗させずに報告します。",
+      "currentTeamLabel": "Deterministic team setup",
+      "defaultNote": "Only connected, team-capable assistants are used. Existing demo roles are skipped instead of duplicated.",
       "promptRequired": "先に設定プロンプトを入力してください",
       "started": "設定プロンプトをチームに送信しました",
-      "failed": "チーム設定を開始できませんでした",
-      "action": "チームデモを開始"
+      "failed": "Failed to create demo teammates",
+      "action": "Create demo teammates",
+      "noConnectedAssistants": "Connect a team-capable assistant before creating demo teammates.",
+      "alreadyReady": "This team already has the demo roles.",
+      "roleBriefPrompt": "You are the {{role}} teammate. {{brief}} Reply with one sentence confirming your role.",
+      "completed": "Demo teammates created and briefed.",
+      "creatingProgress": "Creating teammates...",
+      "briefingProgress": "Briefing teammates...",
+      "readySummary": "{{count}} demo role(s) will be added.",
+      "noRolesSummary": "No demo roles need to be added.",
+      "roleExists": "Already in this team",
+      "roleWillUse": "Will use {{assistant}}"
+    },
+    "roles": {
+      "frontend": {
+        "name": "Frontend",
+        "brief": "Focus on UI components, styling, accessibility, and client-side behavior."
+      },
+      "backend": {
+        "name": "Backend",
+        "brief": "Focus on APIs, persistence, validation, and business logic."
+      },
+      "qa": {
+        "name": "QA",
+        "brief": "Focus on tests, regression risks, and verification steps."
+      },
+      "product": {
+        "name": "Product",
+        "brief": "Focus on requirements, user value, edge cases, and prioritization."
+      }
     }
   },
   "mcpStatus": {
@@ -82,8 +124,12 @@
     "phaseUnknown": "unknown",
     "tooltip": "Team tool phase: {{phase}}",
     "tooltipWithError": "Team tool phase: {{phase}}. {{error}}",
-    "leaderBlocked": "Leader tools are still connecting. Wait before sending a team task.",
+    "leaderBlocked": "Preparing team tools. You can send once setup finishes.",
     "leaderBlockedWithError": "Leader tools are not callable: {{error}}",
-    "sendBlocked": "Team tools are not ready yet."
+    "sendBlocked": "Team tools are not ready yet.",
+    "recovery": {
+      "auth": "This leader needs authentication before it can coordinate the team.",
+      "unavailable": "This leader could not load team tools. Choose a connected leader or retry setup."
+    }
   }
 }

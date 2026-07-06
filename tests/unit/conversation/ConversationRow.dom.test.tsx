@@ -82,14 +82,14 @@ describe('ConversationRow loading indicator', () => {
     vi.clearAllMocks();
   });
 
-  it('renders the white swirling SVG for an active non-batch conversation', () => {
+  it('renders a theme-aware swirling SVG for an active non-batch conversation', () => {
     renderConversationRow({ isGenerating: true });
 
     const loader = screen.getByTestId('conversation-row-swirling-loader');
     expect(loader.tagName.toLowerCase()).toBe('svg');
     expect(loader.querySelector('.loading-ui-swirling-circle')).toBeInTheDocument();
     expect(loader).toHaveClass('size-16px');
-    expect(loader).toHaveClass('text-white');
+    expect(loader).toHaveClass('text-t-primary');
   });
 
   it('does not show the swirling SVG when batch selection is active', () => {

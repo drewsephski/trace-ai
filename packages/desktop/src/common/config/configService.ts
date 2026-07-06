@@ -1,4 +1,5 @@
 import type { ConfigKey, ConfigKeyMap } from './configKeys';
+import { SYSTEM_THEME_ID } from '@/common/theme/constants';
 
 type Subscriber = (value: unknown) => void;
 
@@ -76,6 +77,33 @@ class ConfigServiceImpl {
         this.cache.set('theme.userThemes', migrated['theme.userThemes']);
         // Persist asynchronously; ignore failure (will re-run next launch).
         void fetchJson<void>('PUT', '/api/settings/client', migrated).catch(() => {});
+      }
+
+      if (
+        this.cache.get('theme.activeId') === SYSTEM_THEME_ID &&
+        (this.cache.has('theme') ||
+          this.cache.has('colorScheme') ||
+          this.cache.has('css.activeThemeId') ||
+          this.cache.has('css.themes') ||
+          this.cache.has('customCss'))
+      ) {
+        const { migrateThemeConfig } = await import('@/common/theme/migrateThemeConfig');
+        const migrated = migrateThemeConfig({
+          theme: this.cache.get('theme') as string | undefined,
+          'css.activeThemeId': this.cache.get('css.activeThemeId') as string | undefined,
+          'css.themes': this.cache.get('css.themes') as never,
+          customCss: this.cache.get('customCss') as string | undefined,
+        });
+        this.cache.set('theme.activeId', migrated['theme.activeId']);
+        this.cache.set('theme.userThemes', migrated['theme.userThemes']);
+        void fetchJson<void>(
+          'PUT',
+          '/api/settings/client',
+          {
+            'theme.activeId': migrated['theme.activeId'],
+            'theme.userThemes': migrated['theme.userThemes'],
+          }
+        ).catch(() => {});
       }
       this.initialized = true;
     })();

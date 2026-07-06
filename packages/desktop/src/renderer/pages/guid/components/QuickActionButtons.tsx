@@ -95,12 +95,13 @@ const QuickActionButtons: React.FC<QuickActionButtonsProps> = ({
 
   const webuiStatusLabel =
     webuiQuickStatus === 'running'
-      ? t('settings.webui.running', { defaultValue: 'Running' })
+      ? t('conversation.welcome.quickActionWebuiOn')
       : webuiQuickStatus === 'checking'
-        ? t('settings.webui.starting', { defaultValue: 'Checking' })
+        ? t('conversation.welcome.quickActionWebuiChecking')
         : webuiQuickStatus === 'error'
-          ? t('settings.webui.operationFailed', { defaultValue: 'Unavailable' })
-          : t('settings.webui.enable', { defaultValue: 'Start' });
+          ? t('conversation.welcome.quickActionWebuiError')
+          : t('conversation.welcome.quickActionWebuiStart');
+  const webuiActionLabel = `${t('conversation.welcome.quickActionWebui')} · ${webuiStatusLabel}`;
   const webuiIconColor =
     webuiQuickStatus === 'running'
       ? 'rgb(var(--success-6))'
@@ -117,14 +118,15 @@ const QuickActionButtons: React.FC<QuickActionButtonsProps> = ({
       <div className='flex justify-center items-center gap-24px'>
         <Button
           type='text'
-          className='group inline-flex items-center justify-center h-36px min-w-36px max-w-36px px-0 rd-999px bg-fill-0 cursor-pointer overflow-hidden whitespace-nowrap hover:max-w-170px hover:px-14px hover:justify-start hover:gap-8px transition-[max-width,padding,border-radius,box-shadow] duration-420 ease-in-out'
+          aria-label={t('conversation.welcome.quickActionFeedback')}
+          className={`${styles.quickActionButton} ${styles.quickActionFeedback}`}
           style={quickActionStyle(hoveredQuickAction === 'bugReport')}
           onMouseEnter={() => setHoveredQuickAction('bugReport')}
           onMouseLeave={() => setHoveredQuickAction(null)}
           onClick={onOpenBugReport}
         >
           <svg
-            className='flex-shrink-0 text-[var(--color-text-3)] group-hover:text-[var(--trace-accent)] transition-colors duration-300'
+            className={styles.quickActionIcon}
             width='20'
             height='20'
             viewBox='0 0 20 20'
@@ -139,20 +141,19 @@ const QuickActionButtons: React.FC<QuickActionButtonsProps> = ({
               strokeLinejoin='round'
             />
           </svg>
-          <span className='opacity-0 max-w-0 overflow-hidden text-14px text-[var(--color-text-2)] group-hover:opacity-100 group-hover:max-w-128px transition-all duration-360 ease-in-out'>
-            {t('conversation.welcome.quickActionFeedback')}
-          </span>
+          <span className={styles.quickActionLabel}>{t('conversation.welcome.quickActionFeedback')}</span>
         </Button>
         <Button
           type='text'
-          className='group inline-flex items-center justify-center h-36px min-w-36px max-w-36px px-0 rd-999px bg-fill-0 cursor-pointer overflow-hidden whitespace-nowrap hover:max-w-150px hover:px-14px hover:justify-start hover:gap-8px transition-[max-width,padding,border-radius,box-shadow] duration-420 ease-in-out'
+          aria-label={t('conversation.welcome.quickActionStar')}
+          className={`${styles.quickActionButton} ${styles.quickActionStar}`}
           style={quickActionStyle(hoveredQuickAction === 'repo')}
           onMouseEnter={() => setHoveredQuickAction('repo')}
           onMouseLeave={() => setHoveredQuickAction(null)}
           onClick={() => onOpenLink('https://github.com/drewsephski/trace-ai')}
         >
           <svg
-            className='flex-shrink-0 text-[var(--color-text-3)] group-hover:text-[var(--trace-accent)] transition-colors duration-300'
+            className={styles.quickActionIcon}
             width='20'
             height='20'
             viewBox='0 0 20 20'
@@ -167,32 +168,21 @@ const QuickActionButtons: React.FC<QuickActionButtonsProps> = ({
               strokeLinejoin='round'
             />
           </svg>
-          <span className='opacity-0 max-w-0 overflow-hidden text-14px text-[var(--color-text-2)] group-hover:opacity-100 group-hover:max-w-120px transition-all duration-360 ease-in-out'>
-            {t('conversation.welcome.quickActionStar')}
-          </span>
+          <span className={styles.quickActionLabel}>{t('conversation.welcome.quickActionStar')}</span>
         </Button>
         <Button
           type='text'
-          className='group inline-flex items-center justify-center h-36px min-w-36px max-w-36px px-0 rd-999px bg-fill-0 cursor-pointer overflow-hidden whitespace-nowrap hover:max-w-200px hover:px-14px hover:justify-start hover:gap-8px transition-[max-width,padding,border-radius,box-shadow] duration-420 ease-in-out'
+          aria-label={webuiActionLabel}
+          className={`${styles.quickActionButton} ${styles.quickActionWebui}`}
           style={quickActionStyle(hoveredQuickAction === 'webui')}
           onMouseEnter={() => setHoveredQuickAction('webui')}
           onMouseLeave={() => setHoveredQuickAction(null)}
           onClick={handleOpenWebUI}
         >
-          <div className='relative w-20px h-20px flex-shrink-0 leading-none'>
-            <div className='absolute inset-0 flex items-center justify-center'>
-              <Earth
-                theme='outline'
-                size={20}
-                fill='currentColor'
-                className='block transition-colors duration-360'
-                style={{ color: webuiIconColor }}
-              />
-            </div>
+          <div className={styles.quickActionIcon} style={{ color: webuiIconColor }}>
+            <Earth theme='outline' size={20} fill='currentColor' />
           </div>
-          <span className='opacity-0 max-w-0 overflow-hidden text-14px text-[var(--color-text-2)] group-hover:opacity-100 group-hover:max-w-160px transition-all duration-360 ease-in-out'>
-            {t('settings.webui', { defaultValue: 'WebUI' })} · {webuiStatusLabel}
-          </span>
+          <span className={styles.quickActionLabel}>{webuiActionLabel}</span>
         </Button>
       </div>
     </div>

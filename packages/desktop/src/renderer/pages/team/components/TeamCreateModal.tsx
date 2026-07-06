@@ -3,6 +3,7 @@ import { Button, Form, Input, Message, Tooltip } from '@arco-design/web-react';
 import type { RefInputType } from '@arco-design/web-react/es/Input/interface';
 import { Close, Search } from '@icon-park/react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { ipcBridge } from '@/common';
 import { resolveLocaleKey } from '@/common/utils';
 import type { TTeam } from '@/common/types/team/teamTypes';
@@ -18,6 +19,9 @@ import {
   filterTeamSupportedAssistants,
   AssistantOptionLabel,
   assistantToOption,
+  isAcpTeamAssistant,
+  isCodexCliTeamAssistant,
+  sortTeamCreateAssistants,
 } from './assistantSelectUtils';
 import type { TeamAssistantOption } from './assistantSelectUtils';
 import { resolveDefaultTeamAgentModel } from './teamCreateModelResolver';
@@ -42,13 +46,27 @@ const AssistantRadioRow: React.FC<{
   assistant: TeamAssistantOption;
   isSelected: boolean;
   onClick: () => void;
-}> = ({ assistant, isSelected, onClick }) => {
+  onOpenAgentSettings: () => void;
+}> = ({ assistant, isSelected, onClick, onOpenAgentSettings }) => {
   const { t } = useTranslation();
   const disabled = assistant.team_capable === false;
+  const isAcpAdapter = isAcpTeamAssistant(assistant);
+  const isCodexCli = isCodexCliTeamAssistant(assistant);
   // `team_block_reason` is a backend-authored English string; surface a
   // localized message instead of rendering it raw in a non-English UI.
   const blockReason = disabled
-    ? t('settings.assistantTeamUnsupported', { defaultValue: 'This assistant cannot be used in team mode right now.' })
+    ? isCodexCli
+      ? t('team.create.codexCliUnavailable', {
+          defaultValue:
+            'Codex CLI is installed, but its ACP session did not initialize. Use a working Codex ACP adapter or repair it in Agents.',
+        })
+      : isAcpAdapter
+        ? t('team.create.acpAdapterUnavailable', {
+            defaultValue: 'This ACP adapter is installed but is not team-ready. Open Agents to repair it.',
+          })
+        : t('team.create.assistantUnavailable', {
+            defaultValue: 'Connect or repair this assistant before using it in a team.',
+          })
     : null;
   const row = (
     <div
@@ -70,7 +88,34 @@ const AssistantRadioRow: React.FC<{
       />
       <div className='min-w-0 flex-1 overflow-hidden'>
         <AssistantOptionLabel assistant={assistant} />
-        {blockReason ? <div className='mt-4px truncate text-11px text-t-tertiary'>{blockReason}</div> : null}
+        {isAcpAdapter ? (
+          <div className='mt-4px flex min-w-0 flex-wrap items-center gap-6px text-11px leading-16px'>
+            <span className='rounded-4px bg-fill-3 px-6px py-1px text-t-secondary'>
+              {t('team.create.acpAdapterBadge', { defaultValue: 'ACP adapter' })}
+            </span>
+            {disabled ? (
+              <span className='rounded-4px bg-danger-1 px-6px py-1px text-danger-6'>
+                {t('team.create.needsRepairBadge', { defaultValue: 'Needs repair' })}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        {blockReason ? (
+          <div className='mt-4px flex items-center gap-8px text-11px text-t-tertiary'>
+            <span className='min-w-0 flex-1 truncate'>{blockReason}</span>
+            <Button
+              size='mini'
+              type='text'
+              className='shrink-0 !px-4px !text-11px'
+              onClick={(event) => {
+                event.stopPropagation();
+                onOpenAgentSettings();
+              }}
+            >
+              {t('team.create.openAgentSettings', { defaultValue: 'Open Agents' })}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -84,6 +129,7 @@ const AssistantRadioRow: React.FC<{
 
 const TeamCreateModal: React.FC<Props> = ({ visible, onClose, onCreated }) => {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const localeKey = resolveLocaleKey(i18n?.language ?? 'en-US');
   const { user } = useAuth();
   const { presetAssistants } = useConversationAssistants();
@@ -91,11 +137,15 @@ const TeamCreateModal: React.FC<Props> = ({ visible, onClose, onCreated }) => {
   const [leaderAssistantId, setLeaderAssistantId] = useState<string | undefined>(undefined);
   const [workspace, setWorkspace] = useState('');
   const [loading, setLoading] = useState(false);
+  const [createProgress, setCreateProgress] = useState<'idle' | 'workspace' | 'leader' | 'tools'>('idle');
   const [search, setSearch] = useState('');
   const nameInputRef = useRef<RefInputType | null>(null);
 
   const allAssistants = useMemo(
-    () => filterTeamSupportedAssistants(presetAssistants.map((assistant) => assistantToOption(assistant, localeKey))),
+    () =>
+      sortTeamCreateAssistants(
+        filterTeamSupportedAssistants(presetAssistants.map((assistant) => assistantToOption(assistant, localeKey)))
+      ),
     [presetAssistants, localeKey]
   );
 
@@ -136,6 +186,11 @@ const TeamCreateModal: React.FC<Props> = ({ visible, onClose, onCreated }) => {
     setLeaderAssistantId(assistantId);
   };
 
+  const handleOpenAgentSettings = () => {
+    handleClose();
+    void navigate('/settings/agent');
+  };
+
   const handleCreate = async () => {
     if (!name.trim()) {
       Message.warning(t('team.create.nameRequired', { defaultValue: 'Please enter a team name' }));
@@ -146,12 +201,22 @@ const TeamCreateModal: React.FC<Props> = ({ visible, onClose, onCreated }) => {
       Message.warning(t('team.create.leaderRequired', { defaultValue: 'Please select a team leader' }));
       return;
     }
+    const leaderAssistant = assistantFromId(leaderAssistantId, allAssistants);
+    if (!leaderAssistant || leaderAssistant.team_capable === false) {
+      Message.warning(
+        t('team.create.leaderUnavailable', {
+          defaultValue: 'Choose a connected team-capable leader before creating the team.',
+        })
+      );
+      return;
+    }
     const user_id = user?.id ?? 'system_default_user';
     setLoading(true);
+    setCreateProgress('workspace');
     try {
       const assistants: TeamAssistantInput[] = [];
 
-      const leaderAssistant = leaderAssistantId ? assistantFromId(leaderAssistantId, allAssistants) : undefined;
+      setCreateProgress('leader');
       const resolvedModel = await resolveDefaultTeamAgentModel({
         assistant_id: leaderAssistant?.id,
         assistant_backend: leaderAssistant?.backend,
@@ -163,6 +228,7 @@ const TeamCreateModal: React.FC<Props> = ({ visible, onClose, onCreated }) => {
         model: resolvedModel,
       });
 
+      setCreateProgress('tools');
       const team = await ipcBridge.team.create.invoke({
         user_id,
         name,
@@ -184,6 +250,7 @@ const TeamCreateModal: React.FC<Props> = ({ visible, onClose, onCreated }) => {
       Message.error(getConversationCreateErrorMessage(error, t));
     } finally {
       setLoading(false);
+      setCreateProgress('idle');
     }
   };
   return (
@@ -239,6 +306,28 @@ const TeamCreateModal: React.FC<Props> = ({ visible, onClose, onCreated }) => {
         style={{ maxHeight: 'min(58vh, 460px)', overflowY: 'auto' }}
       >
         <Form layout='vertical'>
+          <div className='mb-16px rounded-10px border border-border-2 bg-fill-1 px-14px py-12px'>
+            <div className='text-13px font-600 text-t-primary'>
+              {t('team.create.compositionTitle', {
+                defaultValue: 'Start with a leader, add teammates as the work grows',
+              })}
+            </div>
+            <div className='mt-4px text-12px leading-18px text-t-secondary'>
+              {t('team.create.compositionDescription', {
+                defaultValue:
+                  'The leader receives your task, coordinates role agents, and keeps the shared team workspace together.',
+              })}
+            </div>
+            {loading ? (
+              <div className='mt-8px text-12px text-t-tertiary' data-testid='team-create-progress'>
+                {createProgress === 'leader'
+                  ? t('team.create.progress.leader', { defaultValue: 'Preparing leader runtime...' })
+                  : createProgress === 'tools'
+                    ? t('team.create.progress.tools', { defaultValue: 'Starting team tools...' })
+                    : t('team.create.progress.workspace', { defaultValue: 'Creating team workspace...' })}
+              </div>
+            ) : null}
+          </div>
           {/* Team name */}
           <FormItem
             label={
@@ -267,7 +356,8 @@ const TeamCreateModal: React.FC<Props> = ({ visible, onClose, onCreated }) => {
                 </span>
                 <span className='text-11px font-normal leading-16px text-t-tertiary'>
                   {t('team.create.leaderDesc', {
-                    defaultValue: 'Receives your instructions and spawns teammates as needed during the conversation',
+                    defaultValue:
+                      'Choose an ACP adapter when available. The leader receives your task and coordinates teammates.',
                   })}
                 </span>
               </div>
@@ -304,6 +394,7 @@ const TeamCreateModal: React.FC<Props> = ({ visible, onClose, onCreated }) => {
                           assistant={assistant}
                           isSelected={leaderAssistantId === assistantId}
                           onClick={() => handleSelectLeader(assistantId)}
+                          onOpenAgentSettings={handleOpenAgentSettings}
                         />
                       );
                     })

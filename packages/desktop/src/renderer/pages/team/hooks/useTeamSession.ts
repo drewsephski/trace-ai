@@ -48,7 +48,7 @@ export function useTeamSession(team: TTeam) {
   }, [team.id]);
 
   useEffect(() => {
-    if (!assistants.some((assistant) => assistant.role !== 'leader')) return;
+    if (assistants.length === 0) return;
 
     setMcpStatusMap((prev) => {
       const next = new Map(prev);

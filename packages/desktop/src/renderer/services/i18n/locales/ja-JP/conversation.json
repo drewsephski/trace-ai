@@ -15,6 +15,11 @@
     "quickActionsTitle": "Trace で何ができる？",
     "quickActionFeedback": "問題を報告",
     "quickActionStar": "スターする",
+    "quickActionWebui": "リモート",
+    "quickActionWebuiStart": "開始",
+    "quickActionWebuiOn": "オン",
+    "quickActionWebuiChecking": "確認",
+    "quickActionWebuiError": "エラー",
     "skillsMarket": "Trace Skills Market",
     "skillsMarketDesc": "コミュニティ Skills をオンデマンドで検索・有効化。一度設定すれば、すべてのAgentで利用可能。",
     "skillsMarketDetails": "詳細 >>"

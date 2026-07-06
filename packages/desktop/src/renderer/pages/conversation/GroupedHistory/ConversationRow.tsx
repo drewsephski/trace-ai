@@ -206,7 +206,7 @@ const ConversationRow: React.FC<ConversationRowProps> = (props) => {
           {isGenerating && !batchMode ? (
             <Swirling
               aria-hidden='true'
-              className='size-16px text-white'
+              className='size-16px text-t-primary'
               data-testid='conversation-row-swirling-loader'
               focusable='false'
             />

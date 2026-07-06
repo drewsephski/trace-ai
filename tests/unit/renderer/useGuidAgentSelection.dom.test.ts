@@ -130,6 +130,45 @@ describe('useGuidAssistantSelection', () => {
     );
   });
 
+  it('uses the online custom Codex ACP adapter when built-in Codex CLI is selected but unavailable', async () => {
+    mockAssistants = [
+      {
+        ...mockAssistants[0]!,
+        id: 'bare:codex-cli',
+        name: 'Codex CLI',
+        agent_id: 'agent-codex',
+        agent: { type: 'acp', source: 'builtin', acp_backend: 'codex' },
+        agent_status: 'offline',
+        agent_status_message: 'Agent internal error (code -32603)',
+        sort_order: -5,
+      },
+      {
+        ...mockAssistants[0]!,
+        id: 'bare:custom-codex-acp',
+        name: 'Verbose Codex Adapter',
+        agent_id: 'custom-codex-acp',
+        agent: { type: 'acp', source: 'custom', acp_backend: 'codex-custom' },
+        agent_status: 'online',
+        sort_order: 50,
+      },
+    ];
+
+    const { result } = renderHook(() =>
+      useGuidAssistantSelection({
+        resetAssistant: false,
+        preselectAssistantId: 'bare:codex-cli',
+      })
+    );
+
+    await waitFor(() => {
+      expect(result.current.selectedAssistantId).toBe('bare:custom-codex-acp');
+    });
+
+    expect(result.current.selectedAssistantAvailable).toBe(true);
+    expect(result.current.selectedAssistantBackend).toBe('codex-custom');
+    expect(result.current.assistants.map((assistant) => assistant.id)).toEqual(['bare:custom-codex-acp']);
+  });
+
   it('does not synthesize a backend slug when no assistants exist', async () => {
     vi.resetModules();
     vi.doMock('@/renderer/pages/guid/hooks/useCustomAgentsLoader', () => ({

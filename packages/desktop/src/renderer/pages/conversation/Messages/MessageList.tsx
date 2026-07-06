@@ -197,9 +197,23 @@ const MessageListSkeleton: React.FC = () => {
   );
 };
 
-const MessageItem: React.FC<{ message: TMessage; highlighted?: boolean; showCopyRow?: boolean }> = React.memo(
+const MessageItem: React.FC<{
+  message: TMessage;
+  highlighted?: boolean;
+  showCopyRow?: boolean;
+  suppressAutoScroll?: boolean;
+}> = React.memo(
   HOC((props) => {
-    const { message, highlighted } = props as { message: TMessage; highlighted?: boolean };
+    const {
+      message,
+      highlighted,
+      suppressAutoScroll = false,
+    } = props as {
+      message: TMessage;
+      highlighted?: boolean;
+      showCopyRow?: boolean;
+      suppressAutoScroll?: boolean;
+    };
     return (
       <div
         id={`message-${message.id}`}
@@ -220,7 +234,17 @@ const MessageItem: React.FC<{ message: TMessage; highlighted?: boolean; showCopy
         {props.children}
       </div>
     );
-  })(({ message, showCopyRow }: { message: TMessage; highlighted?: boolean; showCopyRow?: boolean }) => {
+  })(
+    ({
+      message,
+      showCopyRow,
+      suppressAutoScroll = false,
+    }: {
+      message: TMessage;
+      highlighted?: boolean;
+      showCopyRow?: boolean;
+      suppressAutoScroll?: boolean;
+    }) => {
     const { t } = useTranslation();
     switch (message.type) {
       case 'text':
@@ -242,7 +266,7 @@ const MessageItem: React.FC<{ message: TMessage; highlighted?: boolean; showCopy
       case 'plan':
         return <MessagePlan message={message}></MessagePlan>;
       case 'thinking':
-        return <MessageThinking message={message}></MessageThinking>;
+        return <MessageThinking message={message} suppressAutoScroll={suppressAutoScroll}></MessageThinking>;
       case 'available_commands':
         return null;
       default:
@@ -255,10 +279,15 @@ const MessageItem: React.FC<{ message: TMessage; highlighted?: boolean; showCopy
     prev.message.position === next.message.position &&
     prev.message.type === next.message.type &&
     prev.highlighted === next.highlighted &&
+    prev.suppressAutoScroll === next.suppressAutoScroll &&
     prev.showCopyRow === next.showCopyRow
 );
 
-const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }> = ({ emptySlot }) => {
+const MessageList: React.FC<{
+  className?: string;
+  emptySlot?: React.ReactNode;
+  suppressStreamFollowOutput?: boolean;
+}> = ({ emptySlot, suppressStreamFollowOutput = false }) => {
   const list = useMessageList();
   const isMessageListLoading = useMessageListLoading();
   const pagination = useMessagePaginationState();
@@ -516,9 +545,11 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
     scrollToBottom,
     scrollElementIntoView,
     hideScrollButton,
+    isUserScrolled,
   } = useAutoScroll({
     messages: list,
     itemCount: processedList.length,
+    suppressAutoFollowOutput: suppressStreamFollowOutput,
   });
 
   const setScrollerRef = useCallback(
@@ -761,7 +792,13 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
     // User messages keep their own copy row; AI text only shows it at the turn end.
     const showCopyRow = message.position !== 'left' || message.type !== 'text' || aiCopyRowTextIds.has(message.id);
     const messageNode = (
-      <MessageItem message={message} key={message.id} highlighted={highlighted} showCopyRow={showCopyRow}></MessageItem>
+      <MessageItem
+        message={message}
+        key={message.id}
+        highlighted={highlighted}
+        showCopyRow={showCopyRow}
+        suppressAutoScroll={suppressStreamFollowOutput}
+      ></MessageItem>
     );
     return message.position === 'right' ? messageNode : renderTimelineFrame(item, messageNode);
   };
@@ -822,7 +859,7 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
               computeItemKey={(index, item) => getProcessedItemAnchorId(item) || index}
               increaseViewportBy={{ top: 800, bottom: 1200 }}
               atBottomThreshold={96}
-              followOutput={isProcessing ? 'smooth' : false}
+              followOutput={isProcessing && !suppressStreamFollowOutput && !isUserScrolled() ? 'smooth' : false}
               startReached={handleStartReached}
               itemContent={renderItem}
               onPointerDown={handlePointerDown}

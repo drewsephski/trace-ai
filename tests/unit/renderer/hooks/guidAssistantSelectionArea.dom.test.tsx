@@ -112,6 +112,25 @@ describe('AssistantSelectionArea', () => {
     ).toEqual(['Early', 'Aion CLI', 'Mid', 'Writer']);
   });
 
+  it('puts the Codex adapter first and labels it as Codex even when its sort order is later', () => {
+    render(
+      <AssistantSelectionArea
+        selectedAssistantId='bare:custom-codex-acp'
+        assistants={[
+          ...assistants(),
+          mkAssistant('bare-opencode', 'OpenCode', 'generated', 'opencode', 1),
+          mkAssistant('bare:custom-codex-acp', 'Verbose Codex Adapter', 'generated', 'codex-custom', 3200, {
+            agent: { type: 'acp', source: 'custom', acp_backend: 'codex-custom' },
+          }),
+        ]}
+        localeKey='en-US'
+        onSelectAssistant={vi.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('button')[0]?.textContent?.trim()).toBe('Codex');
+  });
+
   it('keeps a selected overflow assistant visible in the top pill row', () => {
     render(
       <AssistantSelectionArea
@@ -211,7 +230,8 @@ function mkAssistant(
   name: string,
   source: Assistant['source'],
   preset_agent_type: string,
-  sort_order: number
+  sort_order: number,
+  overrides: Partial<Assistant> = {}
 ): Assistant {
   return {
     id,
@@ -221,6 +241,8 @@ function mkAssistant(
     description_i18n: {},
     enabled: true,
     sort_order,
+    agent_id: `agent-${preset_agent_type}`,
+    agent: { type: 'acp', source: source === 'user' ? 'custom' : 'builtin', acp_backend: preset_agent_type },
     preset_agent_type,
     enabled_skills: [],
     custom_skill_names: [],
@@ -232,5 +254,6 @@ function mkAssistant(
     agent_status: 'online',
     team_selectable: true,
     deletable: source === 'user',
+    ...overrides,
   };
 }

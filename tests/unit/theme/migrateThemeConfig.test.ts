@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { migrateThemeConfig } from '@/common/theme/migrateThemeConfig';
-import { LIGHT_THEME_ID, DARK_THEME_ID } from '@/common/theme/constants';
+import { LIGHT_THEME_ID, DARK_THEME_ID, SYSTEM_THEME_ID } from '@/common/theme/constants';
 
 describe('migrateThemeConfig', () => {
   it('maps old css.activeThemeId default-theme to Light', () => {
@@ -26,6 +26,15 @@ describe('migrateThemeConfig', () => {
       customCss: '',
     });
     expect(out['theme.activeId']).toBe('hello-kitty');
+  });
+  it('maps legacy system active theme id to Light', () => {
+    const out = migrateThemeConfig({
+      theme: 'light',
+      'css.activeThemeId': SYSTEM_THEME_ID,
+      'css.themes': [],
+      customCss: '',
+    });
+    expect(out['theme.activeId']).toBe(LIGHT_THEME_ID);
   });
   it('uses dark toggle when no active css theme', () => {
     const out = migrateThemeConfig({ theme: 'dark', 'css.activeThemeId': '', 'css.themes': [], customCss: '' });

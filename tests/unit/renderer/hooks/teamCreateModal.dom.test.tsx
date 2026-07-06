@@ -11,6 +11,7 @@ import type { Assistant } from '@/common/types/agent/assistantTypes';
 
 const createTeamInvokeMock = vi.fn();
 const resolveDefaultTeamAgentModelMock = vi.fn();
+const navigateMock = vi.fn();
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -31,6 +32,10 @@ vi.mock('react-i18next', () => ({
     t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue || key,
     i18n: { language: 'zh-CN' },
   }),
+}));
+
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => navigateMock,
 }));
 
 vi.mock('@renderer/hooks/context/AuthContext', () => ({
@@ -80,6 +85,7 @@ describe('TeamCreateModal', () => {
     createTeamInvokeMock.mockResolvedValue({ id: 'team-1', assistants: [], agents: [] });
     resolveDefaultTeamAgentModelMock.mockReset();
     resolveDefaultTeamAgentModelMock.mockResolvedValue(undefined);
+    navigateMock.mockReset();
   });
 
   it('keeps blocked assistants visible with a reason and ignores selecting them', async () => {
@@ -88,10 +94,16 @@ describe('TeamCreateModal', () => {
     expect(screen.queryByTestId('team-create-agent-option-bare-aionrs')).not.toBeInTheDocument();
     expect(screen.queryByText('Aion 命令行')).not.toBeInTheDocument();
     expect(screen.queryByText('Aion CLI')).not.toBeInTheDocument();
+    expect(screen.getByTestId('team-create-agent-option-bare:custom-codex-acp')).toBeInTheDocument();
+    expect(screen.getByTestId('team-create-agent-option-bare:codex-cli')).toBeInTheDocument();
     expect(screen.getByTestId('team-create-agent-option-blocked-reviewer')).toBeInTheDocument();
     expect(screen.getByTestId('team-create-agent-option-remote-runner')).toBeInTheDocument();
+    expect(screen.getByText('Codex')).toBeInTheDocument();
+    expect(screen.queryByText('Custom')).not.toBeInTheDocument();
     // The backend block reason is English; the UI shows a localized message instead.
-    expect(screen.getByText('This assistant cannot be used in team mode right now.')).toBeInTheDocument();
+    expect(screen.getByText(/Codex CLI is installed, but its ACP session did not initialize/)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open Agents' })[0]);
+    expect(navigateMock).toHaveBeenCalledWith('/settings/agent');
 
     const createButton = screen.getByRole('button', { name: 'Create Team' });
     fireEvent.change(screen.getByPlaceholderText('Team name'), {
@@ -102,8 +114,23 @@ describe('TeamCreateModal', () => {
 
     await waitFor(() => expect(createTeamInvokeMock).toHaveBeenCalledTimes(1));
     expect(createTeamInvokeMock.mock.calls[0][0].assistants[0]).toMatchObject({
-      assistant_id: 'remote-runner',
+      assistant_id: 'bare:custom-codex-acp',
     });
+  });
+
+  it('orders selectable ACP adapters before broken ACP entries and other assistants', () => {
+    render(<TeamCreateModal visible onClose={vi.fn()} onCreated={vi.fn()} />);
+
+    const assistantRows = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-testid^="team-create-agent-option-"]')
+    ).map((element) => element.dataset.testid);
+
+    expect(assistantRows).toEqual([
+      'team-create-agent-option-bare:custom-codex-acp',
+      'team-create-agent-option-bare:codex-cli',
+      'team-create-agent-option-blocked-reviewer',
+      'team-create-agent-option-remote-runner',
+    ]);
   });
 
   it('passes configured assistant identity through when creating a team with an assistant leader', async () => {
@@ -147,6 +174,25 @@ function assistants(): Assistant[] {
       agent_id: 'agent-aionrs',
       agent: { type: 'aionrs', source: 'internal' },
       team_selectable: true,
+    }),
+    assistant({
+      id: 'bare:codex-cli',
+      name: 'Codex CLI',
+      source: 'generated',
+      agent_id: 'agent-codex',
+      agent: { type: 'acp', source: 'builtin', acp_backend: 'codex' },
+      team_selectable: false,
+      team_block_reason: 'Agent internal error (code -32603)',
+      sort_order: -5,
+    }),
+    assistant({
+      id: 'bare:custom-codex-acp',
+      name: 'Verbose Codex Adapter',
+      source: 'generated',
+      agent_id: 'custom-codex-acp',
+      agent: { type: 'acp', source: 'custom', acp_backend: 'codex-custom' },
+      team_selectable: true,
+      sort_order: 50,
     }),
     assistant({
       id: 'blocked-reviewer',

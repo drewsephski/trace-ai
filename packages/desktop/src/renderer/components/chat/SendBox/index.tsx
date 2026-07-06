@@ -1307,7 +1307,12 @@ const SendBox: React.FC<{
       type='primary'
       disabled={isButtonDisabled}
       className='send-button-custom'
-      icon={<ArrowUp theme='filled' size='14' fill='white' strokeWidth={5} />}
+      icon={<ArrowUp fill='currentColor' size='14' strokeWidth={5} />}
+      style={{
+        backgroundColor: 'var(--color-fill-4)',
+        borderColor: 'var(--color-fill-4)',
+        color: 'var(--text-primary)',
+      }}
       onClick={() => {
         sendMessageHandler();
       }}

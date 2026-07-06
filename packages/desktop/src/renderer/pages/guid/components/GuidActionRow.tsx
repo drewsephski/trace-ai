@@ -149,7 +149,6 @@ const GuidActionRow: React.FC<GuidActionRowProps> = ({
 
   const activeSkillCount = allSkills.filter(isSkillChecked).length;
   const activeMcpCount = selectedMcpServerIds.length;
-  const isSendButtonActive = loading || !isButtonDisabled;
 
   const menuContent = (
     <Menu
@@ -338,16 +337,12 @@ const GuidActionRow: React.FC<GuidActionRowProps> = ({
           shape='circle'
           type='primary'
           disabled={isButtonDisabled}
-          className='send-button-custom'
-          style={{
-            backgroundColor: isSendButtonActive ? 'var(--trace-accent, var(--aou-6))' : undefined,
-            borderColor: isSendButtonActive ? 'var(--trace-accent, var(--aou-6))' : undefined,
-          }}
+          className={classNames('send-button-custom', styles.guidSendButton)}
           icon={
             loading ? (
               <TwinOrbit className='size-4px text-white'>{t('common.loading')}</TwinOrbit>
             ) : (
-              <ArrowUp theme='filled' size='14' fill='white' strokeWidth={5} />
+              <ArrowUp size='14' fill='#ffffff' strokeWidth={5} />
             )
           }
           onClick={onSend}

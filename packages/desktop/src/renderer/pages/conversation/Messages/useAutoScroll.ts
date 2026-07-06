@@ -23,6 +23,7 @@ const FOLLOW_BOTTOM_THRESHOLD_PX = 4;
 interface UseAutoScrollOptions {
   messages: TMessage[];
   itemCount: number;
+  suppressAutoFollowOutput?: boolean;
 }
 
 interface ScrollElementIntoViewOptions {
@@ -40,13 +41,18 @@ interface UseAutoScrollReturn {
   scrollToBottom: (behavior?: ScrollBehavior) => void;
   scrollElementIntoView: (element: HTMLElement | null, options?: ScrollElementIntoViewOptions) => void;
   hideScrollButton: () => void;
+  isUserScrolled: () => boolean;
 }
 
 const getBottomGap = (element: HTMLElement): number => {
   return element.scrollHeight - element.clientHeight - element.scrollTop;
 };
 
-export function useAutoScroll({ messages, itemCount }: UseAutoScrollOptions): UseAutoScrollReturn {
+export function useAutoScroll({
+  messages,
+  itemCount,
+  suppressAutoFollowOutput = false,
+}: UseAutoScrollOptions): UseAutoScrollReturn {
   const [scrollerEl, setScrollerEl] = useState<HTMLDivElement | null>(null);
   const [contentEl, setContentEl] = useState<HTMLDivElement | null>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
@@ -94,6 +100,10 @@ export function useAutoScroll({ messages, itemCount }: UseAutoScrollOptions): Us
   );
 
   const scheduleAutoFollow = useCallback(() => {
+    if (suppressAutoFollowOutput) {
+      return;
+    }
+
     if (!scrollerEl || userScrolledRef.current) return;
 
     if (pendingAutoFollowFrameRef.current !== null) {
@@ -109,7 +119,7 @@ export function useAutoScroll({ messages, itemCount }: UseAutoScrollOptions): Us
         scrollToBottom('auto');
       }
     });
-  }, [scrollerEl, scrollToBottom]);
+  }, [suppressAutoFollowOutput, scrollerEl, scrollToBottom]);
 
   const handleScrollerRef = useCallback((ref: HTMLDivElement | null) => {
     setScrollerEl(ref);
@@ -143,11 +153,13 @@ export function useAutoScroll({ messages, itemCount }: UseAutoScrollOptions): Us
       const delta = currentScrollTop - lastScrollTopRef.current;
       const bottomGap = getBottomGap(target);
       const pinnedToBottom = bottomGap <= FOLLOW_BOTTOM_THRESHOLD_PX;
+      const isProgrammaticScroll =
+        timeSinceGuard < PROGRAMMATIC_SCROLL_GUARD_MS && !userInputActiveRef.current;
 
       if (
         !pinnedToBottom &&
         Math.abs(delta) > 2 &&
-        (userInputActiveRef.current || timeSinceGuard >= PROGRAMMATIC_SCROLL_GUARD_MS)
+        !isProgrammaticScroll
       ) {
         userScrolledRef.current = true;
       }
@@ -204,7 +216,7 @@ export function useAutoScroll({ messages, itemCount }: UseAutoScrollOptions): Us
     const isNewMessage = currentListLength > previousLength;
     previousListLengthRef.current = currentListLength;
 
-    if (!isNewMessage) return;
+    if (!isNewMessage || suppressAutoFollowOutput || userScrolledRef.current) return;
 
     const lastMessage = messages[messages.length - 1];
     if (lastMessage?.position !== 'right') return;
@@ -215,7 +227,7 @@ export function useAutoScroll({ messages, itemCount }: UseAutoScrollOptions): Us
         scrollToBottom('auto');
       });
     });
-  }, [messages, scrollToBottom]);
+  }, [messages, scrollToBottom, suppressAutoFollowOutput]);
 
   useEffect(() => {
     return () => {
@@ -230,6 +242,10 @@ export function useAutoScroll({ messages, itemCount }: UseAutoScrollOptions): Us
     setShowScrollButton(false);
   }, []);
 
+  const isUserScrolled = useCallback(() => {
+    return userScrolledRef.current;
+  }, []);
+
   return {
     handleScrollerRef,
     handleContentRef,
@@ -240,5 +256,6 @@ export function useAutoScroll({ messages, itemCount }: UseAutoScrollOptions): Us
     scrollToBottom,
     scrollElementIntoView,
     hideScrollButton,
+    isUserScrolled,
   };
 }

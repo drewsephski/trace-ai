@@ -2,7 +2,7 @@ import { ipcBridge } from '@/common';
 import { Message, Spin } from '@arco-design/web-react';
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 import ChatConversation from './components/ChatConversation';
 import { usePreviewContext } from '@/renderer/pages/conversation/Preview';
@@ -17,8 +17,10 @@ const ChatConversationIndex: React.FC = () => {
   const { syncTitleFromHistory } = useAutoTitle();
   const previousConversationIdRef = useRef<string | undefined>(undefined);
   const notFoundHandledIdRef = useRef<string | undefined>(undefined);
+  const suppressNotFoundTimeoutRef = useRef<number | null>(null);
   const loadErrorHandledIdRef = useRef<string | undefined>(undefined);
   const defaultConversationTitle = t('conversation.welcome.newConversation');
+  const location = useLocation();
 
   useEffect(() => {
     if (!id) return;
@@ -33,7 +35,7 @@ const ChatConversationIndex: React.FC = () => {
     previousConversationIdRef.current = id;
   }, [id, closePreview]);
 
-  const { data, error, isLoading, mutate } = useSWR(id ? `conversation/${id}` : null, () => {
+  const { data, error, isLoading, isValidating, mutate } = useSWR(id ? `conversation/${id}` : null, () => {
     return getConversationOrNull(id!);
   });
 
@@ -63,11 +65,50 @@ const ChatConversationIndex: React.FC = () => {
   // browser history): show a toast and replace the route with home, so we
   // don't render an empty skeleton. Fire at most once per id.
   useEffect(() => {
-    if (!id || isLoading || data || error || notFoundHandledIdRef.current === id) return;
-    notFoundHandledIdRef.current = id;
-    Message.warning(t('conversation.notFound'));
-    navigate('/', { replace: true });
-  }, [id, isLoading, data, error, navigate, t]);
+    if (suppressNotFoundTimeoutRef.current) {
+      clearTimeout(suppressNotFoundTimeoutRef.current);
+      suppressNotFoundTimeoutRef.current = null;
+    }
+
+    if (!id || isLoading || isValidating || data || error || notFoundHandledIdRef.current === id) {
+      return;
+    }
+
+    suppressNotFoundTimeoutRef.current = window.setTimeout(async () => {
+      if (
+        !id ||
+        location.pathname !== '/conversation/' + id ||
+        isLoading ||
+        isValidating ||
+        data ||
+        error ||
+        notFoundHandledIdRef.current === id
+      ) {
+        return;
+      }
+
+      try {
+        const revalidatedConversation = await mutate();
+        if (revalidatedConversation) {
+          return;
+        }
+
+        notFoundHandledIdRef.current = id;
+        Message.warning(t('conversation.notFound'));
+        navigate('/', { replace: true });
+      } catch (error) {
+        console.error('[conversation] Failed to revalidate missing conversation:', error);
+      }
+    }, 500);
+
+    return () => {
+      if (!suppressNotFoundTimeoutRef.current) {
+        return;
+      }
+      clearTimeout(suppressNotFoundTimeoutRef.current);
+      suppressNotFoundTimeoutRef.current = null;
+    };
+  }, [error, id, isLoading, isValidating, data, mutate, navigate, t, location.pathname]);
 
   useEffect(() => {
     if (!id || isLoading || !error || loadErrorHandledIdRef.current === id) return;

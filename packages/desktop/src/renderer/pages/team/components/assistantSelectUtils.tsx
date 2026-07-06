@@ -11,10 +11,14 @@ const INTERNAL_AION_RUNTIME_KEY = 'aionrs';
 export type TeamAssistantOption = {
   id: string;
   name: string;
+  /** Agent protocol family (`acp`, `remote`, `aionrs`, etc.). */
+  agent_type?: string;
   /** Execution backend (claude, gemini, qwen, …). */
   backend?: string;
   /** Runtime source tier from the assistant catalog. */
   agent_source?: AssistantAgentSource;
+  /** User-controlled ordering from the assistant catalog. */
+  sort_order?: number;
   /** Avatar token — a backend-resolved URL or an emoji. */
   icon?: string;
   /** Whether this assistant can currently be used in team mode. */
@@ -27,8 +31,10 @@ export function assistantToOption(assistant: Assistant, localeKey = 'en-US'): Te
   return {
     id: assistant.id,
     name: resolveAssistantName(assistant, localeKey, assistant.name),
+    agent_type: assistant.agent?.type,
     backend: assistantRuntimeKey(assistant),
     agent_source: assistant.agent?.source,
+    sort_order: assistant.sort_order,
     icon: assistant.avatar,
     team_capable: assistant.team_selectable,
     team_block_reason: assistant.team_block_reason,
@@ -48,6 +54,39 @@ export function assistantFromId(
 
 export function isInternalAionTeamAssistant(assistant: Pick<TeamAssistantOption, 'backend' | 'agent_source'>): boolean {
   return assistant.backend === INTERNAL_AION_RUNTIME_KEY || assistant.agent_source === 'internal';
+}
+
+export function isAcpTeamAssistant(assistant: Pick<TeamAssistantOption, 'agent_type'>): boolean {
+  return assistant.agent_type === 'acp';
+}
+
+export function isCustomAcpTeamAssistant(assistant: Pick<TeamAssistantOption, 'agent_type' | 'agent_source'>): boolean {
+  return isAcpTeamAssistant(assistant) && assistant.agent_source === 'custom';
+}
+
+export function isCodexCliTeamAssistant(assistant: Pick<TeamAssistantOption, 'backend'>): boolean {
+  return assistant.backend === 'codex';
+}
+
+function teamCreateSortRank(assistant: TeamAssistantOption): number {
+  if (isCustomAcpTeamAssistant(assistant) && assistant.team_capable !== false) return 0;
+  if (isAcpTeamAssistant(assistant) && assistant.team_capable !== false) return 1;
+  if (isCustomAcpTeamAssistant(assistant)) return 2;
+  if (isAcpTeamAssistant(assistant)) return 3;
+  if (assistant.team_capable !== false) return 4;
+  return 5;
+}
+
+export function sortTeamCreateAssistants(assistants: TeamAssistantOption[]): TeamAssistantOption[] {
+  return assistants.toSorted((a, b) => {
+    const rankDelta = teamCreateSortRank(a) - teamCreateSortRank(b);
+    if (rankDelta !== 0) return rankDelta;
+
+    const orderDelta = (a.sort_order ?? 0) - (b.sort_order ?? 0);
+    if (orderDelta !== 0) return orderDelta;
+
+    return a.name.localeCompare(b.name);
+  });
 }
 
 /** Filter assistants to only those supported in team setup surfaces. */

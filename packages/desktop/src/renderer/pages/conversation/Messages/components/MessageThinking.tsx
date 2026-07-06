@@ -11,7 +11,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './MessageThinking.module.css';
 
-const MessageThinking: React.FC<{ message: IMessageThinking }> = ({ message }) => {
+const MessageThinking: React.FC<{ message: IMessageThinking; suppressAutoScroll?: boolean }> = ({
+  message,
+  suppressAutoScroll = false,
+}) => {
   const { t } = useTranslation();
 
   const formatDuration = (ms: number): string => {
@@ -68,10 +71,14 @@ const MessageThinking: React.FC<{ message: IMessageThinking }> = ({ message }) =
 
   // Auto-scroll to bottom during streaming
   useEffect(() => {
-    if (!isDone && expanded && bodyRef.current) {
+    if (suppressAutoScroll || isDone || !expanded || !bodyRef.current) {
+      return;
+    }
+
+    if (expanded && bodyRef.current) {
       bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
     }
-  }, [text, isDone, expanded]);
+  }, [text, isDone, expanded, suppressAutoScroll]);
 
   const summaryText = isDone
     ? `${t('conversation.thinking.complete', { defaultValue: 'Thought complete' })} · ${formatDuration(duration || 0)}`

@@ -561,6 +561,36 @@
   margin-top: -5vh;
 }
 
+.guidContainer .guidSendButton.guidSendButton,
+.guidContainer .guidSendButton:global(.arco-btn),
+.guidContainer .guidSendButton:global(.arco-btn-primary) {
+  background: #3a332b !important;
+  border-color: #4d4338 !important;
+  color: #f7f1e8 !important;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 12%, transparent) inset,
+    0 8px 18px color-mix(in srgb, #000000 28%, transparent) !important;
+}
+
+.guidContainer .guidSendButton:hover,
+.guidContainer .guidSendButton:focus-visible {
+  background: #4a4035 !important;
+  border-color: #625448 !important;
+}
+
+.guidContainer .guidSendButton :global(.i-icon),
+.guidContainer .guidSendButton :global(.i-icon svg) {
+  color: #ffffff !important;
+}
+
+.guidContainer .guidSendButton :global(.i-icon svg path) {
+  stroke: #ffffff !important;
+}
+
+.guidContainer .guidSendButton:disabled {
+  opacity: 0.45 !important;
+}
+
 /* Agent 选中时：先放大再回落至略大（pop 动效） */
 @keyframes agentSelectPop {
   0% {
@@ -641,6 +671,129 @@
 /* 底部快捷按钮：基础间距 + 安全区 */
 .guidQuickActions {
   bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+}
+
+.quickActionButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 999px !important;
+  background: var(--color-fill-1) !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    max-width 420ms ease-in-out,
+    padding 420ms ease-in-out,
+    border-radius 420ms ease-in-out,
+    box-shadow 420ms ease-in-out;
+}
+
+.quickActionButton:hover,
+.quickActionButton:focus-visible {
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding: 0 14px !important;
+}
+
+.quickActionButton:focus-visible {
+  outline: 2px solid var(--trace-accent);
+  outline-offset: 2px;
+}
+
+.quickActionButton :global(.arco-btn-content) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  line-height: 1;
+}
+
+.quickActionButton:hover :global(.arco-btn-content),
+.quickActionButton:focus-visible :global(.arco-btn-content) {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.quickActionIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  color: var(--color-text-3);
+  line-height: 1;
+  transition: color 300ms ease-in-out;
+}
+
+.quickActionButton:hover .quickActionIcon,
+.quickActionButton:focus-visible .quickActionIcon {
+  color: var(--trace-accent);
+}
+
+.quickActionIcon :global(.i-icon),
+.quickActionIcon :global(.i-icon svg),
+.quickActionIcon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.quickActionLabel {
+  max-width: 0;
+  margin-left: 0 !important;
+  overflow: hidden;
+  color: var(--color-text-2);
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0;
+  transition:
+    max-width 360ms ease-in-out,
+    opacity 360ms ease-in-out;
+}
+
+.quickActionButton:hover .quickActionLabel,
+.quickActionButton:focus-visible .quickActionLabel {
+  opacity: 1;
+}
+
+.quickActionFeedback:hover,
+.quickActionFeedback:focus-visible {
+  max-width: 170px;
+}
+
+.quickActionFeedback:hover .quickActionLabel,
+.quickActionFeedback:focus-visible .quickActionLabel {
+  max-width: 128px;
+}
+
+.quickActionStar:hover,
+.quickActionStar:focus-visible {
+  max-width: 150px;
+}
+
+.quickActionStar:hover .quickActionLabel,
+.quickActionStar:focus-visible .quickActionLabel {
+  max-width: 120px;
+}
+
+.quickActionWebui:hover,
+.quickActionWebui:focus-visible {
+  max-width: 154px;
+}
+
+.quickActionWebui:hover .quickActionLabel,
+.quickActionWebui:focus-visible .quickActionLabel {
+  max-width: 112px;
 }
 
 @media (max-width: 768px) {
@@ -887,17 +1040,6 @@
   transform: translateY(-1px);
 }
 
-.localStatus {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  margin-top: 18px;
-  color: var(--color-text-3);
-  font-size: 12px;
-  line-height: 16px;
-}
-
 .guidReferenceShell .wsDropdown {
   border-radius: 9px;
   border-color: color-mix(in srgb, var(--color-border-3) 74%, transparent);
@@ -912,14 +1054,6 @@
 
 .guidReferenceShell .wsDropdownItem {
   border-radius: 7px;
-}
-
-.localStatusDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--aou-6);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aou-6-brand) 12%, transparent);
 }
 
 @media (max-width: 1100px) {

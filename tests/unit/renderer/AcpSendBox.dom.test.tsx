@@ -10,6 +10,7 @@ import React from 'react';
 import { BackendHttpError } from '@/common/adapter/httpBridge';
 import AcpSendBox from '@/renderer/pages/conversation/platforms/acp/AcpSendBox';
 import type { UseAcpMessageReturn } from '@/renderer/pages/conversation/platforms/acp/useAcpMessage';
+import { Message } from '@arco-design/web-react';
 
 const {
   sendMessageInvokeMock,
@@ -302,6 +303,31 @@ describe('AcpSendBox', () => {
     expect(wrapper.className).toContain('w-[calc(100%-24px)]');
     expect(wrapper.className).toContain('md:w-[calc(100%-24px)]');
     expect(wrapper.className).not.toContain('md:w-[calc(100%-clamp(80px,10vw,240px))]');
+  });
+
+  it('does not toast background team warmup failures while preparing slash commands', async () => {
+    const warmupSession = vi.fn().mockRejectedValue(new Error('Route not found.'));
+    const fetchSlashCommands = vi.fn();
+    useTeamPermissionMock.mockReturnValue({
+      leaderConversationId: 'leader-conv',
+      warmupSession,
+    });
+
+    render(
+      <AcpSendBox
+        conversation_id='member-conv'
+        backend='codex'
+        workspacePath='/tmp/workspace'
+        messageState={{ ...makeMessageState(), fetchSlashCommands }}
+      />
+    );
+
+    await waitFor(() => {
+      expect(warmupSession).toHaveBeenCalledTimes(1);
+    });
+
+    expect(fetchSlashCommands).not.toHaveBeenCalled();
+    expect(Message.error).not.toHaveBeenCalled();
   });
 
   it('keeps ACP config options enabled on desktop without rendering a standalone thought selector', () => {

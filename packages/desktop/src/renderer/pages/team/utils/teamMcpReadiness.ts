@@ -48,3 +48,13 @@ export const getTeamSlotMcpReadiness = (
   const slotEvent = slotId ? mcpStatusMap.get(slotId) : undefined;
   return normalizeTeamMcpReadiness(slotEvent ?? mcpStatusMap.get(TEAM_MCP_TEAM_STATUS_KEY));
 };
+
+export type TeamMcpRecoveryKind = 'auth' | 'unavailable';
+
+export function classifyTeamMcpRecovery(error?: string): TeamMcpRecoveryKind {
+  if (error && /authentication required/i.test(error)) {
+    return 'auth';
+  }
+
+  return 'unavailable';
+}

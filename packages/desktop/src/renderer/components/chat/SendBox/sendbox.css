@@ -22,32 +22,12 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, rgb(var(--primary-3)) 18%, transparent);
 }
 
-/* Send button disabled state - override Arco Design default disabled styles */
+/* Preserve disabled behavior without color-shifting the button shell. */
 .send-button-custom:disabled,
 .send-button-custom.arco-btn:disabled,
 .send-button-custom.arco-btn-primary:disabled {
-  background-color: color-mix(in srgb, var(--text-disabled) 46%, var(--bg-base)) !important;
-  border-color: color-mix(in srgb, var(--text-disabled) 46%, var(--bg-base)) !important;
-  opacity: 1 !important;
-}
-
-/* Make arrow icon thicker */
-.send-button-custom .arco-icon > svg {
-  stroke-width: 5 !important;
-  filter: drop-shadow(0 0 0.5px currentColor);
-}
-
-/* Dark mode: adjust send button brightness */
-[data-theme='dark'] .send-button-custom:not(:disabled) {
-  background-color: var(--aou-4) !important;
-  border-color: var(--aou-4) !important;
-}
-
-[data-theme='dark'] .send-button-custom:disabled,
-[data-theme='dark'] .send-button-custom.arco-btn:disabled,
-[data-theme='dark'] .send-button-custom.arco-btn-primary:disabled {
-  background-color: color-mix(in srgb, var(--color-fill-4) 82%, var(--color-bg-2)) !important;
-  border-color: color-mix(in srgb, var(--color-fill-4) 88%, var(--color-bg-2)) !important;
+  opacity: 0.4 !important;
+  box-shadow: none !important;
 }
 
 .sendbox-stop-button,

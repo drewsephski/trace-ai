@@ -10,6 +10,7 @@ import { Down, Robot, Search } from '@icon-park/react';
 import { Button, Dropdown, Input } from '@arco-design/web-react';
 import React, { useMemo, useState } from 'react';
 import { resolveAssistantAvatar } from '@/renderer/utils/model/assistantAvatar';
+import { resolveAssistantName } from '@/renderer/utils/model/assistantDisplay';
 import { useTranslation } from 'react-i18next';
 
 type AssistantSelectionAreaProps = {
@@ -18,6 +19,27 @@ type AssistantSelectionAreaProps = {
   localeKey: string;
   onSelectAssistant: (assistantId: string) => void;
 };
+
+function isCodexAcpAdapter(assistant: Assistant): boolean {
+  return (
+    assistant.source === 'generated' &&
+    assistant.agent?.type === 'acp' &&
+    assistant.agent.source === 'custom' &&
+    (assistant.agent.acp_backend ?? '').startsWith('codex')
+  );
+}
+
+function compareAssistantProviderTabs(left: Assistant, right: Assistant): number {
+  const leftRank = isCodexAcpAdapter(left) ? 0 : 1;
+  const rightRank = isCodexAcpAdapter(right) ? 0 : 1;
+  const rankDelta = leftRank - rightRank;
+  if (rankDelta !== 0) return rankDelta;
+
+  const orderDelta = left.sort_order - right.sort_order;
+  if (orderDelta !== 0) return orderDelta;
+
+  return left.name.localeCompare(right.name);
+}
 
 const AssistantSelectionArea: React.FC<AssistantSelectionAreaProps> = ({
   selectedAssistantId,
@@ -30,10 +52,7 @@ const AssistantSelectionArea: React.FC<AssistantSelectionAreaProps> = ({
   const [search, setSearch] = useState('');
   const selectedId = selectedAssistantId || undefined;
   const enabledAssistants = useMemo(
-    () =>
-      [...assistants]
-        .filter((assistant) => assistant.enabled !== false)
-        .sort((left, right) => left.sort_order - right.sort_order),
+    () => [...assistants].filter((assistant) => assistant.enabled !== false).sort(compareAssistantProviderTabs),
     [assistants]
   );
   const visibleAssistants = useMemo(() => {
@@ -67,7 +86,7 @@ const AssistantSelectionArea: React.FC<AssistantSelectionAreaProps> = ({
   const renderAssistantPill = (assistant: Assistant, testId: string) => {
     const avatar = resolveAssistantAvatar(assistant.avatar);
     const isSelected = selectedId === assistant.id;
-    const label = assistant.name_i18n?.[localeKey] || assistant.name;
+    const label = resolveAssistantName(assistant, localeKey, assistant.name);
 
     return (
       <Button
