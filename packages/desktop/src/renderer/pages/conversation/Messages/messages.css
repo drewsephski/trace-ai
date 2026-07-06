@@ -38,10 +38,163 @@
 }
 
 /* Assistant replies read as document prose, not chat-bubble text. */
+.message-item[data-message-position='left'][data-message-type='text'] > div,
+.message-timeline-body .message-item[data-message-position='left'][data-message-type='text'] > div {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
 .message-item[data-message-position='left'] .markdown-shadow,
 .message-item[data-message-position='left'] .markdown-shadow p,
 .message-item[data-message-position='left'] .markdown-shadow li {
   line-height: 1.65 !important;
+}
+
+/* Active task event timeline */
+.message-timeline-row {
+  position: relative;
+  width: min(100%, 940px);
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 14px;
+  margin: 12px auto 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.message-timeline-row::before {
+  content: '';
+  position: absolute;
+  left: 114px;
+  top: 28px;
+  bottom: -14px;
+  width: 1px;
+  background: var(--color-border-2);
+}
+
+.message-timeline-row:last-child::before {
+  display: none;
+}
+
+.message-timeline-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-items: start;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.message-timeline-time {
+  min-width: 0;
+  color: var(--color-text-4);
+  font-size: 11px;
+  line-height: 24px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.message-timeline-marker {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aou-7);
+  background: var(--bg-base);
+  border: 1px solid color-mix(in srgb, var(--aou-6-brand) 24%, var(--color-border-2));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--inverse) 76%, transparent) inset;
+  z-index: 1;
+}
+
+.message-timeline-body {
+  min-width: 0;
+}
+
+.message-list-scroller {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+
+.message-list-content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.message-timeline-label {
+  margin-bottom: 5px;
+  color: var(--color-text-2);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 16px;
+}
+
+.message-timeline-body > .message-item {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.message-timeline-body .message-item.justify-start,
+.message-timeline-body .message-item.justify-center {
+  justify-content: stretch !important;
+}
+
+.message-timeline-body .arco-card,
+.message-timeline-body .message-bubble--teammate {
+  max-width: 100% !important;
+  border-radius: 8px !important;
+  border-color: var(--color-border-2) !important;
+  background: var(--bg-base) !important;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text-1) 4%, transparent) !important;
+}
+
+.message-timeline-body .markdown-shadow,
+.message-timeline-body .markdown-shadow p,
+.message-timeline-body .markdown-shadow li {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+
+.message-timeline-body .markdown-shadow h1,
+.message-timeline-body .markdown-shadow h2,
+.message-timeline-body .markdown-shadow h3 {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+}
+
+.message-timeline-row--command .message-timeline-marker {
+  color: var(--color-text-2);
+  border-color: var(--color-border-3);
+}
+
+.message-timeline-row--edit .message-timeline-marker {
+  color: var(--color-success-7);
+  border-color: color-mix(in srgb, var(--color-success-6) 34%, var(--color-border-2));
+  background: color-mix(in srgb, var(--color-success-1) 58%, var(--bg-base));
+}
+
+.message-timeline-row--test .message-timeline-marker {
+  color: var(--color-success-7);
+}
+
+.message-timeline-row--permission .message-timeline-marker {
+  color: var(--color-warning-7);
+  border-color: color-mix(in srgb, var(--color-warning-6) 38%, var(--color-border-2));
+  background: color-mix(in srgb, var(--color-warning-1) 60%, var(--bg-base));
+}
+
+.message-timeline-row--permission .message-timeline-body > .message-item > div,
+.message-timeline-row--permission .message-timeline-body .arco-card {
+  border-color: color-mix(in srgb, var(--color-warning-6) 36%, var(--color-border-2)) !important;
+  background: color-mix(in srgb, var(--color-warning-1) 38%, var(--bg-base)) !important;
+}
+
+.message-timeline-row--artifact .message-timeline-marker {
+  color: var(--color-text-2);
 }
 
 .team-chat-slot .message-list-scroller,
@@ -174,6 +327,25 @@
      bubbles don't visually merge. */
   .message-item {
     margin-top: 16px !important;
+  }
+
+  .message-timeline-row {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .message-timeline-row::before {
+    left: 22px;
+  }
+
+  .message-timeline-rail {
+    display: flex;
+    justify-content: center;
+  }
+
+  .message-timeline-time {
+    display: none;
   }
 
   /* Apply consistent line-height to user message text */

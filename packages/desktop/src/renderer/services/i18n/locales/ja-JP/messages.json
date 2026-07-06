@@ -66,5 +66,14 @@
     "yesAlwaysAllowTool": "はい、サーバー \"{{serverName}}\" のツール \"{{toolName}}\" を常に許可",
     "yesAlwaysAllowServer": "はい、サーバー \"{{serverName}}\" のすべてのツールを常に許可",
     "no": "いいえ (esc)"
+  },
+  "timeline": {
+    "thinking": "Thinking",
+    "command": "Command",
+    "edit": "Edit",
+    "testResult": "Test result",
+    "permission": "Permission request",
+    "followUp": "Follow-up",
+    "artifact": "Artifact"
   }
 }

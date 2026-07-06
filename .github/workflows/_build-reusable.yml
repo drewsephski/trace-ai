@@ -24,7 +24,7 @@ on:
         type: boolean
         default: false
       aioncore_run_id:
-        description: 'Optional AionCore Manual Build workflow run id to bundle instead of the pinned release'
+        description: 'Optional Trace Core Manual Build workflow run id to bundle instead of the pinned release'
         type: string
         default: ''
       require_macos_distribution_signing:
@@ -137,7 +137,7 @@ jobs:
       - name: Cache status
         run: echo "electron-cache-hit=${{ steps.electron-cache.outputs.cache-hit }}"
 
-      - name: Cache AionCore archives
+      - name: Cache Trace Core archives
         id: aioncore-cache
         uses: actions/cache@v4
         with:
@@ -147,7 +147,7 @@ jobs:
             aioncore-cache-${{ matrix.platform }}-${{ matrix.arch }}-
             aioncore-cache-${{ matrix.platform }}-
 
-      - name: AionCore cache status
+      - name: Trace Core cache status
         run: echo "aioncore-cache-hit=${{ steps.aioncore-cache.outputs.cache-hit }}"
 
       - name: Install dependencies
@@ -417,7 +417,7 @@ jobs:
           MSVS_VERSION: 2022
           GYP_MSVS_VERSION: 2022
 
-      - name: Prepare aioncore binary
+      - name: Prepare Trace Core binary
         shell: bash
         run: node scripts/prepareAioncore.js
         env:

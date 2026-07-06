@@ -420,6 +420,9 @@
       "vscode": "VS Code",
       "terminal": "Терминал",
       "explorer": "Проводник"
+    },
+    "tabs": {
+      "workspace": "Workspace"
     }
   },
   "minimap": {

@@ -62,6 +62,18 @@ const brandColors = {
   'brand-hover': 'var(--brand-hover)',
 };
 
+// ==================== Trace neutral system / Trace Neutral Colors ====================
+const traceColors = {
+  trace: {
+    surface: 'var(--trace-panel)',
+    muted: 'var(--trace-panel-muted)',
+    border: 'var(--trace-border)',
+    'border-strong': 'var(--trace-border-strong)',
+    accent: 'var(--trace-accent)',
+    'accent-soft': 'var(--trace-accent-soft)',
+  },
+};
+
 // ==================== AOU 品牌色系 / AOU Brand Colors ====================
 const aouColors = {
   aou: {
@@ -188,6 +200,7 @@ export default defineConfig({
       ...backgroundColors,
       ...borderColors,
       ...brandColors,
+      ...traceColors,
       ...aouColors,
       ...componentColors,
       ...specialColors,

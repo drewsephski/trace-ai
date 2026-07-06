@@ -1,13 +1,15 @@
 /* Workspace component styles */
 
 .workspace-header__toggle {
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-primary);
-  display: inline-flex;
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: var(--trace-radius-sm) !important;
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  display: inline-flex !important;
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -15,16 +17,17 @@
 }
 
 .workspace-header__toggle:hover {
-  background-color: var(--bg-hover);
+  background-color: var(--bg-hover) !important;
 }
 
 .workspace-header__toggle:active {
-  background-color: var(--bg-active);
+  background-color: var(--bg-active) !important;
 }
 
 .workspace-toggle-floating {
-  background-color: var(--bg-2);
-  border: 1px solid var(--bg-3);
+  background-color: var(--trace-panel, var(--bg-2)) !important;
+  border: 1px solid var(--trace-border, var(--bg-3)) !important;
+  box-shadow: var(--trace-shadow-soft);
 }
 
 .workspace-toolbar-icon-button {
@@ -64,6 +67,51 @@
 .chat-workspace .workspace-tree .arco-tree-node-title {
   display: flex;
   align-items: center;
+}
+
+.chat-workspace {
+  background: color-mix(in srgb, var(--color-bg-2) 82%, var(--bg-base));
+}
+
+.chat-workspace .workspace-tabbar {
+  padding-top: 8px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--color-border-2);
+  background: var(--bg-base);
+}
+
+.chat-workspace .workspace-tabbar .arco-tabs-header-title {
+  padding: 0 6px 8px !important;
+  color: var(--color-text-3);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.chat-workspace .workspace-tabbar .arco-tabs-header-title-active {
+  color: var(--aou-7) !important;
+}
+
+.chat-workspace .arco-tabs-header-ink {
+  height: 2px !important;
+  border-radius: 999px;
+  background-color: var(--aou-6) !important;
+}
+
+.chat-workspace .workspace-tree {
+  padding-top: 8px !important;
+  padding-bottom: 12px !important;
+}
+
+.chat-workspace .workspace-tree .arco-tree-node-title-wrapper {
+  border-radius: 7px !important;
+}
+
+.chat-workspace .border-b-base {
+  border-color: var(--color-border-2) !important;
+}
+
+.chat-workspace .bg-fill-2 {
+  background: var(--color-fill-1) !important;
 }
 
 /* Full-row hover & selection backgrounds live in styles/arco-override.css

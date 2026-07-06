@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Message, Tooltip } from '@arco-design/web-react';
-import { Copy } from '@icon-park/react';
+import { Check, Copy } from '@icon-park/react';
 import { iconColors } from '@/renderer/styles/colors';
 import { copyText } from '@/renderer/utils/ui/clipboard';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,8 @@ type LocalFileLinkProps = {
 
 const LocalFileLink: React.FC<LocalFileLinkProps> = ({ reference, children, onOpen }) => {
   const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const copyResetTimerRef = useRef<number | null>(null);
   const { filePath, line, rawReference } = reference;
   const fallbackLabel = filePath.split(/[\\/]/).pop() || filePath;
   const label = children || fallbackLabel;
@@ -32,6 +34,14 @@ const LocalFileLink: React.FC<LocalFileLinkProps> = ({ reference, children, onOp
       ? null
       : `L${line}${reference.endLine == null ? (reference.column == null ? '' : `:${reference.column}`) : `-L${reference.endLine}`}`;
   const canOpen = Boolean(onOpen);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetTimerRef.current) {
+        window.clearTimeout(copyResetTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleOpen = useCallback(
     (event: Event) => {
@@ -48,9 +58,20 @@ const LocalFileLink: React.FC<LocalFileLinkProps> = ({ reference, children, onOp
     (event: Event) => {
       event.preventDefault();
       event.stopPropagation();
-      copyText(rawReference).catch(() => {
-        Message.error(t('common.copyFailed'));
-      });
+      copyText(rawReference)
+        .then(() => {
+          setCopied(true);
+          if (copyResetTimerRef.current) {
+            window.clearTimeout(copyResetTimerRef.current);
+          }
+          copyResetTimerRef.current = window.setTimeout(() => {
+            setCopied(false);
+            copyResetTimerRef.current = null;
+          }, 1600);
+        })
+        .catch(() => {
+          Message.error(t('common.copyFailed'));
+        });
     },
     [rawReference, t]
   );
@@ -86,13 +107,26 @@ const LocalFileLink: React.FC<LocalFileLinkProps> = ({ reference, children, onOp
       ) : (
         <span className='markdown-local-file-link inline-flex items-center gap-4px max-w-full'>{content}</span>
       )}
-      <Tooltip content={t('common.copy', { defaultValue: 'Copy' })}>
+      <Tooltip
+        content={
+          copied ? t('common.copySuccess', { defaultValue: 'Copied' }) : t('common.copy', { defaultValue: 'Copy' })
+        }
+      >
         <Button
-          aria-label={t('common.copy', { defaultValue: 'Copy' })}
+          aria-label={
+            copied ? t('common.copySuccess', { defaultValue: 'Copied' }) : t('common.copy', { defaultValue: 'Copy' })
+          }
           type='text'
           size='mini'
           className='markdown-local-file-copy !p-1px !w-20px !h-20px flex-shrink-0'
-          icon={<Copy theme='outline' size='14' fill={iconColors.secondary} />}
+          data-copied={copied ? 'true' : 'false'}
+          icon={
+            copied ? (
+              <Check theme='outline' size='14' fill={iconColors.success} data-testid='local-file-copy-check' />
+            ) : (
+              <Copy theme='outline' size='14' fill={iconColors.secondary} />
+            )
+          }
           onClick={handleCopy}
         />
       </Tooltip>

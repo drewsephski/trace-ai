@@ -80,12 +80,12 @@
   "backendStartup": {
     "incompatibleRuntime": {
       "title": "目前系統不支援內建後端",
-      "description": "Trace 已開啟，但本機 AionCore 後端無法在目前 Linux 版本上執行。請升級到受支援的 Linux 發行版後重新啟動 Trace。",
+      "description": "Trace 已開啟，但 Trace 本機執行階段無法在目前 Linux 版本上執行。請升級到受支援的 Linux 發行版後重新啟動 Trace。",
       "requiredVersions": "需要的執行階段符號：{{versions}}"
     },
     "incompleteInstallation": {
       "title": "Trace 安裝不完整",
-      "description": "目前安裝缺少必要的本機資源，AionCore 無法啟動。請下載並重新安裝最新版 Trace；如果重新安裝後仍然出現，請檢查系統安全軟體或防毒軟體是否隔離了 AionCore。",
+      "description": "目前安裝缺少必要的本機資源，Trace 本機執行階段無法啟動。請下載並重新安裝最新版 Trace；如果重新安裝後仍然出現，請檢查系統安全軟體或防毒軟體是否隔離了 Trace 元件。",
       "downloadLatest": "下載最新版",
       "sendDiagnostics": "傳送診斷報告",
       "diagnosticsSent": "診斷報告已傳送",
@@ -99,7 +99,7 @@
     },
     "dataMigration": {
       "title": "本地資料遷移失敗",
-      "description": "Trace 已開啟，但 AionCore 在初始化本地資料時停止。重新安裝 Trace 未必能解決此問題。請傳送診斷報告或聯絡支援，以便檢查本地資料庫遷移狀態。",
+      "description": "Trace 已開啟，但 Trace 本機執行階段在初始化本地資料時停止。重新安裝 Trace 未必能解決此問題。請傳送診斷報告或聯絡支援，以便檢查本地資料庫遷移狀態。",
       "sendDiagnostics": "傳送診斷報告",
       "diagnosticsSent": "診斷報告已傳送",
       "diagnosticsReportSuccess": "診斷報告已傳送",
@@ -107,7 +107,7 @@
     },
     "localDataRepair": {
       "title": "本機資料修復失敗",
-      "description": "Trace 已開啟，但 AionCore 在修復本機代理快取資料時停止。重新安裝 Trace 可能無法解決此問題。請傳送診斷報告或聯絡支援，以便檢查本機資料庫。",
+      "description": "Trace 已開啟，但 Trace 本機執行階段在修復本機代理快取資料時停止。重新安裝 Trace 可能無法解決此問題。請傳送診斷報告或聯絡支援，以便檢查本機資料庫。",
       "sendDiagnostics": "傳送診斷",
       "diagnosticsSent": "診斷已傳送",
       "diagnosticsReportSuccess": "診斷報告已傳送",

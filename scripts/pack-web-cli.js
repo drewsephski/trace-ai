@@ -23,8 +23,8 @@ const tarballPath = path.join(distDir, tarballName);
 
 console.log(`Packing web-cli for ${platform}-${arch}...`);
 
-// 1. Prepare bundled-aioncore
-console.log('1. Preparing aioncore...');
+// 1. Prepare bundled Trace local runtime
+console.log('1. Preparing Trace local runtime...');
 prepareAioncore({
   projectRoot,
   platform,

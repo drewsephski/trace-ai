@@ -21,8 +21,14 @@
   },
   "assistantHealth": {
     "title": "Selected assistant is unavailable",
-    "description": "Repair the assistant before starting a task.",
+    "description": "Switch to one of your available assistant runtimes before starting a task.",
     "switchToFallback": "Switch to {{name}}",
     "openSettings": "Open Agent settings"
+  },
+  "reference": {
+    "startTitle": "Start a task",
+    "startSubtitle": "What do you want to build?",
+    "composerPlaceholder": "Describe the task, bug, feature, or question...",
+    "localStatus": "Trace runs locally on your machine."
   }
 }

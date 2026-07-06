@@ -6,10 +6,60 @@
   --aion-motion-collapse-duration: 220ms;
   --aion-motion-fast-duration: 160ms;
   --aion-motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --trace-radius-sm: 6px;
+  --trace-radius-md: 8px;
+  --trace-radius-lg: 10px;
 }
 
 .app-shell {
   min-height: 0;
+}
+
+.trace-panel {
+  border: 1px solid var(--trace-border, var(--border-base));
+  border-radius: var(--trace-radius-lg);
+  background: var(--trace-panel, var(--bg-base));
+  box-shadow: var(--trace-shadow-soft, none);
+}
+
+.trace-panel-muted {
+  border: 1px solid var(--trace-border, var(--border-base));
+  border-radius: var(--trace-radius-lg);
+  background: var(--trace-panel-muted, var(--bg-2));
+}
+
+.trace-meta-label {
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.trace-section-title {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 22px;
+  letter-spacing: 0;
+}
+
+.trace-empty-state {
+  border: 1px dashed color-mix(in srgb, var(--trace-border-strong, var(--border-base)) 76%, transparent);
+  border-radius: var(--trace-radius-lg);
+  background: color-mix(in srgb, var(--trace-panel-muted, var(--bg-2)) 76%, transparent);
+}
+
+.trace-settings-shell {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--trace-panel-muted, var(--bg-2)) 76%, transparent),
+      transparent 220px
+    ),
+    var(--bg-1);
 }
 
 html,

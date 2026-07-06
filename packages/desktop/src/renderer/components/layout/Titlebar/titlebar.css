@@ -11,6 +11,8 @@
   user-select: none;
   position: relative;
   z-index: 10;
+  background: color-mix(in srgb, var(--trace-panel-muted, var(--bg-2)) 92%, var(--bg-base)) !important;
+  border-bottom-color: var(--trace-border, var(--border-base)) !important;
 }
 
 .app-titlebar--desktop {
@@ -24,8 +26,8 @@
 }
 
 .app-titlebar--mobile-conversation {
-  background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%) !important;
-  border-bottom: none !important;
+  background: color-mix(in srgb, var(--trace-panel, var(--bg-base)) 92%, var(--bg-1)) !important;
+  border-bottom: 1px solid var(--trace-border, var(--border-base)) !important;
 }
 
 .app-titlebar--mac {
@@ -55,7 +57,7 @@
 .app-titlebar__brand {
   font-weight: 600;
   font-size: 13px;
-  letter-spacing: 0.2px;
+  letter-spacing: 0;
   color: var(--text-primary);
   flex: 1;
   display: flex;
@@ -149,30 +151,34 @@
   width: var(--titlebar-height);
   height: var(--titlebar-height);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--trace-radius-sm);
   background-color: transparent;
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .app-titlebar__button:hover {
-  background-color: rgba(0, 0, 0, 0.08);
+  background-color: color-mix(in srgb, var(--trace-accent-soft, var(--color-fill-2)) 62%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--trace-border-strong, var(--border-base)) 52%, transparent);
 }
 
 .app-titlebar__button:active {
-  background-color: rgba(0, 0, 0, 0.14);
+  background-color: color-mix(in srgb, var(--trace-accent-soft, var(--color-fill-3)) 86%, transparent);
 }
 
 [data-theme='dark'] .app-titlebar__button:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: color-mix(in srgb, var(--trace-accent-soft, var(--color-fill-2)) 82%, transparent);
 }
 
 [data-theme='dark'] .app-titlebar__button:active {
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: color-mix(in srgb, var(--trace-accent-soft, var(--color-fill-3)) 96%, transparent);
 }
 
 .app-titlebar__button:disabled,
@@ -197,7 +203,7 @@
 .app-titlebar__button--mobile {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--trace-radius-md);
 }
 
 .app-titlebar__button--mobile svg {
@@ -229,11 +235,11 @@
 }
 
 .app-window-controls__button:hover {
-  background-color: rgba(128, 128, 128, 0.2);
+  background-color: color-mix(in srgb, var(--trace-accent-soft, var(--color-fill-2)) 66%, transparent);
 }
 
 .app-window-controls__button:active {
-  background-color: rgba(128, 128, 128, 0.3);
+  background-color: color-mix(in srgb, var(--trace-accent-soft, var(--color-fill-3)) 82%, transparent);
 }
 
 .app-window-controls__button--close:hover {

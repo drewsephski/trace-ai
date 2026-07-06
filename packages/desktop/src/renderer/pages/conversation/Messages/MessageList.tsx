@@ -11,7 +11,7 @@ import { useConversationRuntimeView } from '@/renderer/pages/conversation/runtim
 import { iconColors } from '@/renderer/styles/colors';
 import { CHAT_MESSAGE_JUMP_EVENT, type ChatMessageJumpDetail } from '@/renderer/utils/chat/chatMinimapEvents';
 import { Image } from '@arco-design/web-react';
-import { Down } from '@icon-park/react';
+import { Brain, CheckOne, Code, Down, EditTwo, Shield, Terminal } from '@icon-park/react';
 import MessageAcpPermission from '@renderer/pages/conversation/Messages/acp/MessageAcpPermission';
 import MessagePermission from './components/MessagePermission';
 import MessageAcpToolCall from '@renderer/pages/conversation/Messages/acp/MessageAcpToolCall';
@@ -60,6 +60,12 @@ type IMessageVO =
     };
 type IArtifactVO = { type: 'artifact'; id: string; artifact: IConversationArtifact; created_at: number };
 type IProcessedItem = IMessageVO | IArtifactVO;
+type TimelineMeta = {
+  label: string;
+  tone: 'thinking' | 'command' | 'edit' | 'test' | 'permission' | 'followUp' | 'artifact';
+  icon: React.ReactNode;
+  time: string;
+};
 
 type ConversationLocationState = {
   targetMessageId?: string;
@@ -96,6 +102,19 @@ const getProcessedItemCreatedAt = (item: IProcessedItem): number => {
     return item.created_at;
   }
   return item.created_at ?? 0;
+};
+
+const formatTimelineTime = (createdAt: number): string => {
+  if (!createdAt) return '--:--';
+  const timestamp = createdAt < 1_000_000_000_000 ? createdAt * 1000 : createdAt;
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(timestamp));
+  } catch {
+    return '--:--';
+  }
 };
 
 const highlightStyle: React.CSSProperties = {
@@ -262,6 +281,88 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
   const scrollerElementRef = useRef<HTMLDivElement | null>(null);
   const contentElementRef = useRef<HTMLDivElement | null>(null);
   const virtuosoRef = useRef<VirtuosoHandle | null>(null);
+
+  const getTimelineMeta = useCallback(
+    (item: IProcessedItem): TimelineMeta => {
+      const createdAt = getProcessedItemCreatedAt(item);
+      if ('type' in item && item.type === 'file_summary') {
+        return {
+          label: t('messages.timeline.edit'),
+          tone: 'edit',
+          icon: <EditTwo theme='outline' size='14' />,
+          time: formatTimelineTime(createdAt),
+        };
+      }
+      if ('type' in item && item.type === 'tool_summary') {
+        return {
+          label: t('messages.timeline.command'),
+          tone: 'command',
+          icon: <Terminal theme='outline' size='14' />,
+          time: formatTimelineTime(createdAt),
+        };
+      }
+      if ('type' in item && item.type === 'artifact') {
+        return {
+          label: t('messages.timeline.artifact'),
+          tone: 'artifact',
+          icon: <Code theme='outline' size='14' />,
+          time: formatTimelineTime(createdAt),
+        };
+      }
+
+      const message = item as TMessage;
+      if (message.type === 'thinking') {
+        return {
+          label: t('messages.timeline.thinking'),
+          tone: 'thinking',
+          icon: <Brain theme='outline' size='14' />,
+          time: formatTimelineTime(createdAt),
+        };
+      }
+      if (message.type === 'permission' || message.type === 'acp_permission') {
+        return {
+          label: t('messages.timeline.permission'),
+          tone: 'permission',
+          icon: <Shield theme='outline' size='14' />,
+          time: formatTimelineTime(createdAt),
+        };
+      }
+      if (message.type === 'agent_status' || message.type === 'tips') {
+        return {
+          label: t('messages.timeline.testResult'),
+          tone: 'test',
+          icon: <CheckOne theme='outline' size='14' />,
+          time: formatTimelineTime(createdAt),
+        };
+      }
+      return {
+        label: t('messages.timeline.followUp'),
+        tone: 'followUp',
+        icon: <Code theme='outline' size='14' />,
+        time: formatTimelineTime(createdAt),
+      };
+    },
+    [t]
+  );
+
+  const renderTimelineFrame = useCallback(
+    (item: IProcessedItem, content: React.ReactNode) => {
+      const meta = getTimelineMeta(item);
+      return (
+        <div className={`message-timeline-row message-timeline-row--${meta.tone}`}>
+          <div className='message-timeline-rail'>
+            <span className='message-timeline-time'>{meta.time}</span>
+            <span className='message-timeline-marker'>{meta.icon}</span>
+          </div>
+          <div className='message-timeline-body'>
+            <div className='message-timeline-label'>{meta.label}</div>
+            {content}
+          </div>
+        </div>
+      );
+    },
+    [getTimelineMeta]
+  );
 
   // Pre-process message list to group tool outputs into summary cards
   const processedList = useMemo(() => {
@@ -615,41 +716,54 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
     const highlighted = matchesTargetMessage(item, highlightedMessageId);
     if ('type' in item && item.type === 'artifact') {
       return (
-        <div
-          key={item.id}
-          id={`message-${getProcessedItemAnchorId(item)}`}
-          data-conversation-artifact-kind={item.artifact.kind}
-          data-testid={`conversation-artifact-${item.artifact.kind}`}
-          className={`${MESSAGE_ROW_WIDTH_CLASS} min-w-0 message-item px-8px m-t-10px`}
-          style={highlighted ? highlightStyle : undefined}
-        >
-          {item.artifact.kind === 'cron_trigger' ? (
-            <MessageCronTrigger artifact={item.artifact} />
-          ) : (
-            <MessageSkillSuggest artifact={item.artifact} />
+        <>
+          {renderTimelineFrame(
+            item,
+            <div
+              key={item.id}
+              id={`message-${getProcessedItemAnchorId(item)}`}
+              data-conversation-artifact-kind={item.artifact.kind}
+              data-testid={`conversation-artifact-${item.artifact.kind}`}
+              className={`${MESSAGE_ROW_WIDTH_CLASS} min-w-0 message-item px-8px m-t-10px`}
+              style={highlighted ? highlightStyle : undefined}
+            >
+              {item.artifact.kind === 'cron_trigger' ? (
+                <MessageCronTrigger artifact={item.artifact} />
+              ) : (
+                <MessageSkillSuggest artifact={item.artifact} />
+              )}
+            </div>
           )}
-        </div>
+        </>
       );
     }
     if ('type' in item && ['file_summary', 'tool_summary'].includes(item.type)) {
       return (
-        <div
-          key={item.id}
-          id={`message-${getProcessedItemAnchorId(item)}`}
-          className={`${MESSAGE_ROW_WIDTH_CLASS} min-w-0 message-item px-8px m-t-10px ${item.type}`}
-          style={highlighted ? highlightStyle : undefined}
-        >
-          {item.type === 'file_summary' && <MessageFileChanges diffsChanges={item.diffs} />}
-          {item.type === 'tool_summary' && <MessageToolGroupSummary messages={item.messages}></MessageToolGroupSummary>}
-        </div>
+        <>
+          {renderTimelineFrame(
+            item,
+            <div
+              key={item.id}
+              id={`message-${getProcessedItemAnchorId(item)}`}
+              className={`${MESSAGE_ROW_WIDTH_CLASS} min-w-0 message-item px-8px m-t-10px ${item.type}`}
+              style={highlighted ? highlightStyle : undefined}
+            >
+              {item.type === 'file_summary' && <MessageFileChanges diffsChanges={item.diffs} />}
+              {item.type === 'tool_summary' && (
+                <MessageToolGroupSummary messages={item.messages}></MessageToolGroupSummary>
+              )}
+            </div>
+          )}
+        </>
       );
     }
     const message = item as TMessage;
     // User messages keep their own copy row; AI text only shows it at the turn end.
     const showCopyRow = message.position !== 'left' || message.type !== 'text' || aiCopyRowTextIds.has(message.id);
-    return (
+    const messageNode = (
       <MessageItem message={message} key={message.id} highlighted={highlighted} showCopyRow={showCopyRow}></MessageItem>
     );
+    return message.position === 'right' ? messageNode : renderTimelineFrame(item, messageNode);
   };
 
   if (processedList.length === 0 && isMessageListLoading) {

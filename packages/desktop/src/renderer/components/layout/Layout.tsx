@@ -6,7 +6,8 @@
 
 import { ipcBridge } from '@/common';
 import { TEAM_MODE_ENABLED } from '@/common/config/constants';
-import traceWordmark from '@/renderer/assets/logos/brand/wordmark.svg';
+import traceWordmarkDarkMode from '@/renderer/assets/logos/brand/wordmark.svg';
+import traceWordmarkLightMode from '@/renderer/assets/logos/brand/wordmark-light.svg';
 import PwaPullToRefresh from '@/renderer/components/layout/PwaPullToRefresh';
 import Titlebar from '@/renderer/components/layout/Titlebar';
 import { Layout as ArcoLayout, Tooltip } from '@arco-design/web-react';
@@ -17,6 +18,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { setGlobalNavigate } from '@/renderer/utils/navigation';
 import { LayoutContext } from '@renderer/hooks/context/LayoutContext';
 import { NavigationHistoryProvider } from '@renderer/hooks/context/NavigationHistoryContext';
+import { useThemeContext } from '@renderer/hooks/context/ThemeContext';
 import { useDeepLink } from '@renderer/hooks/system/useDeepLink';
 import { useNotificationClick } from '@renderer/hooks/system/notification/useNotificationClick';
 import { useBrowserNotification } from '@renderer/hooks/system/notification/useBrowserNotification';
@@ -111,6 +113,7 @@ const Layout: React.FC<{
   );
   const { onClick } = useDebug();
   const { contextHolder: directorySelectionContextHolder } = useDirectorySelection();
+  const { theme } = useThemeContext();
   useDeepLink();
   useNotificationClick();
   useBrowserNotification();
@@ -146,6 +149,7 @@ const Layout: React.FC<{
   }, [navigate]);
   const workspaceAvailable =
     location.pathname.startsWith('/conversation/') || (TEAM_MODE_ENABLED && location.pathname.startsWith('/team/'));
+  const traceWordmark = theme === 'dark' ? traceWordmarkDarkMode : traceWordmarkLightMode;
   const collapsedRef = useRef(collapsed);
   const dragStateRef = useRef<{ active: boolean; startX: number; startWidth: number }>({
     active: false,
@@ -353,7 +357,7 @@ const Layout: React.FC<{
                 {isSettingsRoute ? (
                   <Tooltip content={t('common.back', { defaultValue: 'Back to Chat' })} position='bottom'>
                     <div
-                      className='layout-sider-brand layout-sider-brand--dark collapsed-hidden cursor-pointer'
+                      className='layout-sider-brand collapsed-hidden cursor-pointer'
                       role='button'
                       tabIndex={0}
                       aria-label={t('common.back', { defaultValue: 'Back to Chat' })}
@@ -376,7 +380,7 @@ const Layout: React.FC<{
                 ) : (
                   <div
                     data-testid='layout-sider-brand-icon'
-                    className='layout-sider-brand layout-sider-brand--dark collapsed-hidden'
+                    className='layout-sider-brand collapsed-hidden'
                     onClick={onClick}
                   >
                     <img src={traceWordmark} alt='Trace' className='block h-25px w-86px object-contain' />

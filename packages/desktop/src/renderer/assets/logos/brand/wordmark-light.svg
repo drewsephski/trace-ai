@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 76" role="img" aria-labelledby="title desc">
+  <title id="title">Trace wordmark</title>
+  <desc id="desc">Trace wordmark for light mode.</desc>
+  <defs>
+    <linearGradient id="trace-word-light" x1="8" y1="12" x2="238" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#111418" />
+      <stop offset="0.5" stop-color="#202823" />
+      <stop offset="1" stop-color="#56645c" />
+    </linearGradient>
+  </defs>
+
+  <text
+    x="2"
+    y="58"
+    fill="url(#trace-word-light)"
+    font-family="Avenir Next, Inter, Segoe UI, Arial, sans-serif"
+    font-size="74"
+    font-weight="700"
+    letter-spacing="-4.7"
+  >
+    trace
+  </text>
+</svg>

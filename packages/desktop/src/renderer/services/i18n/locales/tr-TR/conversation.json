@@ -405,6 +405,9 @@
       "vscode": "VS Code",
       "terminal": "Terminal",
       "explorer": "Dosya Gezgini"
+    },
+    "tabs": {
+      "workspace": "Workspace"
     }
   },
   "minimap": {

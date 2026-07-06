@@ -420,6 +420,9 @@
       "vscode": "VS Code",
       "terminal": "ターミナル",
       "explorer": "エクスプローラー"
+    },
+    "tabs": {
+      "workspace": "Workspace"
     }
   },
   "minimap": {

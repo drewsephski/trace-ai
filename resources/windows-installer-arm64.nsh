@@ -245,7 +245,7 @@
   Pop $TraceVerifyResourceResult
 
   ${If} $TraceVerifyResourceResult != 0
-    Abort `Bundled AionCore resources are incomplete after installation.`
+    Abort `Bundled Trace local runtime resources are incomplete after installation.`
   ${EndIf}
 !macroend
 

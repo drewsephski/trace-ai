@@ -10,7 +10,7 @@ import { vs, vs2015 } from 'react-syntax-highlighter/dist/esm/styles/hljs';
 
 import { copyText } from '@/renderer/utils/ui/clipboard';
 import { Message } from '@arco-design/web-react';
-import { Copy, PreviewOpen } from '@icon-park/react';
+import { Check, Copy, PreviewOpen } from '@icon-park/react';
 import { usePreviewContext } from '@/renderer/pages/conversation/Preview';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,17 +53,49 @@ function MermaidBlock({ code, style, showOpenInPanelButton = true }: MermaidBloc
   const blockIdRef = useRef(`mermaid-${Math.random().toString(36).slice(2, 10)}`);
   const preferredViewModeRef = useRef<'preview' | 'source' | null>(null);
   const [svg, setSvg] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [isRendering, setIsRendering] = useState(false);
   const [viewMode, setViewMode] = useState<'preview' | 'source'>('source');
   const [debouncedCode, setDebouncedCode] = useState(code);
   const [currentTheme, setCurrentTheme] = useState<'light' | 'dark'>(() => {
     return (document.documentElement.getAttribute('data-theme') as 'light' | 'dark') || 'light';
   });
+  const copyResetTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedCode(code), 300);
     return () => clearTimeout(timer);
   }, [code]);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetTimerRef.current) {
+        window.clearTimeout(copyResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const markCopied = () => {
+    setCopied(true);
+    if (copyResetTimerRef.current) {
+      window.clearTimeout(copyResetTimerRef.current);
+    }
+    copyResetTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      copyResetTimerRef.current = null;
+    }, 1600);
+  };
+
+  const handleCopy = () => {
+    void copyText(code)
+      .then(() => {
+        markCopied();
+        Message.success(t('common.copySuccess'));
+      })
+      .catch(() => {
+        Message.error(t('common.copyFailed'));
+      });
+  };
 
   useEffect(() => {
     const updateTheme = () => {
@@ -225,22 +257,25 @@ function MermaidBlock({ code, style, showOpenInPanelButton = true }: MermaidBloc
                 }}
               />
             )}
-            <Copy
-              data-testid='mermaid-copy'
-              theme='outline'
-              size='18'
-              style={{ cursor: 'pointer', flexShrink: 0 }}
-              fill='var(--text-secondary)'
-              onClick={() => {
-                void copyText(code)
-                  .then(() => {
-                    Message.success(t('common.copySuccess'));
-                  })
-                  .catch(() => {
-                    Message.error(t('common.copyFailed'));
-                  });
-              }}
-            />
+            {copied ? (
+              <Check
+                data-testid='mermaid-copy-check'
+                theme='outline'
+                size='18'
+                style={{ cursor: 'pointer', flexShrink: 0 }}
+                fill='var(--success)'
+                onClick={handleCopy}
+              />
+            ) : (
+              <Copy
+                data-testid='mermaid-copy'
+                theme='outline'
+                size='18'
+                style={{ cursor: 'pointer', flexShrink: 0 }}
+                fill='var(--text-secondary)'
+                onClick={handleCopy}
+              />
+            )}
           </div>
         </div>
 

@@ -66,5 +66,14 @@
     "yesAlwaysAllowTool": "是，始终允许来自服务器 \"{{serverName}}\" 的工具 \"{{toolName}}\"",
     "yesAlwaysAllowServer": "是，始终允许来自服务器 \"{{serverName}}\" 的所有工具",
     "no": "否 (esc)"
+  },
+  "timeline": {
+    "thinking": "Thinking",
+    "command": "Command",
+    "edit": "Edit",
+    "testResult": "Test result",
+    "permission": "Permission request",
+    "followUp": "Follow-up",
+    "artifact": "Artifact"
   }
 }

@@ -10,10 +10,10 @@ import { useConversationContextSafe } from '@/renderer/hooks/context/Conversatio
 import { useLayoutContext } from '@/renderer/hooks/context/LayoutContext';
 import { useLocalFilePreview } from '@/renderer/pages/conversation/Preview/hooks/useLocalFilePreview';
 import { iconColors } from '@/renderer/styles/colors';
-import { Alert, Message, Tooltip } from '@arco-design/web-react';
-import { Copy } from '@icon-park/react';
+import { Button, Message, Tooltip } from '@arco-design/web-react';
+import { Check, Copy } from '@icon-park/react';
 import classNames from 'classnames';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { copyText } from '@/renderer/utils/ui/clipboard';
 import CollapsibleContent from '@renderer/components/chat/CollapsibleContent';
@@ -117,7 +117,8 @@ const MessageText: React.FC<{ message: IMessageText; showCopyRow?: boolean }> = 
   const { text, files } = parseFileMarker(contentToRender);
   const { data, json } = useFormatContent(text);
   const { t } = useTranslation();
-  const [showCopyAlert, setShowCopyAlert] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copyResetTimerRef = useRef<number | null>(null);
   const isUserMessage = message.position === 'right';
   const isTeammateMessage = message.position === 'left' && message.content.teammateMessage === true;
   const shouldRenderPlainText = isUserMessage;
@@ -130,6 +131,14 @@ const MessageText: React.FC<{ message: IMessageText; showCopyRow?: boolean }> = 
     [conversationContext?.workspace, files]
   );
 
+  useEffect(() => {
+    return () => {
+      if (copyResetTimerRef.current) {
+        window.clearTimeout(copyResetTimerRef.current);
+      }
+    };
+  }, []);
+
   // 过滤空内容，避免渲染空DOM
   if (!message.content.content || (typeof message.content.content === 'string' && !message.content.content.trim())) {
     return null;
@@ -141,8 +150,14 @@ const MessageText: React.FC<{ message: IMessageText; showCopyRow?: boolean }> = 
     const textToCopy = fileList + baseText;
     copyText(textToCopy)
       .then(() => {
-        setShowCopyAlert(true);
-        setTimeout(() => setShowCopyAlert(false), 2000);
+        setCopied(true);
+        if (copyResetTimerRef.current) {
+          window.clearTimeout(copyResetTimerRef.current);
+        }
+        copyResetTimerRef.current = window.setTimeout(() => {
+          setCopied(false);
+          copyResetTimerRef.current = null;
+        }, 1600);
       })
       .catch(() => {
         Message.error(t('common.copyFailed'));
@@ -150,14 +165,30 @@ const MessageText: React.FC<{ message: IMessageText; showCopyRow?: boolean }> = 
   };
 
   const copyButton = (
-    <Tooltip content={t('common.copy', { defaultValue: 'Copy' })}>
-      <div
-        className='message-copy-btn p-4px rd-4px cursor-pointer hover:bg-3 transition-colors opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto'
+    <Tooltip
+      content={
+        copied ? t('common.copySuccess', { defaultValue: 'Copied' }) : t('common.copy', { defaultValue: 'Copy' })
+      }
+    >
+      <Button
+        aria-label={
+          copied ? t('common.copySuccess', { defaultValue: 'Copied' }) : t('common.copy', { defaultValue: 'Copy' })
+        }
+        type='text'
+        size='mini'
+        className='message-copy-btn !h-24px !w-24px !min-w-24px !p-0 !rd-6px opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus:opacity-100 focus:pointer-events-auto'
+        data-testid='message-copy-button'
+        data-copied={copied ? 'true' : 'false'}
+        icon={
+          copied ? (
+            <Check theme='outline' size='16' fill={iconColors.success} data-testid='message-copy-check' />
+          ) : (
+            <Copy theme='outline' size='16' fill={iconColors.secondary} data-testid='message-copy-icon' />
+          )
+        }
         onClick={handleCopy}
         style={{ lineHeight: 0 }}
-      >
-        <Copy theme='outline' size='16' fill={iconColors.secondary} />
-      </div>
+      />
     </Tooltip>
   );
 
@@ -244,16 +275,6 @@ const MessageText: React.FC<{ message: IMessageText; showCopyRow?: boolean }> = 
           </div>
         )}
       </div>
-      {showCopyAlert && (
-        <Alert
-          type='success'
-          content={t('messages.copySuccess')}
-          showIcon
-          className='fixed top-20px left-50% transform -translate-x-50% z-9999 w-max max-w-[80%]'
-          style={{ boxShadow: '0px 2px 12px rgba(0,0,0,0.12)' }}
-          closable={false}
-        />
-      )}
     </>
   );
 };

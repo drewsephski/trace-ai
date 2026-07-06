@@ -296,7 +296,9 @@ const GuidActionRow: React.FC<GuidActionRowProps> = ({
                   className={'!max-w-max'}
                   content={<span className='whitespace-break-spaces'>{getCleanFileNames(files).join('\n')}</span>}
                 >
-                  <span className='text-t-primary'>File({files.length})</span>
+                  <span className='text-t-primary'>
+                    {t('common.file')}({files.length})
+                  </span>
                 </Tooltip>
               )}
             </span>
@@ -338,8 +340,8 @@ const GuidActionRow: React.FC<GuidActionRowProps> = ({
           disabled={isButtonDisabled}
           className='send-button-custom'
           style={{
-            backgroundColor: isSendButtonActive ? '#000000' : undefined,
-            borderColor: isSendButtonActive ? '#000000' : undefined,
+            backgroundColor: isSendButtonActive ? 'var(--trace-accent, var(--aou-6))' : undefined,
+            borderColor: isSendButtonActive ? 'var(--trace-accent, var(--aou-6))' : undefined,
           }}
           icon={
             loading ? (

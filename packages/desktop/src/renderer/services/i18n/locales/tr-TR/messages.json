@@ -66,5 +66,14 @@
     "yesAlwaysAllowTool": "Evet, \"{{serverName}}\" sunucusundan \"{{toolName}}\" aracına her zaman izin ver",
     "yesAlwaysAllowServer": "Evet, \"{{serverName}}\" sunucusundaki tüm araçlara her zaman izin ver",
     "no": "Hayır (esc)"
+  },
+  "timeline": {
+    "thinking": "Thinking",
+    "command": "Command",
+    "edit": "Edit",
+    "testResult": "Test result",
+    "permission": "Permission request",
+    "followUp": "Follow-up",
+    "artifact": "Artifact"
   }
 }

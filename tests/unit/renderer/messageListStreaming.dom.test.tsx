@@ -121,7 +121,13 @@ vi.mock('@/renderer/pages/conversation/Messages/components/SelectionReplyButton'
 }));
 
 vi.mock('@icon-park/react', () => ({
+  Brain: () => <span>brain</span>,
+  CheckOne: () => <span>check</span>,
+  Code: () => <span>code</span>,
   Down: () => <span>down</span>,
+  EditTwo: () => <span>edit</span>,
+  Shield: () => <span>shield</span>,
+  Terminal: () => <span>terminal</span>,
 }));
 
 function createTextMessage(content: string): IMessageText {

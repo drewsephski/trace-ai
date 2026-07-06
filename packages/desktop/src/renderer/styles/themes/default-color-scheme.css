@@ -1,144 +1,199 @@
-/* Default Color Scheme - AOU Purple Theme */
+/* Default Color Scheme - Trace Neutral System */
 
 /* Light Mode */
 :root,
 [data-color-scheme='default'] {
-  /* AOU Brand Colors - Light Mode */
-  --aou-1: #eff0f6;
-  --aou-2: #e5e7f0;
-  --aou-3: #d1d5e5;
-  --aou-4: #b5bcd6;
-  --aou-5: #97a0c5;
-  --aou-6: #7583b2;
-  --aou-7: #596590;
-  --aou-8: #3f4868;
-  --aou-9: #262c41;
-  --aou-10: #0d101c;
+  /* Trace neutral scale: warm, low-chroma surfaces that mirror packages/web. */
+  --trace-1: #fbfaf7;
+  --trace-2: #f4f1ea;
+  --trace-3: #ebe6dc;
+  --trace-4: #ddd6c9;
+  --trace-5: #c8beb0;
+  --trace-6: #a89b8c;
+  --trace-7: #7f7468;
+  --trace-8: #5c544b;
+  --trace-9: #2b2722;
+  --trace-10: #14120f;
+
+  --trace-accent: #27231f;
+  --trace-accent-soft: #eee7dc;
+  --trace-accent-hover: #3a352f;
+  --trace-panel: #ffffff;
+  --trace-panel-muted: #f7f5ef;
+  --trace-border: #e4ddd0;
+  --trace-border-strong: #d4cabb;
+  --trace-shadow: 0 16px 42px color-mix(in srgb, var(--trace-10) 8%, transparent);
+  --trace-shadow-soft: 0 8px 24px color-mix(in srgb, var(--trace-10) 5%, transparent);
+
+  /* Compatibility brand scale. Keep old AOU names alive as Trace-neutral aliases. */
+  --aou-1: var(--trace-2);
+  --aou-2: var(--trace-3);
+  --aou-3: var(--trace-4);
+  --aou-4: var(--trace-5);
+  --aou-5: var(--trace-6);
+  --aou-6: var(--trace-accent);
+  --aou-7: var(--trace-accent-hover);
+  --aou-8: var(--trace-8);
+  --aou-9: var(--trace-9);
+  --aou-10: var(--trace-10);
+  --aou-6-brand: var(--trace-accent);
+  --color-aou-1: var(--aou-1);
+  --color-aou-2-disabled: var(--aou-2);
+  --color-aou-3-special-disabled: var(--aou-3);
+  --color-aou-4-hover: var(--aou-4);
+  --color-aou-5: var(--aou-5);
+  --color-aou-6-brand: var(--aou-6);
+  --color-aou-7: var(--aou-7);
+  --color-aou-8-selected: var(--aou-8);
+  --color-aou-9: var(--aou-9);
+  --color-aou-10: var(--aou-10);
 
   /* Background Colors - Light Mode */
-  --bg-base: #ffffff; /* bg-0 - 主背景 */
-  --bg-1: #f9fafb; /* 次级背景 */
-  --bg-2: #f2f3f5; /* 三级背景 */
-  --bg-3: #e5e6eb; /* 边框/分隔 */
-  --bg-4: #c9cdd4;
-  --bg-5: #adb4c1;
-  --bg-6: #86909c; /* 禁用/次要文字 */
-  --bg-8: #4e5969;
-  --bg-9: #1d2129;
-  --bg-10: #0c0e12;
+  --bg-base: var(--trace-panel);
+  --bg-1: var(--trace-1);
+  --bg-2: var(--trace-panel-muted);
+  --bg-3: var(--trace-border);
+  --bg-4: var(--trace-border-strong);
+  --bg-5: var(--trace-5);
+  --bg-6: var(--trace-6);
+  --bg-8: var(--trace-8);
+  --bg-9: var(--trace-9);
+  --bg-10: var(--trace-10);
 
   /* Interactive State Colors - Light Mode */
-  --bg-hover: #f3f4f6; /* 悬停背景 - 在 bg-1 和 bg-2 之间 */
-  --bg-active: #e5e6eb; /* 激活/按下背景 */
+  --bg-hover: color-mix(in srgb, var(--trace-2) 76%, var(--bg-base));
+  --bg-active: color-mix(in srgb, var(--trace-3) 92%, var(--bg-base));
 
   /* Text Colors - Light Mode */
-  --text-primary: #000000; /* 主要文字 */
-  --color-text-1: #000000; /* Arco 主文字 — 与 --text-primary 对齐 */
-  --text-secondary: #454d5f; /* 次要文字 — 加深至 ~7.5:1 对比度 */
-  --text-disabled: #c9cdd4; /* 禁用文字 */
+  --text-primary: #14120f;
+  --color-text-1: var(--text-primary);
+  --text-secondary: #5f574d;
+  --text-disabled: #bbb1a4;
 
   /* Semantic Colors - Light Mode */
-  --primary: #165dff;
-  --success: #00b42a;
-  --warning: #ff7d00;
-  --danger: #f53f3f;
-  --info: #165dff;
+  --primary: var(--trace-accent);
+  --success: #2f7d47;
+  --warning: #a36217;
+  --danger: #b3392f;
+  --info: #4f6259;
 
   /* Border Colors - Light Mode */
-  --border-base: #e5e6eb; /* 基础边框 */
-  --border-light: #f2f3f5; /* 浅色边框 */
+  --border-base: var(--trace-border);
+  --border-light: color-mix(in srgb, var(--trace-border) 58%, var(--bg-base));
 
   /* Brand Colors - Light Mode */
-  --brand: #7583b2; /* 品牌色 */
-  --brand-light: #eff0f6; /* 品牌浅色背景 */
-  --brand-hover: #b5bcd6; /* 品牌色悬停 */
+  --brand: var(--trace-accent);
+  --brand-light: var(--trace-accent-soft);
+  --brand-hover: var(--trace-accent-hover);
 
   /* Message & UI Component Colors - Light Mode */
-  --message-user-bg: #e9efff; /* 用户消息背景（浅蓝） */
-  --message-tips-bg: #f0f4ff; /* 提示信息背景（浅蓝） */
-  --workspace-btn-bg: #eff0f1; /* 工作区按钮背景 */
+  --message-user-bg: #f1ece3;
+  --message-tips-bg: #f6f3ed;
+  --workspace-btn-bg: var(--trace-panel-muted);
 
   /* Special Colors - Light Mode */
-  --fill: #f7f8fa; /* 填充色 */
-  --inverse: #ffffff; /* 反色（黑白切换）*/
+  --fill: var(--trace-panel-muted);
+  --inverse: #ffffff;
 
   /* Custom Colors - Light Mode */
-  --dialog-fill-0: #ffffff; /* 对话框填充色 */
-  --text-0: #000000; /* 纯黑文字色 */
-  --text-white: #ffffff; /* 纯白文字色 */
-  --fill-0: #ffffff; /* 填充色 0 */
-  --fill-white-to-black: #ffffff; /* 白到黑填充色 */
-  --border-special: var(--bg-3); /* 特殊边框色 */
-  --color-guid-agent-bar: #e8eef9; /* 首页 Agent 选择条背景 - 亮色 */
+  --dialog-fill-0: #ffffff;
+  --text-0: var(--text-primary);
+  --text-white: #ffffff;
+  --fill-0: #ffffff;
+  --fill-white-to-black: #ffffff;
+  --border-special: var(--trace-border);
+  --color-guid-agent-bar: var(--trace-accent-soft);
 }
 
 /* Dark Mode */
 [data-color-scheme='default'][data-theme='dark'] {
-  /* AOU Brand Colors - Dark Mode */
-  --aou-1: #2a2a2a;
-  --aou-2: #3d4150;
-  --color-guid-agent-bar: #303848; /* 首页 Agent 选择条背景 - 暗色 */
-  --aou-3: #525a77;
-  --aou-4: #6a749b;
-  --aou-5: #838fba;
-  --aou-6: #a1aacb;
-  --aou-7: #b5bcd6;
-  --aou-8: #d1d5e5;
-  --aou-9: #e5e7f0;
-  --aou-10: #eff0f6;
+  --trace-1: #11100e;
+  --trace-2: #181613;
+  --trace-3: #211e1a;
+  --trace-4: #2c2822;
+  --trace-5: #39332c;
+  --trace-6: #6f665b;
+  --trace-7: #a79d90;
+  --trace-8: #cfc6b8;
+  --trace-9: #ebe5da;
+  --trace-10: #faf7ef;
 
-  /* Background Colors - Dark Mode */
-  --bg-base: #0e0e0e; /* 主背景 */
-  --bg-1: #1a1a1a; /* 次级背景 */
-  --bg-2: #262626; /* 三级背景 */
-  --bg-3: #333333; /* 边框/分隔 */
-  --bg-4: #404040;
-  --bg-5: #4d4d4d;
-  --bg-6: #5a5a5a; /* 禁用/次要文字 */
-  --bg-8: #737373;
-  --bg-9: #a6a6a6;
-  --bg-10: #d9d9d9;
+  --trace-accent: #e7dfd0;
+  --trace-accent-soft: #2a251f;
+  --trace-accent-hover: #f4ecde;
+  --trace-panel: #15130f;
+  --trace-panel-muted: #1c1915;
+  --trace-border: #312c25;
+  --trace-border-strong: #453e35;
+  --trace-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --trace-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.3);
 
-  /* Interactive State Colors - Dark Mode */
-  --bg-hover: #1f1f1f; /* 悬停背景 */
-  --bg-active: #2d2d2d; /* 激活/按下背景 */
+  --aou-1: var(--trace-3);
+  --aou-2: var(--trace-4);
+  --aou-3: var(--trace-5);
+  --aou-4: var(--trace-6);
+  --aou-5: var(--trace-7);
+  --aou-6: var(--trace-accent);
+  --aou-7: var(--trace-accent-hover);
+  --aou-8: var(--trace-8);
+  --aou-9: var(--trace-9);
+  --aou-10: var(--trace-10);
+  --aou-6-brand: var(--trace-accent);
+  --color-aou-1: var(--aou-1);
+  --color-aou-2-disabled: var(--aou-2);
+  --color-aou-3-special-disabled: var(--aou-3);
+  --color-aou-4-hover: var(--aou-4);
+  --color-aou-5: var(--aou-5);
+  --color-aou-6-brand: var(--aou-6);
+  --color-aou-7: var(--aou-7);
+  --color-aou-8-selected: var(--aou-8);
+  --color-aou-9: var(--aou-9);
+  --color-aou-10: var(--aou-10);
 
-  /* Text Colors - Dark Mode */
-  --text-primary: #ffffff; /* 主要文字 */
-  --color-text-1: #ffffff; /* Arco 主文字 — 与 --text-primary 对齐 */
-  --text-secondary: #ced3da; /* 次要文字 — 提亮至 ~11:1 对比度 */
-  --text-disabled: #737373; /* 禁用文字 */
+  --bg-base: var(--trace-panel);
+  --bg-1: var(--trace-1);
+  --bg-2: var(--trace-panel-muted);
+  --bg-3: var(--trace-border);
+  --bg-4: var(--trace-border-strong);
+  --bg-5: var(--trace-5);
+  --bg-6: var(--trace-6);
+  --bg-8: var(--trace-8);
+  --bg-9: var(--trace-9);
+  --bg-10: var(--trace-10);
 
-  /* Semantic Colors - Dark Mode */
-  --primary: #4d9fff;
-  --success: #23c343;
-  --warning: #ff9a2e;
-  --danger: #f76560;
-  --info: #4d9fff;
+  --bg-hover: color-mix(in srgb, var(--trace-3) 72%, var(--bg-base));
+  --bg-active: color-mix(in srgb, var(--trace-4) 82%, var(--bg-base));
 
-  /* Border Colors - Dark Mode */
-  --border-base: #333333; /* 基础边框 */
-  --border-light: #262626; /* 浅色边框 */
+  --text-primary: #f3eee6;
+  --color-text-1: var(--text-primary);
+  --text-secondary: #c8bfb1;
+  --text-disabled: #6f665b;
 
-  /* Brand Colors - Dark Mode */
-  --brand: #a1aacb; /* 品牌色 */
-  --brand-light: #3d4150; /* 品牌深色背景 */
-  --brand-hover: #6a749b; /* 品牌色悬停 */
+  --primary: var(--trace-accent);
+  --success: #66b87b;
+  --warning: #d79b45;
+  --danger: #df6a5d;
+  --info: #99ad9f;
 
-  /* Message & UI Component Colors - Dark Mode */
-  --message-user-bg: #1e2a3a; /* 用户消息背景（深蓝灰） */
-  --message-tips-bg: #1a2333; /* 提示信息背景（深蓝灰） */
-  --workspace-btn-bg: #1f1f1f; /* 工作区按钮背景 */
+  --border-base: var(--trace-border);
+  --border-light: color-mix(in srgb, var(--trace-border) 64%, transparent);
 
-  /* Special Colors - Dark Mode */
-  --fill: #1a1a1a; /* 填充色 */
-  --inverse: #ffffff; /* 反色（黑白切换）*/
+  --brand: var(--trace-accent);
+  --brand-light: var(--trace-accent-soft);
+  --brand-hover: var(--trace-accent-hover);
 
-  /* Custom Colors - Dark Mode */
-  --dialog-fill-0: #333333; /* 对话框填充色 */
-  --text-0: #ffffff; /* 纯黑文字色（暗色模式下为白色） */
-  --text-white: #ffffff; /* 纯白文字色 */
-  --fill-0: rgba(255, 255, 255, 0.08); /* 填充色 0 - 暗色模式下为半透明白色 */
-  --fill-white-to-black: #000000; /* 白到黑填充色（暗色模式下为黑色） */
-  --border-special: #60677e; /* 特殊边框色 */
+  --message-user-bg: #25211c;
+  --message-tips-bg: #201d18;
+  --workspace-btn-bg: var(--trace-panel-muted);
+
+  --fill: var(--trace-panel-muted);
+  --inverse: #ffffff;
+
+  --dialog-fill-0: #1b1814;
+  --text-0: var(--text-primary);
+  --text-white: #ffffff;
+  --fill-0: rgba(255, 255, 255, 0.07);
+  --fill-white-to-black: #0b0a09;
+  --border-special: var(--trace-border-strong);
+  --color-guid-agent-bar: var(--trace-accent-soft);
 }

@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import React from 'react';
+import { Button } from '@arco-design/web-react';
 import { useLayoutContext } from '@/renderer/hooks/context/LayoutContext';
 import { SettingsViewModeProvider } from '@/renderer/components/settings/SettingsModal/settingsViewContext';
 import { isElectronDesktop, resolveExtensionAssetUrl } from '@/renderer/utils/platform';
@@ -147,7 +148,7 @@ const SettingsPageWrapper: React.FC<SettingsPageWrapperProps> = ({ children, cla
   }, [isDesktop, t, extensionTabs, resolveExtTabName]);
 
   const containerClass = classNames(
-    'settings-page-wrapper w-full min-h-full box-border overflow-y-auto',
+    'settings-page-wrapper trace-settings-shell w-full min-h-full box-border overflow-y-auto',
     isMobile ? 'px-16px py-14px' : 'px-12px md:px-40px py-32px',
     className
   );
@@ -162,9 +163,9 @@ const SettingsPageWrapper: React.FC<SettingsPageWrapperProps> = ({ children, cla
             {menuItems.map((item) => {
               const active = pathname.includes(`/settings/${item.path}`);
               return (
-                <button
+                <Button
                   key={item.path}
-                  type='button'
+                  type='text'
                   className={classNames('settings-mobile-top-nav__item', {
                     'settings-mobile-top-nav__item--active': active,
                   })}
@@ -174,7 +175,7 @@ const SettingsPageWrapper: React.FC<SettingsPageWrapperProps> = ({ children, cla
                 >
                   <span className='settings-mobile-top-nav__icon'>{item.icon}</span>
                   <span className='settings-mobile-top-nav__label'>{item.label}</span>
-                </button>
+                </Button>
               );
             })}
           </div>

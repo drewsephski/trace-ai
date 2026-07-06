@@ -21,7 +21,7 @@ import {
   WORKSPACE_HEADER_HEIGHT,
   calcLayoutMetrics,
 } from '@/renderer/pages/conversation/utils/layoutCalc';
-import { Layout as ArcoLayout } from '@arco-design/web-react';
+import { Button, Layout as ArcoLayout } from '@arco-design/web-react';
 import { ExpandLeft, ExpandRight } from '@icon-park/react';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -208,14 +208,14 @@ const ChatLayout: React.FC<{
       <div className='flex items-center gap-12px shrink-0'>
         {props.headerExtra}
         {isWindowsRuntime && workspaceEnabled && (
-          <button
-            type='button'
+          <Button
+            type='text'
             className='workspace-header__toggle'
             aria-label='Toggle workspace'
             onClick={() => dispatchWorkspaceToggleEvent()}
           >
             {rightSiderCollapsed ? <ExpandRight size={16} /> : <ExpandLeft size={16} />}
-          </button>
+          </Button>
         )}
       </div>
     </ArcoLayout.Header>
@@ -278,7 +278,9 @@ const ChatLayout: React.FC<{
                   flexGrow: 1,
                   flexShrink: 1,
                   flexBasis: 0,
-                  border: '1px solid var(--bg-3)',
+                  border: '1px solid var(--trace-border, var(--bg-3))',
+                  background: 'var(--trace-panel, var(--bg-base))',
+                  boxShadow: 'var(--trace-shadow-soft, none)',
                   minWidth: isDesktop ? '260px' : 0,
                   maxWidth: isMobile ? 'calc(100% - 16px)' : undefined,
                   width: isMobile ? 'calc(100% - 16px)' : undefined,
@@ -310,7 +312,7 @@ const ChatLayout: React.FC<{
               width: rightSiderCollapsed ? '0px' : `${Math.round(workspaceWidthPx)}px`,
               minWidth: rightSiderCollapsed ? '0px' : `${MIN_WORKSPACE_PANEL_PX}px`,
               overflow: 'hidden',
-              borderLeft: rightSiderCollapsed ? 'none' : '1px solid var(--bg-3)',
+              borderLeft: rightSiderCollapsed ? 'none' : '1px solid var(--trace-border, var(--bg-3))',
             }}
           >
             {isDesktop &&

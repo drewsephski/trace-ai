@@ -178,7 +178,7 @@ async function runStart(flags: Map<string, string | true>): Promise<void> {
     console.warn('⚠️  Backend binary not found — starting in FRONTEND-ONLY mode.');
     console.warn(`   Missing: ${backendBin}`);
     console.warn('   The web UI will load but API calls will fail until a backend is available.');
-    console.warn('   To enable backend: download aioncore and set TRACE_BACKEND_BIN.');
+    console.warn('   To enable backend: download the Trace local runtime and set TRACE_BACKEND_BIN.');
     console.warn('');
 
     const handle = await startStaticServer({

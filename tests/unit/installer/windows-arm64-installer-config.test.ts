@@ -30,7 +30,7 @@ describe('Windows ARM64 installer hardening', () => {
     expect(arm64NsisScript).toContain('$INSTDIR\\Trace.exe');
     expect(arm64NsisScript).toContain('$INSTDIR\\ffmpeg.dll');
     expect(arm64NsisScript).toContain('$INSTDIR\\vulkan-1.dll');
-    expect(arm64NsisScript).toContain('Bundled AionCore resources are incomplete after installation.');
+    expect(arm64NsisScript).toContain('Bundled Trace local runtime resources are incomplete after installation.');
     expect(arm64NsisScript).toMatch(/SetErrorLevel\s+3/);
     expect(arm64NsisScript).toContain('Quit');
   });

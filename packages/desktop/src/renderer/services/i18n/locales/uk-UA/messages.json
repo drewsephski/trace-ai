@@ -65,5 +65,14 @@
     "yesAlwaysAllowTool": "Так, завжди дозволяти інструмент «{{toolName}}» із сервера «{{serverName}}»",
     "yesAlwaysAllowServer": "Так, завжди дозволяти всі інструменти із сервера «{{serverName}}»",
     "no": "Ні (esc)"
+  },
+  "timeline": {
+    "thinking": "Thinking",
+    "command": "Command",
+    "edit": "Edit",
+    "testResult": "Test result",
+    "permission": "Permission request",
+    "followUp": "Follow-up",
+    "artifact": "Artifact"
   }
 }

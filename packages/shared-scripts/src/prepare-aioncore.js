@@ -1,5 +1,5 @@
 /**
- * Prepare aioncore binary for packaging.
+ * Prepare the Trace Core binary for packaging.
  *
  * Resolution order:
  *  1. GitHub Actions artifact download when TRACE_BACKEND_RUN_ID is set
@@ -19,6 +19,7 @@ const os = require('os');
 const path = require('path');
 
 const GITHUB_OWNER = 'iOfficeAI';
+// Upstream repository and artifact names are still AionCore; keep release asset handling unchanged.
 const GITHUB_REPO = 'AionCore';
 const DOWNLOAD_TIMEOUT_MS = 900_000;
 const DEFAULT_CACHE_DIR = path.join(os.homedir(), '.cache', 'trace', 'aioncore');
@@ -114,9 +115,9 @@ function getActionsArtifactMissingMessage({ runId, platform, arch, expectedArtif
       ? availableArtifactNames.join(', ')
       : '(none)';
   return [
-    `AionCore run ${runId} does not contain artifact [ ${expectedArtifactName} ] required for [ ${platform}-${arch} ].`,
+    `Trace Core run ${runId} does not contain artifact [ ${expectedArtifactName} ] required for [ ${platform}-${arch} ].`,
     `Available artifacts: ${available}.`,
-    `Re-run AionCore Manual Build with platform [ ${getActionsManualPlatform(platform, arch)} ] or all.`,
+    `Re-run Trace Core Manual Build with platform [ ${getActionsManualPlatform(platform, arch)} ] or all.`,
   ].join(' ');
 }
 
@@ -255,7 +256,7 @@ function getDownloadUrl(assetName, tag) {
 }
 
 function downloadFile(url, outputPath) {
-  console.log(`  Downloading aioncore from ${url}`);
+  console.log(`  Downloading Trace Core from ${url}`);
   if (process.platform === 'win32') {
     const ps = `$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -Uri '${url}' -OutFile '${outputPath.replace(/'/g, "''")}'`;
     execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], {
@@ -273,7 +274,7 @@ function downloadFile(url, outputPath) {
     } catch (wgetError) {
       const curlMessage = curlError instanceof Error ? curlError.message : String(curlError);
       const wgetMessage = wgetError instanceof Error ? wgetError.message : String(wgetError);
-      throw new Error(`Failed to download aioncore with curl (${curlMessage}) or wget (${wgetMessage})`, {
+      throw new Error(`Failed to download Trace Core with curl (${curlMessage}) or wget (${wgetMessage})`, {
         cause: wgetError,
       });
     }
@@ -396,7 +397,7 @@ function listActionsArtifacts(runId) {
 function downloadAndExtractActionsArtifact(platform, arch, runId) {
   const expectedArtifactName = getActionsArtifactName(platform, arch);
   if (!expectedArtifactName) {
-    throw new Error(`Unsupported AionCore Actions artifact target: ${platform}-${arch}`);
+    throw new Error(`Unsupported Trace Core Actions artifact target: ${platform}-${arch}`);
   }
 
   const artifacts = listActionsArtifacts(runId);
@@ -428,13 +429,15 @@ function downloadAndExtractActionsArtifact(platform, arch, runId) {
   const downloadUrl =
     artifact.archive_download_url ||
     `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/artifacts/${artifact.id}/zip`;
-  console.log(`  Downloading aioncore from AionCore run ${runId} artifact ${expectedArtifactName}`);
+  console.log(`  Downloading Trace Core from run ${runId} artifact ${expectedArtifactName}`);
   downloadFileWithAuth(downloadUrl, artifactZipPath);
   extractArchive(artifactZipPath, artifactExtractDir, platform);
 
   const archivePath = findAioncoreArchiveInDir(artifactExtractDir);
   if (!archivePath) {
-    throw new Error(`AionCore artifact ${expectedArtifactName} from run ${runId} does not contain an aioncore archive`);
+    throw new Error(
+      `Trace Core artifact ${expectedArtifactName} from run ${runId} does not contain the expected archive`
+    );
   }
 
   extractArchive(archivePath, binaryExtractDir, platform);
@@ -442,7 +445,7 @@ function downloadAndExtractActionsArtifact(platform, arch, runId) {
   const binaryName = getBinaryName(platform);
   const binaryPath = findBinaryInDir(binaryExtractDir, binaryName);
   if (!binaryPath) {
-    throw new Error(`Binary ${binaryName} not found in AionCore artifact ${expectedArtifactName} from run ${runId}`);
+    throw new Error(`Binary ${binaryName} not found in Trace Core artifact ${expectedArtifactName} from run ${runId}`);
   }
 
   return {
@@ -457,7 +460,7 @@ function downloadAndExtractActionsArtifact(platform, arch, runId) {
 function downloadAndExtract(platform, arch, tag, cacheDir = getAioncoreCacheDir()) {
   const assetName = getAssetName(platform, arch, tag);
   if (!assetName) {
-    throw new Error(`Unsupported aioncore target: ${platform}-${arch}`);
+    throw new Error(`Unsupported Trace Core target: ${platform}-${arch}`);
   }
 
   const url = getDownloadUrl(assetName, tag);
@@ -470,7 +473,7 @@ function downloadAndExtract(platform, arch, tag, cacheDir = getAioncoreCacheDir(
   ensureDirectory(path.dirname(archivePath));
 
   if (fs.existsSync(archivePath)) {
-    console.log(`  Using cached aioncore archive: ${archivePath}`);
+    console.log(`  Using cached Trace Core archive: ${archivePath}`);
   } else {
     const partialArchivePath = `${archivePath}.download`;
     removeDirectorySafe(partialArchivePath);
@@ -494,7 +497,7 @@ function downloadAndExtract(platform, arch, tag, cacheDir = getAioncoreCacheDir(
 // ---------------------------------------------------------------------------
 
 /**
- * Prepare aioncore binary for packaging.
+ * Prepare the Trace Core binary for packaging.
  *
  * @param {object} options - Configuration options
  * @param {string} options.projectRoot - Project root directory
@@ -516,10 +519,10 @@ function prepareAioncore(options) {
     if (version === 'latest') {
       const resolved = resolveLatestTag();
       if (!resolved) {
-        throw new Error('Failed to resolve latest aioncore release tag from GitHub API');
+        throw new Error('Failed to resolve latest Trace Core release tag from GitHub API');
       }
       tag = resolved;
-      console.log(`Resolved aioncore "latest" → ${tag}`);
+      console.log(`Resolved Trace Core "latest" → ${tag}`);
     } else {
       tag = version.startsWith('v') ? version : `v${version}`;
     }
@@ -531,7 +534,7 @@ function prepareAioncore(options) {
   const expectedVersion = tag || `actions-run-${actionsRunId}`;
 
   console.log(
-    `Preparing aioncore for ${runtimeKey} (${actionsRunId ? `actions run: ${actionsRunId}` : `version: ${tag}`})`
+    `Preparing Trace Core for ${runtimeKey} (${actionsRunId ? `actions run: ${actionsRunId}` : `version: ${tag}`})`
   );
 
   const existingManifest = findReusablePreparedAioncore({
@@ -542,7 +545,7 @@ function prepareAioncore(options) {
     managedResourcesMode,
   });
   if (existingManifest) {
-    console.log(`  Reusing prepared aioncore at resources/bundled-aioncore/${runtimeKey}`);
+    console.log(`  Reusing prepared Trace Core at resources/bundled-aioncore/${runtimeKey}`);
     return { prepared: true, dir: targetDir, sourceType: existingManifest.sourceType || 'existing' };
   }
 
@@ -611,7 +614,7 @@ function prepareAioncore(options) {
 
     writeJson(path.join(targetDir, 'manifest.json'), manifest);
     console.log(
-      `  Bundled aioncore prepared: resources/bundled-aioncore/${runtimeKey}/${binaryName} [source=${sourceType}]`
+      `  Bundled Trace Core prepared: resources/bundled-aioncore/${runtimeKey}/${binaryName} [source=${sourceType}]`
     );
     if (bundledManagedResourcesDir) {
       console.log(`  Bundled managed resources prepared: ${bundledManagedResourcesDir}`);
@@ -621,7 +624,7 @@ function prepareAioncore(options) {
     return { prepared: true, dir: targetDir, sourceType };
   }
 
-  throw new Error(`aioncore binary not found for ${runtimeKey} (tag: ${tag})`);
+  throw new Error(`Trace Core binary not found for ${runtimeKey} (tag: ${tag})`);
 }
 
 module.exports = {

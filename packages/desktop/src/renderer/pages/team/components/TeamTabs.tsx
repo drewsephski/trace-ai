@@ -300,16 +300,10 @@ const TeamTabs: React.FC<TeamTabsProps> = ({ onTabClick, pendingCounts }) => {
           })}
         </div>
         {showLeftFade && (
-          <div
-            className='pointer-events-none absolute left-0 top-0 bottom-0 w-32px z-10'
-            style={{ background: 'linear-gradient(90deg, var(--color-bg-1), transparent)' }}
-          />
+          <div className={`${styles.tabFadeLeft} pointer-events-none absolute left-0 top-0 bottom-0 w-32px z-10`} />
         )}
         {showRightFade && (
-          <div
-            className='pointer-events-none absolute top-0 bottom-0 w-32px z-10'
-            style={{ right: '0', background: 'linear-gradient(270deg, var(--color-bg-1), transparent)' }}
-          />
+          <div className={`${styles.tabFadeRight} pointer-events-none absolute top-0 bottom-0 w-32px z-10`} />
         )}
       </div>
     </div>

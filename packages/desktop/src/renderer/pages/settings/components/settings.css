@@ -1,3 +1,147 @@
+/* Shared settings visual system */
+.trace-settings-shell {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--trace-panel-muted, var(--bg-2)) 76%, transparent),
+      transparent 220px
+    ),
+    var(--bg-1);
+}
+
+.settings-page-content {
+  color: var(--text-primary);
+}
+
+.settings-page-content h1,
+.settings-page-content h2,
+.settings-page-content h3 {
+  letter-spacing: 0;
+}
+
+.settings-page-content h1 {
+  margin-top: 0;
+  color: var(--text-primary);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 34px;
+}
+
+.settings-page-content h2,
+.settings-page-content h3 {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+.settings-page-content > div,
+.settings-page-content section,
+.settings-page-content .arco-card,
+.settings-page-content .arco-list,
+.settings-page-content .arco-collapse,
+.settings-page-content .arco-tabs-content,
+.settings-page-content [class*='card'],
+.settings-page-content [class*='Card'] {
+  border-color: var(--trace-border, var(--border-base));
+}
+
+.settings-page-content .arco-card,
+.settings-page-content .arco-list,
+.settings-page-content .arco-collapse {
+  border-radius: var(--trace-radius-lg);
+  background: var(--trace-panel, var(--bg-base));
+  box-shadow: var(--trace-shadow-soft);
+}
+
+.settings-page-content .arco-card-header,
+.settings-page-content .arco-list-header,
+.settings-page-content .arco-collapse-item-header {
+  border-color: var(--trace-border, var(--border-base));
+  background: color-mix(in srgb, var(--trace-panel-muted, var(--bg-2)) 62%, transparent);
+}
+
+.settings-page-content .arco-tabs-header {
+  border-color: var(--trace-border, var(--border-base));
+}
+
+.settings-page-content .arco-tabs-header-title {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-page-content .arco-tabs-header-title-active {
+  color: var(--text-primary);
+}
+
+.settings-page-content .arco-tabs-header-ink {
+  height: 2px;
+  border-radius: 999px;
+  background: var(--trace-accent, var(--brand));
+}
+
+.settings-page-content .arco-form-label-item,
+.settings-page-content .arco-form-item-label {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.settings-page-content .arco-input,
+.settings-page-content .arco-textarea,
+.settings-page-content .arco-input-inner-wrapper,
+.settings-page-content .arco-select-view,
+.settings-page-content .arco-picker,
+.settings-page-content .arco-input-number {
+  border-color: var(--trace-border, var(--border-base)) !important;
+  border-radius: var(--trace-radius-md) !important;
+  background: var(--bg-base) !important;
+}
+
+.settings-page-content .arco-input:hover,
+.settings-page-content .arco-textarea:hover,
+.settings-page-content .arco-input-inner-wrapper:hover,
+.settings-page-content .arco-select-view:hover,
+.settings-page-content .arco-picker:hover,
+.settings-page-content .arco-input-number:hover {
+  border-color: var(--trace-border-strong, var(--border-base)) !important;
+}
+
+.settings-page-content .arco-empty {
+  border: 1px dashed color-mix(in srgb, var(--trace-border-strong, var(--border-base)) 74%, transparent);
+  border-radius: var(--trace-radius-lg);
+  background: color-mix(in srgb, var(--trace-panel-muted, var(--bg-2)) 72%, transparent);
+  padding: 28px 18px;
+}
+
+.settings-sider {
+  padding: 2px 0 8px;
+}
+
+.settings-sider__group-header {
+  color: var(--color-text-3) !important;
+  font-family: var(--font-mono);
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.settings-sider__item {
+  border: 1px solid transparent;
+}
+
+.settings-sider__item:hover {
+  border-color: color-mix(in srgb, var(--trace-border, var(--border-base)) 68%, transparent);
+}
+
+.settings-sider__item[class~='!bg-fill-3'],
+.settings-sider__item[aria-current='page'] {
+  border-color: color-mix(in srgb, var(--trace-accent, var(--brand)) 18%, var(--trace-border));
+}
+
 /* Settings mobile top nav */
 @media (max-width: 767px) {
   .settings-mobile-top-nav {
@@ -22,18 +166,18 @@
     gap: 6px;
     height: 36px;
     padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border-base);
-    background: var(--bg-1);
+    border-radius: var(--trace-radius-md) !important;
+    border: 1px solid var(--trace-border, var(--border-base)) !important;
+    background: var(--trace-panel, var(--bg-base)) !important;
     color: var(--text-secondary);
     font-size: 14px;
     line-height: 20px;
   }
 
   .settings-mobile-top-nav__item--active {
-    background: var(--bg-active);
+    background: var(--trace-accent-soft, var(--bg-active)) !important;
     color: var(--text-primary);
-    border-color: var(--border-base);
+    border-color: var(--trace-border-strong, var(--border-base)) !important;
   }
 
   .settings-mobile-top-nav__icon {

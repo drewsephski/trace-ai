@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import MarkdownView from '@/renderer/components/Markdown';
 
@@ -56,6 +56,7 @@ vi.mock('@arco-design/web-react', () => ({
 }));
 
 vi.mock('@icon-park/react', () => ({
+  Check: () => <span data-testid='check-icon' />,
   Copy: () => <span data-testid='copy-icon' />,
 }));
 
@@ -180,6 +181,17 @@ describe('MarkdownView local file links', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
     expect(copyTextMock).toHaveBeenCalledWith('C:/Users/Administrator/AppData/Roaming/Trace/report.xlsx');
+  });
+
+  it('shows a copied checkmark after copying a local file reference', async () => {
+    render(<MarkdownView>{'[report.xlsx](/C:/Users/Administrator/AppData/Roaming/Trace/report.xlsx)'}</MarkdownView>);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Copied' })).toHaveAttribute('data-copied', 'true');
+    });
+    expect(screen.getByTestId('check-icon')).toBeInTheDocument();
   });
 
   it('keeps ordinary http links as browser anchors', () => {

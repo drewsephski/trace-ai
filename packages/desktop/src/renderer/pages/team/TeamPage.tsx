@@ -563,6 +563,7 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
                         }}
                         data-slot-id={assistant.slot_id}
                         data-role={isLeaderSlot ? 'leader' : 'member'}
+                        data-active={assistant.slot_id === activeSlotId ? 'true' : 'false'}
                         className={`${styles.slotFrame} relative h-full`}
                         style={{
                           ...slotSizing,

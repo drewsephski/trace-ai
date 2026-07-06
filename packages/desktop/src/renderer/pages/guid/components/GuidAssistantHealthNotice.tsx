@@ -3,6 +3,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GuidAssistantHealth } from '../hooks/useGuidAssistantSelection';
 import { getAgentDisplayStatusColor, getAgentDisplayStatusLabelKey } from '@/renderer/utils/model/agentTypes';
+import styles from '../index.module.css';
 
 type GuidAssistantHealthNoticeProps = {
   health: GuidAssistantHealth;
@@ -22,22 +23,22 @@ const GuidAssistantHealthNotice: React.FC<GuidAssistantHealthNoticeProps> = ({
   const fallbackAssistantId = health.fallbackAssistantId;
 
   return (
-    <div
-      data-testid='guid-assistant-health-notice'
-      className='mt-12px flex w-full items-center gap-10px rounded-8px border border-solid border-[color:var(--color-warning-3)] bg-[color:var(--color-warning-1)] px-12px py-10px'
-    >
-      <Tag color={getAgentDisplayStatusColor(health.displayStatus)} className='shrink-0'>
-        {t(getAgentDisplayStatusLabelKey(health.displayStatus))}
-      </Tag>
-      <div className='min-w-0 flex-1 text-12px leading-18px text-t-secondary'>
-        <div className='font-600 text-t-primary'>{t('guid.assistantHealth.title')}</div>
-        <div className='truncate'>{health.message || t('guid.assistantHealth.description')}</div>
+    <div data-testid='guid-assistant-health-notice' className={styles.assistantHealthNotice}>
+      <div className={styles.assistantHealthCopy}>
+        <div className={styles.assistantHealthHeader}>
+          <div className={styles.assistantHealthTitle}>{t('guid.assistantHealth.title')}</div>
+          <Tag color={getAgentDisplayStatusColor(health.displayStatus)} className='shrink-0'>
+            {t(getAgentDisplayStatusLabelKey(health.displayStatus))}
+          </Tag>
+        </div>
+        <div className={styles.assistantHealthDescription}>{t('guid.assistantHealth.description')}</div>
+        {health.message ? <div className={styles.assistantHealthDetail}>{health.message}</div> : null}
       </div>
       {fallbackAssistantId ? (
         <Button
           size='small'
-          type='outline'
-          className='shrink-0'
+          type='primary'
+          className={styles.assistantHealthAction}
           onClick={() => onSwitchToFallback(fallbackAssistantId)}
           data-testid='guid-assistant-health-switch'
         >
@@ -47,7 +48,7 @@ const GuidAssistantHealthNotice: React.FC<GuidAssistantHealthNoticeProps> = ({
         <Button
           size='small'
           type='outline'
-          className='shrink-0'
+          className={styles.assistantHealthAction}
           onClick={onOpenAgentSettings}
           data-testid='guid-assistant-health-settings'
         >

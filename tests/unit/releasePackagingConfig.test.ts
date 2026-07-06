@@ -68,10 +68,10 @@ describe('release packaging configuration', () => {
     expect(prepareScript).toContain("process.env.TRACE_MANAGED_RESOURCES_MODE === 'bundled' ? 'bundled' : 'download'");
   });
 
-  it('caches AionCore release archives across CI builds', () => {
+  it('caches Trace Core release archives across CI builds', () => {
     const workflow = readProjectFile('.github/workflows/_build-reusable.yml');
 
-    expect(workflow).toContain('Cache AionCore archives');
+    expect(workflow).toContain('Cache Trace Core archives');
     expect(workflow).toContain('TRACE_AIONCORE_CACHE_DIR: ${{ runner.temp }}/aioncore-cache');
     expect(workflow).toContain('aioncore-cache-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles');
   });

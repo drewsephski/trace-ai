@@ -2,7 +2,12 @@
 
 /* Sticky section labels in the sider (team / cron / projects / timeline). */
 .sider-section-label {
-  background-color: var(--bg-2);
+  background-color: color-mix(in srgb, var(--trace-panel-muted, var(--bg-2)) 94%, transparent);
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 /* Sidebar row action buttons (more / plus) — use opaque tokens so text
@@ -28,14 +33,15 @@
    shared by sidebar section titles and settings group headers. */
 [data-theme='dark'] .sider-section-title,
 [data-theme='dark'] .settings-sider__group-header {
-  color: #9098a1;
+  color: color-mix(in srgb, var(--text-secondary) 76%, transparent);
 }
 
 /* Layout sider base styles */
 .layout-sider {
   overflow-x: hidden;
   box-shadow: none !important;
-  border-right: 1px solid var(--border-base);
+  border-right: 1px solid var(--color-border-2);
+  background: color-mix(in srgb, var(--trace-panel-muted, var(--bg-2)) 92%, var(--bg-base)) !important;
 }
 
 /* Arco Layout inner container needs flex layout so Header + Content + Footer
@@ -57,28 +63,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  width: 132px;
-  min-height: 42px;
+  width: 126px;
+  min-height: 38px;
   margin-left: -8px;
-  padding: 7px 14px;
+  padding: 6px 12px;
   box-sizing: border-box;
-  border-radius: 8px;
-}
-
-.layout-sider-brand--dark {
-  border: 1px solid color-mix(in srgb, var(--color-black) 58%, var(--inverse));
-  background: color-mix(in srgb, var(--color-black) 62%, var(--inverse));
-  box-shadow:
-    0 8px 24px color-mix(in srgb, var(--color-black) 14%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--inverse) 14%, transparent);
-}
-
-[data-theme='dark'] .layout-sider-brand--dark {
-  border-color: color-mix(in srgb, var(--color-black) 58%, var(--inverse));
-  background: color-mix(in srgb, var(--color-black) 62%, var(--inverse));
-  box-shadow:
-    0 8px 24px color-mix(in srgb, var(--color-black) 22%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--inverse) 10%, transparent);
 }
 
 .layout-sider-content {
@@ -100,10 +89,23 @@
 /* Sidebar item transitions (shared by chat-history and settings-sider) */
 .chat-history__item,
 .settings-sider__item {
+  border-radius: var(--trace-radius-md);
   transition:
     padding 0.2s ease,
     margin 0.2s ease,
     background-color 0.2s ease;
+}
+
+.chat-history__item:hover,
+.settings-sider__item:hover {
+  background: color-mix(in srgb, var(--trace-accent-soft, var(--color-fill-1)) 54%, transparent);
+}
+
+.chat-history__item[aria-current='page'],
+.chat-history__item[class~='!bg-fill-3'],
+.settings-sider__item[aria-current='page'] {
+  background: color-mix(in srgb, var(--trace-accent-soft, var(--aou-1)) 68%, var(--bg-base));
+  box-shadow: inset 2px 0 0 var(--trace-accent, var(--aou-6));
 }
 
 .chat-history__item-name,

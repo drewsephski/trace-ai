@@ -152,7 +152,7 @@ describe('verifyBundledAioncoreResources', () => {
     expect(result.missing).toContain('bundled-aioncore/win32-x64/manifest.json<arch:x64>');
   });
 
-  it('reports stale bundled AionCore versions against the package pin', () => {
+  it('reports stale bundled Trace Core versions against the package pin', () => {
     writeJson(join(resourcesDir, 'bundled-aioncore', 'win32-x64', 'manifest.json'), {
       platform: 'win32',
       arch: 'x64',

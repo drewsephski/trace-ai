@@ -9,8 +9,8 @@ import { normalizeTraceToolDisplayText } from '@/common/chat/chatLib';
 import type { IMessageToolGroup } from '@/common/chat/chatLib';
 import { iconColors } from '@/renderer/styles/colors';
 import { Alert, Button, Image, Message, Radio, Tag, Tooltip } from '@arco-design/web-react';
-import { Copy, Download, LoadingOne } from '@icon-park/react';
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import { Check, Copy, Download, LoadingOne } from '@icon-park/react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import FeedbackButton from '@/renderer/components/base/FeedbackButton';
 import FileChangesPanel from '@/renderer/components/base/FileChangesPanel';
@@ -41,7 +41,7 @@ interface IMessageToolGroupProps {
 
 const useConfirmationButtons = (
   confirmationDetails: IMessageToolGroupProps['message']['content'][number]['confirmationDetails'],
-  t: (key: string, options?: any) => string
+  t: (key: string, options?: Record<string, unknown>) => string
 ) => {
   return useMemo(() => {
     if (!confirmationDetails) return {};
@@ -231,18 +231,20 @@ const ImageDisplay: React.FC<{
   const { t } = useTranslation();
   const [messageApi, messageContext] = Message.useMessage();
   const [imageUrl, setImageUrl] = useState<string>(imgUrl);
+  const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const { inPreviewGroup } = useContext(ImagePreviewContext);
+  const copyResetTimerRef = useRef<number | null>(null);
 
   // 如果是本地路径，需要加载为 base64 Load local paths as base64
-  React.useEffect(() => {
+  useEffect(() => {
     if (imgUrl.startsWith('data:') || imgUrl.startsWith('http')) {
       setImageUrl(imgUrl);
       setLoading(false);
     } else {
       setLoading(true);
-      setError(false);
+      setHasError(false);
       ipcBridge.fs.getImageBase64
         .invoke({ path: imgUrl })
         .then((base64) => {
@@ -254,11 +256,30 @@ const ImageDisplay: React.FC<{
         })
         .catch((error) => {
           console.error('Failed to load image:', error);
-          setError(true);
+          setHasError(true);
           setLoading(false);
         });
     }
   }, [imgUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetTimerRef.current) {
+        window.clearTimeout(copyResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const markCopied = useCallback(() => {
+    setCopied(true);
+    if (copyResetTimerRef.current) {
+      window.clearTimeout(copyResetTimerRef.current);
+    }
+    copyResetTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      copyResetTimerRef.current = null;
+    }, 1600);
+  }, []);
 
   // 获取图片 blob（复用逻辑）Get image blob (reusable logic)
   const getImageBlob = useCallback(async (): Promise<Blob> => {
@@ -278,6 +299,7 @@ const ImageDisplay: React.FC<{
               [blob.type]: blob,
             }),
           ]);
+          markCopied();
           messageApi.success(t('messages.copySuccess', { defaultValue: 'Copied' }));
           return;
         } catch (clipboardError) {
@@ -289,8 +311,8 @@ const ImageDisplay: React.FC<{
       const img = document.createElement('img');
       img.src = imageUrl;
       await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', reject, { once: true });
       });
 
       const canvas = document.createElement('canvas');
@@ -315,6 +337,7 @@ const ImageDisplay: React.FC<{
               'image/png': canvasBlob,
             }),
           ]);
+          markCopied();
           messageApi.success(t('messages.copySuccess', { defaultValue: 'Copied' }));
         } catch (canvasError) {
           console.error('[ImageDisplay] Canvas fallback also failed:', canvasError);
@@ -325,7 +348,7 @@ const ImageDisplay: React.FC<{
       console.error('Failed to copy image:', error);
       messageApi.error(t('messages.copyFailed', { defaultValue: 'Failed to copy' }));
     }
-  }, [getImageBlob, imageUrl, t, messageApi]);
+  }, [getImageBlob, imageUrl, markCopied, t, messageApi]);
 
   const handleDownload = useCallback(async () => {
     try {
@@ -360,7 +383,7 @@ const ImageDisplay: React.FC<{
   }
 
   // 错误状态 Error state
-  if (error || !imageUrl) {
+  if (hasError || !imageUrl) {
     return (
       <div className='flex items-center gap-8px my-8px text-t-secondary text-sm'>
         <span>{t('messages.imageLoadFailed', { defaultValue: 'Failed to load image' })}</span>
@@ -391,12 +414,22 @@ const ImageDisplay: React.FC<{
         {inPreviewGroup ? imageElement : <Image.PreviewGroup>{imageElement}</Image.PreviewGroup>}
         {/* 操作按钮 Action buttons */}
         <div className='flex gap-8px'>
-          <Tooltip content={t('common.copy', { defaultValue: 'Copy' })}>
+          <Tooltip
+            content={
+              copied ? t('common.copySuccess', { defaultValue: 'Copied' }) : t('common.copy', { defaultValue: 'Copy' })
+            }
+          >
             <Button
               type='secondary'
               size='small'
               shape='circle'
-              icon={<Copy theme='outline' size='14' fill={iconColors.primary} />}
+              icon={
+                copied ? (
+                  <Check theme='outline' size='14' fill={iconColors.success} />
+                ) : (
+                  <Copy theme='outline' size='14' fill={iconColors.primary} />
+                )
+              }
               onClick={handleCopy}
             />
           </Tooltip>

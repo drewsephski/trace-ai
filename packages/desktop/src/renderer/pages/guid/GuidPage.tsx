@@ -252,7 +252,6 @@ const GuidPage: React.FC = () => {
 
     return [t('guid.defaultPrompts.capabilities'), t('guid.defaultPrompts.skills'), t('guid.defaultPrompts.tools')];
   }, [localeKey, selectedAssistantDetail, selectedAssistantRecord, selectedAssistantId, t]);
-
   // Sync disabledBuiltinSkills + enabledSkills from assistant detail defaults.
   useEffect(() => {
     if (!selectedAssistantId || !selectedAssistantDetail) {
@@ -500,86 +499,98 @@ const GuidPage: React.FC = () => {
   return (
     <ConfigProvider getPopupContainer={() => guidContainerRef.current || document.body}>
       <div ref={guidContainerRef} className={styles.guidContainer}>
-        <div className={styles.guidLayout}>
-          <div className={styles.heroHeader}>
-            <p className='text-2xl font-semibold mb-0 text-0 text-center'>{t('conversation.welcome.title')}</p>
+        {!agentSelection.selectedAssistantHealth.available ? (
+          <div className={styles.assistantHealthFloating}>
+            <GuidAssistantHealthNotice
+              health={agentSelection.selectedAssistantHealth}
+              onOpenAgentSettings={handleOpenAgentSettings}
+              onSwitchToFallback={agentSelection.setSelectedAssistantId}
+            />
           </div>
+        ) : null}
 
-          <AssistantSelectionArea
-            selectedAssistantId={agentSelection.selectedAssistantId}
-            assistants={agentSelection.assistants}
-            localeKey={localeKey}
-            onSelectAssistant={handleSelectAssistant}
-          />
-
-          <GuidAssistantHealthNotice
-            health={agentSelection.selectedAssistantHealth}
-            onOpenAgentSettings={handleOpenAgentSettings}
-            onSwitchToFallback={agentSelection.setSelectedAssistantId}
-          />
-
-          <GuidInputCard
-            input={guidInput.input}
-            onInputChange={handleInputChange}
-            onKeyDown={handleInputKeyDown}
-            onPaste={guidInput.onPaste}
-            onFocus={guidInput.handleTextareaFocus}
-            onBlur={guidInput.handleTextareaBlur}
-            placeholder={typewriterPlaceholder || t('conversation.welcome.placeholder')}
-            isInputActive={guidInput.isInputFocused}
-            isFileDragging={guidInput.isFileDragging}
-            activeBorderColor={activeBorderColor}
-            inactiveBorderColor={inactiveBorderColor}
-            activeShadow={activeShadow}
-            dragHandlers={guidInput.dragHandlers}
-            files={guidInput.files}
-            onRemoveFile={guidInput.handleRemoveFile}
-            actionRow={actionRowNode}
-            workspaceDir={guidInput.dir}
-            onSelectWorkspace={(dir) => guidInput.setDir(dir)}
-            onClearWorkspace={() => guidInput.setDir('')}
-          />
-
-          <div className={styles.teamHint} data-testid='guid-team-hint'>
-            <div className={styles.teamHintIcon}>
-              <Peoples theme='outline' size='16' fill='currentColor' />
+        <div className={styles.guidReferenceShell}>
+          <main className={styles.guidLayout}>
+            <div className={styles.heroHeader}>
+              <p className={styles.traceKicker}>Trace</p>
+              <h1 className={styles.heroTitle}>{t('guid.reference.startTitle')}</h1>
+              <span className={styles.compatHeading}>{t('conversation.welcome.title')}</span>
+              <p className={styles.heroSubtitle}>{t('guid.reference.startSubtitle')}</p>
             </div>
-            <div className={styles.teamHintCopy}>
-              <div className={styles.teamHintTitle}>{t('guid.teamHint.title')}</div>
-              <div className={styles.teamHintDescription}>{t('guid.teamHint.description')}</div>
-            </div>
-            <Button
-              type='outline'
-              className={styles.teamHintAction}
-              onClick={() => setCreateTeamVisible(true)}
-              data-testid='guid-create-team-button'
-            >
-              {t('guid.teamHint.action')}
-            </Button>
-          </div>
 
-          {selectedAssistantPrompts.length > 0 ? (
-            <div className='mt-18px w-full animate-fade-in'>
-              <div className={`${styles.assistantPromptHint} mb-10px text-left`}>
-                {t('guid.promptExamplesHint', { defaultValue: 'Try these example prompts:' })}
+            <AssistantSelectionArea
+              selectedAssistantId={agentSelection.selectedAssistantId}
+              assistants={agentSelection.assistants}
+              localeKey={localeKey}
+              onSelectAssistant={handleSelectAssistant}
+            />
+
+            <GuidInputCard
+              input={guidInput.input}
+              onInputChange={handleInputChange}
+              onKeyDown={handleInputKeyDown}
+              onPaste={guidInput.onPaste}
+              onFocus={guidInput.handleTextareaFocus}
+              onBlur={guidInput.handleTextareaBlur}
+              placeholder={typewriterPlaceholder || t('guid.reference.composerPlaceholder')}
+              isInputActive={guidInput.isInputFocused}
+              isFileDragging={guidInput.isFileDragging}
+              activeBorderColor={activeBorderColor}
+              inactiveBorderColor={inactiveBorderColor}
+              activeShadow={activeShadow}
+              dragHandlers={guidInput.dragHandlers}
+              files={guidInput.files}
+              onRemoveFile={guidInput.handleRemoveFile}
+              actionRow={actionRowNode}
+              workspaceDir={guidInput.dir}
+              onSelectWorkspace={(dir) => guidInput.setDir(dir)}
+              onClearWorkspace={() => guidInput.setDir('')}
+            />
+
+            <div className={styles.teamHint} data-testid='guid-team-hint'>
+              <div className={styles.teamHintIcon}>
+                <Peoples theme='outline' size='16' fill='currentColor' />
               </div>
-              <div className='flex flex-col gap-9px'>
-                {selectedAssistantPrompts.map((prompt, index) => (
-                  <Button
-                    key={`${index}-${prompt}`}
-                    type='text'
-                    className='!h-auto !w-full !rounded-10px !border !border-border-2 !bg-bg-base !px-10px !py-10px !text-left !text-12.5px !text-t-secondary !whitespace-normal !break-words transition-colors hover:!border-aou-6 hover:!text-t-primary'
-                    onClick={() => {
-                      guidInput.setInput(prompt);
-                      guidInput.handleTextareaFocus();
-                    }}
-                  >
-                    {prompt}
-                  </Button>
-                ))}
+              <div className={styles.teamHintCopy}>
+                <div className={styles.teamHintTitle}>{t('guid.teamHint.title')}</div>
+                <div className={styles.teamHintDescription}>{t('guid.teamHint.description')}</div>
               </div>
+              <Button
+                type='outline'
+                className={styles.teamHintAction}
+                onClick={() => setCreateTeamVisible(true)}
+                data-testid='guid-create-team-button'
+              >
+                {t('guid.teamHint.action')}
+              </Button>
             </div>
-          ) : null}
+
+            {selectedAssistantPrompts.length > 0 ? (
+              <div className={styles.promptExamples}>
+                <div className={styles.promptExamplesHeader}>{t('guid.promptExamplesHint')}</div>
+                <div className={styles.promptExampleRow}>
+                  {selectedAssistantPrompts.map((prompt, index) => (
+                    <Button
+                      key={`${index}-${prompt}`}
+                      type='text'
+                      className={`${styles.promptExampleButton} !whitespace-normal !break-words`}
+                      onClick={() => {
+                        guidInput.setInput(prompt);
+                        guidInput.handleTextareaFocus();
+                      }}
+                    >
+                      {prompt}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <div className={styles.localStatus}>
+              <span className={styles.localStatusDot} />
+              <span>{t('guid.reference.localStatus')}</span>
+            </div>
+          </main>
         </div>
 
         <QuickActionButtons

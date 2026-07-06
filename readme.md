@@ -128,7 +128,7 @@ The release workflow builds desktop artifacts and uploads installer/update metad
 - `packages/shared-scripts/`: shared build and packaging helpers.
 - `scripts/`: release, install, build, and maintenance scripts.
 - `tests/`: unit, integration, and e2e coverage.
-- `resources/`: app icons, README assets, release resources, and packaged runtime assets.
+- `resources/`: app icons, README assets, release resources, and packaged Trace local runtime assets.
 
 ## Compatibility Notes
 

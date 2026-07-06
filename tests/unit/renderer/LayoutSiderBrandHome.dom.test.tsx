@@ -19,6 +19,9 @@ let currentPathname = '/guid';
 const platformMocks = vi.hoisted(() => ({
   isElectronDesktopMock: vi.fn(() => false),
 }));
+const themeMocks = vi.hoisted((): { theme: 'light' | 'dark' } => ({
+  theme: 'light',
+}));
 vi.mock('react-router-dom', () => ({
   useNavigate: () => navigate,
   useLocation: () => ({ pathname: currentPathname, search: '', hash: '' }),
@@ -52,11 +55,19 @@ vi.mock('@renderer/hooks/file/useDirectorySelection', () => ({
 vi.mock('@renderer/utils/ui/siderTooltip', () => ({ cleanupSiderTooltips: () => {} }));
 vi.mock('@renderer/hooks/ui/useConversationShortcuts', () => ({ useConversationShortcuts: () => {} }));
 vi.mock('@renderer/utils/platform', () => ({ isElectronDesktop: platformMocks.isElectronDesktopMock }));
+vi.mock('@renderer/hooks/context/ThemeContext', () => ({
+  useThemeContext: () => ({ theme: themeMocks.theme }),
+}));
 
 import Layout from '@renderer/components/layout/Layout';
 import { RouteErrorBoundary } from '@renderer/components/layout/Router';
 
 const renderLayout = () => render(<Layout sider={<div>sider</div>} />);
+const readInlineSvg = (element: HTMLElement): string => {
+  const src = element.getAttribute('src') ?? '';
+  expect(src).toMatch(/^data:image\/svg\+xml;base64,/);
+  return window.atob(src.split(',')[1] ?? '');
+};
 
 const BACK_KEY = 'common.back';
 
@@ -84,6 +95,7 @@ describe('Layout sider brand Home button', () => {
     navigate.mockClear();
     openDevTools.mockClear();
     platformMocks.isElectronDesktopMock.mockReturnValue(false);
+    themeMocks.theme = 'light';
     sessionStorage.clear();
     currentPathname = '/guid';
   });
@@ -148,16 +160,33 @@ describe('Layout sider brand Home button', () => {
     // No actionable role/label in chat routes.
     expect(screen.queryByLabelText(BACK_KEY)).toBeNull();
     const wordmark = screen.getByAltText('Trace');
-    expect(screen.getByTestId('layout-sider-brand-icon')).toHaveClass('layout-sider-brand--dark');
+    expect(screen.getByTestId('layout-sider-brand-icon')).not.toHaveClass('layout-sider-brand--dark');
+    const svg = readInlineSvg(wordmark);
+    expect(svg).toContain('Trace wordmark for light mode');
+    expect(svg).not.toContain('<circle');
     fireEvent.click(wordmark);
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('keeps the settings route brand wordmark on the dark contrast background', () => {
+  it('renders the settings route brand wordmark without a contrast badge', () => {
     currentPathname = '/settings/about';
     renderLayout();
 
-    expect(screen.getByLabelText(BACK_KEY)).toHaveClass('layout-sider-brand--dark');
+    expect(screen.getByLabelText(BACK_KEY)).toHaveClass('layout-sider-brand');
+    expect(screen.getByLabelText(BACK_KEY)).not.toHaveClass('layout-sider-brand--dark');
+  });
+
+  it('uses the light text wordmark for dark themes', () => {
+    themeMocks.theme = 'dark';
+    currentPathname = '/guid';
+    renderLayout();
+
+    const wordmark = screen.getByAltText('Trace');
+    const svg = readInlineSvg(wordmark);
+    expect(svg).toContain('Premium Trace wordmark');
+    expect(svg).toContain('#ffffff');
+    expect(svg).not.toContain('<circle');
+    expect(svg).not.toContain('Trace wordmark for light mode');
   });
 
   it('does not navigate when the wordmark is clicked in a non-settings route', () => {

@@ -86,7 +86,7 @@ const ScheduledTasksPage: React.FC = () => {
   return (
     <div
       className={classNames(
-        'w-full min-h-full box-border overflow-y-auto',
+        'w-full min-h-full box-border overflow-y-auto trace-settings-shell',
         isMobile ? 'px-16px py-14px' : 'px-12px py-24px md:px-40px md:py-32px'
       )}
     >
@@ -124,7 +124,7 @@ const ScheduledTasksPage: React.FC = () => {
           </p>
         </div>
 
-        <div className='grid w-full box-border grid-cols-[minmax(0,1fr)_auto] items-center gap-x-12px gap-y-10px rounded-12px border border-solid border-[var(--color-border-2)] bg-fill-2 px-14px py-12px sm:rounded-14px sm:px-16px max-[520px]:grid-cols-1'>
+        <div className='trace-panel-muted grid w-full box-border grid-cols-[minmax(0,1fr)_auto] items-center gap-x-12px gap-y-10px px-14px py-12px sm:px-16px max-[520px]:grid-cols-1'>
           <span
             className={classNames(
               'min-w-0 text-t-primary',
@@ -144,11 +144,11 @@ const ScheduledTasksPage: React.FC = () => {
         </div>
 
         {loading ? (
-          <div className='flex min-h-220px items-center justify-center rounded-16px border border-dashed border-border-2 bg-fill-1'>
+          <div className='trace-empty-state flex min-h-220px items-center justify-center'>
             <Spin />
           </div>
         ) : jobs.length === 0 ? (
-          <div className='flex min-h-220px items-center justify-center rounded-16px border border-dashed border-border-2 bg-fill-1'>
+          <div className='trace-empty-state flex min-h-220px items-center justify-center'>
             <Empty description={t('cron.noTasks')} />
           </div>
         ) : (
@@ -170,8 +170,8 @@ const ScheduledTasksPage: React.FC = () => {
                 <div
                   key={job.id}
                   className={classNames(
-                    'group flex cursor-pointer flex-col border border-solid border-[var(--color-border-2)] bg-fill-1 transition-colors duration-200 hover:border-[var(--color-border-3)] hover:shadow-sm',
-                    isMobile ? 'rounded-12px px-16px py-16px' : 'rounded-12px px-20px py-18px'
+                    'trace-panel group flex cursor-pointer flex-col transition-colors duration-200 hover:border-[var(--trace-border-strong)]',
+                    isMobile ? 'px-16px py-16px' : 'px-20px py-18px'
                   )}
                   onClick={() => handleGoToDetail(job)}
                 >

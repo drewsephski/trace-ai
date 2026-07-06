@@ -1,39 +1,47 @@
 .teamWorkspace {
   --team-readable: var(--text-primary, var(--color-text-1));
   --team-muted: var(--text-secondary, var(--color-text-2));
-  --team-subtle: color-mix(in srgb, var(--team-muted) 72%, transparent);
-  --team-surface: color-mix(in srgb, var(--color-bg-1) 94%, var(--color-bg-2) 6%);
-  --team-panel: color-mix(in srgb, var(--color-bg-1) 68%, var(--color-bg-2) 32%);
-  --team-panel-strong: color-mix(in srgb, var(--color-bg-2) 72%, var(--color-fill-2) 28%);
-  --team-raised: color-mix(in srgb, var(--color-bg-2) 76%, var(--color-bg-3) 24%);
-  --team-raised-strong: color-mix(in srgb, var(--color-bg-2) 64%, var(--color-fill-3) 36%);
-  --team-line: color-mix(in srgb, var(--color-border-2) 82%, transparent);
-  --team-line-strong: color-mix(in srgb, var(--color-border-1, var(--color-border-2)) 76%, var(--team-muted) 24%);
-  --team-accent: var(--color-success-6);
-  --team-accent-soft: color-mix(in srgb, var(--team-accent) 16%, transparent);
+  --team-surface: color-mix(in srgb, var(--trace-panel-muted, var(--color-bg-1)) 84%, var(--bg-base) 16%);
+  --team-panel: color-mix(
+    in srgb,
+    var(--trace-panel, var(--color-bg-1)) 78%,
+    var(--trace-panel-muted, var(--color-bg-2)) 22%
+  );
+  --team-panel-strong: color-mix(in srgb, var(--trace-panel-muted, var(--color-bg-2)) 72%, var(--color-fill-2) 28%);
+  --team-rail: color-mix(in srgb, var(--team-readable) 16%, var(--color-bg-2) 84%);
+  --team-raised: color-mix(in srgb, var(--color-bg-2) 78%, var(--color-bg-3) 22%);
+  --team-raised-strong: color-mix(in srgb, var(--color-bg-2) 66%, var(--color-fill-3) 34%);
+  --team-line: color-mix(in srgb, var(--trace-border, var(--color-border-2)) 82%, transparent);
+  --team-line-strong: color-mix(in srgb, var(--trace-border-strong, var(--color-border-2)) 68%, var(--team-muted) 32%);
+  --team-accent: color-mix(in srgb, var(--team-readable) 54%, var(--team-muted) 46%);
+  --team-accent-soft: color-mix(in srgb, var(--team-readable) 9%, transparent);
   --team-shadow-color: color-mix(in srgb, var(--color-text-1) 12%, transparent);
-  --team-shadow: 0 14px 42px var(--team-shadow-color);
-  --team-grid-opacity: 0.16;
+  --team-shadow: var(--trace-shadow-soft, 0 18px 44px var(--team-shadow-color));
+  --team-grid-opacity: 0.07;
   position: relative;
   isolation: isolate;
   color: var(--team-readable);
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-bg-2) 58%, transparent), transparent 148px),
-    radial-gradient(circle at 16% -12%, color-mix(in srgb, var(--team-accent) 5%, transparent), transparent 34%),
+    linear-gradient(180deg, color-mix(in srgb, var(--team-rail) 42%, transparent), transparent 168px),
+    linear-gradient(90deg, color-mix(in srgb, var(--team-readable) 3%, transparent), transparent 32%),
     var(--team-surface);
+  font-feature-settings:
+    'ss01' 1,
+    'cv11' 1;
 }
 
 :global([data-theme='dark']) .teamWorkspace,
 :global(body[arco-theme='dark']) .teamWorkspace {
-  --team-surface: color-mix(in srgb, var(--bg-base, var(--color-bg-1)) 78%, var(--color-bg-1) 22%);
-  --team-panel: color-mix(in srgb, var(--color-bg-2) 82%, var(--color-bg-3) 18%);
-  --team-panel-strong: color-mix(in srgb, var(--color-bg-3) 74%, var(--color-fill-1) 26%);
-  --team-raised: color-mix(in srgb, var(--color-bg-2) 72%, var(--color-fill-1) 28%);
-  --team-raised-strong: color-mix(in srgb, var(--color-bg-3) 64%, var(--color-fill-3) 36%);
-  --team-line: color-mix(in srgb, var(--border-base, var(--color-border-1)) 78%, transparent);
-  --team-line-strong: color-mix(in srgb, var(--team-muted) 26%, var(--border-base, var(--color-border-1)) 74%);
-  --team-shadow-color: color-mix(in srgb, var(--fill-white-to-black, var(--bg-base)) 54%, transparent);
-  --team-grid-opacity: 0.1;
+  --team-surface: color-mix(in srgb, var(--bg-base, var(--color-bg-1)) 62%, var(--color-bg-2) 38%);
+  --team-panel: color-mix(in srgb, var(--color-bg-2) 68%, var(--color-bg-3) 32%);
+  --team-panel-strong: color-mix(in srgb, var(--color-bg-3) 58%, var(--color-fill-1) 42%);
+  --team-rail: color-mix(in srgb, var(--team-readable) 10%, var(--bg-base, var(--color-bg-1)) 90%);
+  --team-raised: color-mix(in srgb, var(--color-bg-2) 58%, var(--color-fill-1) 42%);
+  --team-raised-strong: color-mix(in srgb, var(--color-bg-3) 52%, var(--color-fill-3) 48%);
+  --team-line: color-mix(in srgb, var(--border-base, var(--color-border-1)) 58%, transparent);
+  --team-line-strong: color-mix(in srgb, var(--team-muted) 38%, var(--border-base, var(--color-border-1)) 62%);
+  --team-shadow-color: color-mix(in srgb, var(--fill-white-to-black, var(--bg-base)) 42%, transparent);
+  --team-grid-opacity: 0.045;
 }
 
 .teamWorkspace::before {
@@ -45,15 +53,19 @@
   opacity: var(--team-grid-opacity);
   background-image:
     linear-gradient(var(--team-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--team-line) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(90deg, var(--team-line) 1px, transparent 1px),
+    linear-gradient(90deg, transparent 0, transparent 23px, var(--team-accent-soft) 24px, transparent 25px);
+  background-size:
+    48px 48px,
+    48px 48px,
+    144px 144px;
   mask-image: linear-gradient(180deg, var(--team-readable), transparent 64%);
 }
 
 .readinessWarning {
   margin: 10px 12px 0;
   border: 1px solid color-mix(in srgb, var(--color-warning-6) 30%, var(--team-line));
-  border-radius: 10px;
+  border-radius: var(--trace-radius-lg);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--color-warning-6) 13%, transparent), transparent),
     color-mix(in srgb, var(--team-panel) 92%, var(--color-warning-1) 8%);
@@ -61,31 +73,47 @@
 }
 
 .slotViewport {
-  padding: 10px 12px 12px;
-  gap: 10px;
+  padding: 14px 16px 16px;
+  gap: 14px;
 }
 
 .slotFrame {
-  border: 1px solid var(--team-line);
-  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--team-line) 92%, transparent);
+  border-radius: var(--trace-radius-lg);
   overflow: hidden;
   background: var(--team-panel);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 5%, transparent),
-    0 12px 30px var(--team-shadow-color);
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 7%, transparent),
+    0 16px 34px color-mix(in srgb, var(--team-shadow-color) 76%, transparent);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .slotFrame[data-role='leader'] {
-  border-color: color-mix(in srgb, var(--team-accent) 28%, var(--team-line));
+  border-color: color-mix(in srgb, var(--team-readable) 26%, var(--team-line));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--team-accent) 18%, transparent),
-    0 12px 34px color-mix(in srgb, var(--team-accent) 7%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--team-readable) 11%, transparent),
+    0 16px 38px color-mix(in srgb, var(--team-shadow-color) 64%, transparent);
+}
+
+.slotFrame[data-active='true'] {
+  border-color: color-mix(in srgb, var(--team-readable) 62%, var(--team-line));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--team-readable) 12%, transparent),
+    0 20px 48px color-mix(in srgb, var(--team-shadow-color) 92%, transparent);
+  transform: translateY(-1px);
+}
+
+.slotFrame[data-role='leader'][data-active='true'] {
+  border-color: color-mix(in srgb, var(--team-readable) 68%, var(--team-line));
 }
 
 .teamChatSlot {
   position: relative;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--team-panel-strong) 46%, transparent), transparent 132px),
+    linear-gradient(180deg, color-mix(in srgb, var(--team-panel-strong) 62%, transparent), transparent 136px),
     var(--team-panel);
 }
 
@@ -94,16 +122,12 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(
-    circle at top left,
-    color-mix(in srgb, var(--color-text-1) 4%, transparent),
-    transparent 30%
-  );
+  background: linear-gradient(115deg, color-mix(in srgb, var(--team-readable) 4%, transparent), transparent 38%);
 }
 
 .leaderChatSlot {
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--team-accent) 9%, transparent), transparent 156px),
+    linear-gradient(180deg, color-mix(in srgb, var(--team-readable) 8%, transparent), transparent 164px),
     var(--team-panel);
 }
 
@@ -111,16 +135,20 @@
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
-  width: 3px;
+  width: 2px;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--team-accent), color-mix(in srgb, var(--team-accent) 16%, transparent));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--team-readable) 72%, transparent),
+    color-mix(in srgb, var(--team-readable) 12%, transparent)
+  );
 }
 
 .slotHeader {
   border-bottom: 1px solid var(--team-line);
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 9%, transparent), transparent),
-    color-mix(in srgb, var(--team-panel-strong) 88%, transparent);
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 7%, transparent), transparent),
+    color-mix(in srgb, var(--team-panel-strong) 82%, transparent);
   backdrop-filter: blur(18px) saturate(128%);
 }
 
@@ -132,7 +160,7 @@
 
 .slotHeaderAction {
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--trace-radius-md);
   color: var(--color-text-3);
   transition:
     background-color 140ms ease,
@@ -174,29 +202,30 @@
 
 .scrollArrowButton:hover {
   border-color: color-mix(in srgb, var(--team-muted) 42%, var(--team-line));
-  background: color-mix(in srgb, var(--team-raised-strong) 82%, var(--team-accent) 18%);
+  background: color-mix(in srgb, var(--team-raised-strong) 82%, var(--team-readable) 18%);
   color: var(--team-readable);
   transform: translateY(-1px);
 }
 
 .teamTabBar {
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 6%, transparent), transparent), var(--team-surface);
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 5%, transparent), transparent),
+    color-mix(in srgb, var(--team-surface) 90%, var(--team-rail) 10%);
   border-top: 1px solid var(--team-line);
   border-bottom: 1px solid var(--team-line);
 }
 
 .tabViewport {
-  padding: 6px 8px;
-  gap: 6px;
+  padding: 6px 10px;
+  gap: 8px;
 }
 
 .teamTab {
   min-width: 168px;
   max-width: 260px;
-  height: 34px;
+  height: 38px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: var(--trace-radius-md);
   background: transparent;
   transition:
     background-color 140ms ease,
@@ -207,17 +236,17 @@
 
 .teamTab:hover {
   border-color: var(--team-line);
-  background: color-mix(in srgb, var(--color-fill-2) 58%, transparent);
+  background: color-mix(in srgb, var(--team-raised) 62%, transparent);
 }
 
 .teamTabActive {
-  border-color: color-mix(in srgb, var(--color-text-1) 68%, var(--team-line));
+  border-color: color-mix(in srgb, var(--team-readable) 64%, var(--team-line));
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 8%, transparent), transparent),
-    color-mix(in srgb, var(--team-accent) 7%, var(--color-bg-2));
+    linear-gradient(180deg, color-mix(in srgb, var(--team-readable) 8%, transparent), transparent),
+    color-mix(in srgb, var(--team-readable) 8%, var(--team-raised));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 14%, transparent),
-    0 8px 22px var(--team-shadow-color);
+    inset 0 1px 0 color-mix(in srgb, var(--team-readable) 14%, transparent),
+    0 8px 24px color-mix(in srgb, var(--team-shadow-color) 76%, transparent);
 }
 
 .teamTabLeader {
@@ -233,8 +262,8 @@
 
 .teamTabActive .tabRoleMark,
 .teamTabLeader .tabRoleMark {
-  background: var(--team-accent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--team-accent) 46%, transparent);
+  background: color-mix(in srgb, var(--team-readable) 74%, var(--team-muted) 26%);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--team-readable) 26%, transparent);
 }
 
 .pendingPill {
@@ -265,50 +294,171 @@
 }
 
 .agentStatusActive {
-  color: var(--team-accent);
+  color: color-mix(in srgb, var(--team-readable) 64%, var(--color-success-6) 36%);
 }
 
 .agentStatusFailed {
   color: var(--color-danger-6);
 }
 
-.teamChatSlot :global(.message-bubble--teammate) {
-  border-color: color-mix(in srgb, var(--team-line-strong) 90%, transparent);
-  border-radius: 14px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 8%, transparent), transparent), var(--team-raised);
-  color: var(--team-readable) !important;
+.tabFadeLeft {
+  background: linear-gradient(90deg, var(--team-surface), transparent);
+}
+
+.tabFadeRight {
+  right: 0;
+  background: linear-gradient(270deg, var(--team-surface), transparent);
+}
+
+.teamChatSlot :global(.message-list-scroller) {
+  background: transparent !important;
+}
+
+.teamChatSlot :global(.message-list-content) {
+  padding-top: 6px !important;
+}
+
+.teamChatSlot :global(.message-timeline-row) {
+  width: min(100%, 760px);
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+  padding: 0 14px;
+}
+
+.teamChatSlot :global(.message-timeline-row)::before {
+  left: 98px;
+  background: color-mix(in srgb, var(--team-line) 86%, transparent);
+}
+
+.teamChatSlot :global(.message-timeline-marker) {
+  border-color: color-mix(in srgb, var(--team-line-strong) 76%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--team-raised-strong) 76%, transparent);
+  color: color-mix(in srgb, var(--team-readable) 74%, var(--team-muted) 26%);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 12%, transparent),
-    0 14px 32px var(--team-shadow-color);
+    inset 0 1px 0 color-mix(in srgb, var(--team-readable) 9%, transparent),
+    0 8px 18px color-mix(in srgb, var(--team-shadow-color) 58%, transparent);
+}
+
+.teamChatSlot :global(.message-timeline-label) {
+  margin-bottom: 6px;
+  color: color-mix(in srgb, var(--team-muted) 82%, var(--team-readable) 18%);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.teamChatSlot :global(.message-timeline-time) {
+  color: color-mix(in srgb, var(--team-muted) 62%, transparent);
+}
+
+.teamChatSlot :global(.message-timeline-body .message-item > .tool-group-summary),
+.teamChatSlot :global(.message-timeline-body .message-item > .message-thinking) {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.teamChatSlot :global(.message-timeline-body .message-item > div),
+.teamChatSlot :global(.message-timeline-body .arco-card),
+.teamChatSlot :global(.message-bubble--teammate) {
+  border-color: transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--team-readable) !important;
+  box-shadow: none !important;
+}
+
+.teamChatSlot :global(.message-timeline-body .message-item[data-message-position='left'] > div:not(.message-copy-row)) {
+  padding: 2px 0 8px !important;
+}
+
+.teamChatSlot :global(.message-timeline-body .markdown-shadow),
+.teamChatSlot :global(.message-timeline-body [data-testid='message-text-content']) {
+  color: var(--team-readable) !important;
+}
+
+.teamChatSlot :global(.message-timeline-body .markdown-shadow p),
+.teamChatSlot :global(.message-timeline-body .markdown-shadow li) {
+  color: color-mix(in srgb, var(--team-readable) 90%, var(--team-muted) 10%) !important;
+  line-height: 1.62 !important;
+}
+
+.teamChatSlot :global(.message-timeline-body .markdown-shadow ul),
+.teamChatSlot :global(.message-timeline-body .markdown-shadow ol) {
+  padding-left: 20px !important;
+}
+
+.teamChatSlot :global(.message-timeline-body .markdown-shadow code) {
+  border: 1px solid color-mix(in srgb, var(--team-line) 74%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--team-readable) 8%, transparent) !important;
+  color: var(--team-readable) !important;
+}
+
+.teamChatSlot :global(.message-timeline-body .markdown-shadow pre) {
+  border: 1px solid color-mix(in srgb, var(--team-line-strong) 70%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--team-rail) 74%, var(--team-panel) 26%) !important;
 }
 
 .teamChatSlot :global(.message-thinking__header),
 .teamChatSlot :global(.tool-group-summary__header) {
-  color: color-mix(in srgb, var(--team-muted) 78%, var(--team-accent) 22%) !important;
-  font-weight: 500;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--team-line-strong) 62%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--team-raised-strong) 64%, transparent);
+  color: color-mix(in srgb, var(--team-muted) 74%, var(--team-readable) 26%) !important;
+  font-weight: 650;
+  line-height: 1.1;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--team-readable) 7%, transparent);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .teamChatSlot :global(.message-thinking__header:hover),
 .teamChatSlot :global(.tool-group-summary__header:hover) {
+  border-color: color-mix(in srgb, var(--team-readable) 32%, var(--team-line-strong));
+  background: color-mix(in srgb, var(--team-raised-strong) 84%, var(--team-readable) 8%);
   color: var(--team-readable) !important;
+}
+
+.teamChatSlot :global(.message-thinking__summary),
+.teamChatSlot :global(.tool-group-summary__label) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .teamChatSlot :global(.message-thinking__icon),
 .teamChatSlot :global(.tool-group-summary__icon),
 .teamChatSlot :global(.tool-group-summary__arrow),
 .teamChatSlot :global(.message-thinking__arrow) {
-  color: color-mix(in srgb, var(--team-accent) 62%, var(--team-readable) 38%) !important;
+  color: color-mix(in srgb, var(--team-readable) 68%, var(--team-muted) 32%) !important;
 }
 
 .teamChatSlot :global(.message-thinking__body),
 .teamChatSlot :global(.tool-group-summary__body) {
-  border: 1px solid color-mix(in srgb, var(--team-line-strong) 72%, transparent);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--team-line-strong) 62%, transparent);
+  border-radius: 12px;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 6%, transparent), transparent), var(--team-raised);
+    linear-gradient(180deg, color-mix(in srgb, var(--team-readable) 5%, transparent), transparent),
+    color-mix(in srgb, var(--team-raised) 88%, var(--team-panel-strong) 12%);
   color: var(--team-muted) !important;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 8%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--team-readable) 8%, transparent),
+    0 10px 22px color-mix(in srgb, var(--team-shadow-color) 44%, transparent);
+}
+
+.teamChatSlot :global(.message-thinking .aion-motion-collapse),
+.teamChatSlot :global(.tool-group-summary__body-shell) {
+  margin-left: 10px;
 }
 
 .teamChatSlot :global(.message-thinking__body) {
@@ -320,19 +470,20 @@
 }
 
 .teamChatSlot :global(.tool-detail-panel) {
-  border-left-color: color-mix(in srgb, var(--team-accent) 42%, var(--team-line-strong));
+  border-left-color: color-mix(in srgb, var(--team-readable) 32%, var(--team-line-strong));
   color: var(--team-muted);
 }
 
 .teamChatSlot :global(.tool-detail-label) {
-  color: color-mix(in srgb, var(--team-muted) 70%, var(--team-accent) 30%) !important;
+  color: color-mix(in srgb, var(--team-muted) 72%, var(--team-readable) 28%) !important;
   font-weight: 650;
   letter-spacing: 0;
 }
 
 .teamChatSlot :global(.tool-detail-content) {
-  border: 1px solid color-mix(in srgb, var(--team-line-strong) 64%, transparent);
-  background: var(--team-raised-strong);
+  border: 1px solid color-mix(in srgb, var(--team-line-strong) 54%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--team-panel-strong) 84%, transparent);
   color: var(--team-muted) !important;
 }
 
@@ -343,14 +494,14 @@
 .teamChatSlot :global(.sendbox-panel) {
   border-width: 1px !important;
   border-color: var(--team-line-strong) !important;
-  border-radius: 18px !important;
+  border-radius: 20px !important;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 6%, transparent), transparent),
-    color-mix(in srgb, var(--team-panel-strong) 94%, transparent) !important;
+    linear-gradient(180deg, color-mix(in srgb, var(--team-readable) 6%, transparent), transparent),
+    color-mix(in srgb, var(--team-panel-strong) 90%, transparent) !important;
   color: var(--team-readable) !important;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 6%, transparent),
-    0 14px 36px var(--team-shadow-color);
+    inset 0 1px 0 color-mix(in srgb, var(--team-readable) 7%, transparent),
+    0 14px 34px color-mix(in srgb, var(--team-shadow-color) 72%, transparent);
 }
 
 .teamChatSlot :global(.sendbox-panel--focused) {
@@ -374,6 +525,16 @@
     border-radius: 12px;
   }
 
+  .teamChatSlot :global(.message-timeline-row) {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .teamChatSlot :global(.message-timeline-row)::before {
+    left: 74px;
+  }
+
   .teamTab {
     min-width: 142px;
   }
@@ -381,6 +542,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .teamTab,
+  .slotFrame,
   .slotHeaderAction {
     transition: none;
   }

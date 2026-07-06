@@ -420,6 +420,9 @@
       "vscode": "VS Code",
       "terminal": "Terminal",
       "explorer": "File Explorer"
+    },
+    "tabs": {
+      "workspace": "Workspace"
     }
   },
   "minimap": {

@@ -4,8 +4,8 @@
   height: 46px !important;
   min-height: 46px;
   padding: 0 12px !important;
-  background: linear-gradient(180deg, var(--bg-2) 0%, transparent 100%) !important;
-  border-bottom: none;
+  background: color-mix(in srgb, var(--trace-panel, var(--bg-base)) 92%, transparent) !important;
+  border-bottom: 1px solid var(--trace-border, var(--border-base));
   box-shadow: none;
 }
 
@@ -13,18 +13,13 @@
   position: relative;
   isolation: isolate;
   contain: paint;
-  background-color: color-mix(in srgb, var(--bg-1) 92%, transparent) !important;
+  background-color: color-mix(in srgb, var(--trace-panel, var(--bg-base)) 96%, transparent) !important;
+  border-bottom: 1px solid var(--trace-border, var(--color-border-2));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--inverse) 72%, transparent) inset;
 }
 
 .chat-layout-header--glass::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -12px;
-  height: 12px;
-  pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-1) 68%, transparent) 0%, transparent 100%);
+  display: none;
 }
 
 @supports ((-webkit-backdrop-filter: blur(6px)) or (backdrop-filter: blur(6px))) {
@@ -48,10 +43,40 @@
 
 /* Workspace open button dropdown styles */
 .workspace-open-dropdown {
-  background-color: var(--color-bg-2);
-  border-radius: 4px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  background-color: var(--trace-panel, var(--color-bg-2));
+  border: 1px solid var(--trace-border, var(--border-base));
+  border-radius: var(--trace-radius-md);
+  box-shadow: var(--trace-shadow-soft);
   color: var(--color-text-1);
+}
+
+.trace-active-chat {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--trace-panel-muted, var(--color-fill-1)) 46%, transparent) 0%,
+      transparent 180px
+    ),
+    var(--bg-1);
+}
+
+.trace-active-chat [data-testid='aionrs-sendbox-frame'] {
+  width: min(100% - 24px, 920px) !important;
+  margin-bottom: 14px !important;
+}
+
+.trace-active-chat .sendbox-panel {
+  border-radius: var(--trace-radius-lg) !important;
+  border-width: 1px !important;
+  border-color: var(--trace-border, var(--color-border-2)) !important;
+  background: var(--trace-panel, var(--bg-base)) !important;
+  box-shadow:
+    var(--trace-shadow-soft),
+    0 1px 0 color-mix(in srgb, var(--inverse) 76%, transparent) inset;
+}
+
+.trace-active-chat .message-list-scroller {
+  padding-top: 6px;
 }
 
 /* Header model pill — only cap width on mobile, where the titlebar slot has

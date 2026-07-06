@@ -4,13 +4,13 @@
  * Reads environment variables and invokes the shared module.
  *
  * Version resolution order:
- *  1. TRACE_BACKEND_RUN_ID env (download from AionCore Manual Build artifact)
+ *  1. TRACE_BACKEND_RUN_ID env (download from Trace Core Manual Build artifact)
  *  2. TRACE_BACKEND_VERSION env (for ad-hoc release overrides)
  *  3. "aioncoreVersion" field in repo-root package.json (the pin)
  *  4. 'latest' (fallback; not recommended for reproducible builds)
  *
  * Environment variables:
- *  - TRACE_BACKEND_RUN_ID: AionCore Manual Build workflow run id
+ *  - TRACE_BACKEND_RUN_ID: Trace Core Manual Build workflow run id
  *  - TRACE_BACKEND_VERSION: override the pinned version
  *  - TRACE_BACKEND_ARCH: target architecture (default: process.arch)
  *  - TRACE_MANAGED_RESOURCES_MODE: 'download' for slim desktop bundles, 'bundled' for offline bundles

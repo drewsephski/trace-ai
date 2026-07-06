@@ -1,8 +1,8 @@
 # Architecture Overview
 
-Trace is a desktop-first Electron app backed by a local `aioncore` service. Current runtime behavior is intentionally
-backend-delegated: the renderer keeps the UI responsive, Electron owns native shell concerns, and `aioncore` owns
-conversation, team, MCP, cron, provider, file, and workspace API behavior.
+Trace is a desktop-first Electron app backed by the Trace local runtime. Current runtime behavior is intentionally
+backend-delegated: the renderer keeps the UI responsive, Electron owns native shell concerns, and the local runtime
+owns conversation, team, MCP, cron, provider, file, and workspace API behavior.
 
 ## Runtime Surfaces
 
@@ -14,7 +14,7 @@ conversation, team, MCP, cron, provider, file, and workspace API behavior.
 | Renderer              | `packages/desktop/src/renderer/`                   | React UI, routing, local view state, SWR caching, user interactions, WebSocket subscriptions                                                | No Node.js or Electron main APIs; calls shared bridge adapters                                              |
 | Shared bridge adapter | `packages/desktop/src/common/adapter/ipcBridge.ts` | Renderer-facing compatibility layer that preserves the legacy bridge shape while routing most domains to REST/WS                            | Pure shared TypeScript; REST/WS goes through `httpBridge.ts`; Electron-native features remain IPC providers |
 | WebUI host            | `packages/web-host/` and `scripts/webui.ts`        | Browser host for the renderer SPA, backend spawning/reuse, `/api` reverse proxy, `/ws` upgrade, auth/session flow                           | Zero Electron dependency                                                                                    |
-| Backend service       | repo-local or packaged `aioncore`                  | Source of truth for persisted data, conversations, teams, MCP runtime, cron, providers, filesystem/workspace operations, health/system APIs | Accessed through HTTP and WebSocket contracts                                                               |
+| Trace local runtime   | repo-local or packaged `aioncore` binary           | Source of truth for persisted data, conversations, teams, MCP runtime, cron, providers, filesystem/workspace operations, health/system APIs | Accessed through HTTP and WebSocket contracts                                                               |
 
 ## Bridge Flow
 
@@ -24,7 +24,7 @@ Desktop renderer
   -> packages/desktop/src/common/adapter/httpBridge.ts
   -> http://127.0.0.1:<backendPort>/api/*
   -> ws://127.0.0.1:<backendPort>/ws
-  -> aioncore
+  -> Trace local runtime (`aioncore`)
 ```
 
 Electron-native actions take a shorter path:
@@ -38,7 +38,7 @@ Desktop renderer
 ```
 
 WebUI uses the same shared adapter but has no preload-injected backend port. In browser mode, `httpBridge.ts` sends
-same-origin `/api/*` and `/ws` requests; `@trace/web-host` reverse-proxies them to `aioncore`.
+same-origin `/api/*` and `/ws` requests; `@trace/web-host` reverse-proxies them to the Trace local runtime.
 
 ## Teams Contract
 

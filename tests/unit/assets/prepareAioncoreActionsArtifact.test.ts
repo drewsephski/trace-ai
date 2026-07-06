@@ -33,7 +33,7 @@ describe('prepare-aioncore GitHub Actions artifact resolver', () => {
     expect(getActionsArtifactName(platform, arch)).toBe(artifactName);
   });
 
-  it('explains which AionCore manual artifact is missing for the requested platform', () => {
+  it('explains which Trace Core manual artifact is missing for the requested platform', () => {
     expect(
       getActionsArtifactMissingMessage({
         runId: '27319522909',
@@ -44,14 +44,14 @@ describe('prepare-aioncore GitHub Actions artifact resolver', () => {
       })
     ).toBe(
       [
-        'AionCore run 27319522909 does not contain artifact [ aioncore-manual-windows-x64 ] required for [ win32-x64 ].',
+        'Trace Core run 27319522909 does not contain artifact [ aioncore-manual-windows-x64 ] required for [ win32-x64 ].',
         'Available artifacts: aioncore-manual-macos-arm64, aioncore-manual-linux-x64.',
-        'Re-run AionCore Manual Build with platform [ windows-x64 ] or all.',
+        'Re-run Trace Core Manual Build with platform [ windows-x64 ] or all.',
       ].join(' ')
     );
   });
 
-  it('allows CI and local builds to override the AionCore archive cache directory', () => {
+  it('allows CI and local builds to override the Trace Core archive cache directory', () => {
     process.env.TRACE_AIONCORE_CACHE_DIR = '/tmp/trace-aioncore-cache';
 
     expect(getAioncoreCacheDir()).toBe('/tmp/trace-aioncore-cache');

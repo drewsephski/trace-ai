@@ -66,5 +66,14 @@
   },
   "atFile.hint": "Введите текст для поиска файлов",
   "atFile.menuLabel": "Упоминания файлов",
-  "atFile.loading": "Загрузка..."
+  "atFile.loading": "Загрузка...",
+  "timeline": {
+    "thinking": "Thinking",
+    "command": "Command",
+    "edit": "Edit",
+    "testResult": "Test result",
+    "permission": "Permission request",
+    "followUp": "Follow-up",
+    "artifact": "Artifact"
+  }
 }

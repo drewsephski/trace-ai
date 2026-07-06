@@ -5,9 +5,9 @@
  */
 
 import { Message } from '@arco-design/web-react';
-import { Copy, Down, Up } from '@icon-park/react';
+import { Check, Copy, Down, Up } from '@icon-park/react';
 import katex from 'katex';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import SyntaxHighlighter from 'react-syntax-highlighter';
 import { vs, vs2015 } from 'react-syntax-highlighter/dist/esm/styles/hljs';
@@ -34,18 +34,28 @@ type CodeBlockProps = {
 function CodeBlock(props: CodeBlockProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const copyResetTimerRef = useRef<number | null>(null);
   const [currentTheme, setCurrentTheme] = useState<'light' | 'dark'>(
     () => (document.documentElement.getAttribute('data-theme') as 'light' | 'dark') || 'light'
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     const update = () => {
       setCurrentTheme((document.documentElement.getAttribute('data-theme') as 'light' | 'dark') || 'light');
     };
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetTimerRef.current) {
+        window.clearTimeout(copyResetTimerRef.current);
+      }
+    };
   }, []);
 
   const toggleExpanded = () => {
@@ -100,6 +110,14 @@ function CodeBlock(props: CodeBlockProps) {
   const handleCopy = () => {
     void copyText(formattedContent)
       .then(() => {
+        setCopied(true);
+        if (copyResetTimerRef.current) {
+          window.clearTimeout(copyResetTimerRef.current);
+        }
+        copyResetTimerRef.current = window.setTimeout(() => {
+          setCopied(false);
+          copyResetTimerRef.current = null;
+        }, 1600);
         try {
           Message.success(t('common.copySuccess'));
         } catch {
@@ -116,6 +134,7 @@ function CodeBlock(props: CodeBlockProps) {
   };
 
   const iconFill = isDark ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.45)';
+  const successIconFill = 'var(--success)';
   const footerTextColor = isDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.35)';
   const borderColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
   const bgColor = isDark ? 'rgba(255,255,255,0.04)' : 'var(--bg-2)';
@@ -165,14 +184,24 @@ function CodeBlock(props: CodeBlockProps) {
                 )}
               </span>
             )}
-            <span title={t('common.copy')} style={{ display: 'flex' }}>
-              <Copy
-                theme='outline'
-                size='14'
-                style={{ cursor: 'pointer', display: 'block' }}
-                fill={iconFill}
-                onClick={handleCopy}
-              />
+            <span title={copied ? t('common.copySuccess') : t('common.copy')} style={{ display: 'flex' }}>
+              {copied ? (
+                <Check
+                  theme='outline'
+                  size='14'
+                  style={{ cursor: 'pointer', display: 'block' }}
+                  fill={successIconFill}
+                  onClick={handleCopy}
+                />
+              ) : (
+                <Copy
+                  theme='outline'
+                  size='14'
+                  style={{ cursor: 'pointer', display: 'block' }}
+                  fill={iconFill}
+                  onClick={handleCopy}
+                />
+              )}
             </span>
           </div>
         </div>

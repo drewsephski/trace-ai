@@ -1,5 +1,6 @@
 import { WORKSPACE_HEADER_HEIGHT } from '@/renderer/pages/conversation/utils/layoutCalc';
 import { dispatchWorkspaceToggleEvent } from '@/renderer/utils/workspace/workspaceEvents';
+import { Button } from '@arco-design/web-react';
 import { ExpandLeft, ExpandRight } from '@icon-park/react';
 import React from 'react';
 import WorkspaceOpenButton from './WorkspaceOpenButton';
@@ -34,14 +35,9 @@ const WorkspacePanelHeader: React.FC<WorkspaceHeaderProps> = ({
     style={{ height: WORKSPACE_HEADER_HEIGHT, minHeight: WORKSPACE_HEADER_HEIGHT }}
   >
     {showToggle && togglePlacement === 'left' && (
-      <button
-        type='button'
-        className='workspace-header__toggle mr-4px'
-        aria-label='Toggle workspace'
-        onClick={onToggle}
-      >
+      <Button type='text' className='workspace-header__toggle mr-4px' aria-label='Toggle workspace' onClick={onToggle}>
         {collapsed ? <ExpandRight size={16} /> : <ExpandLeft size={16} />}
-      </button>
+      </Button>
     )}
     <div className='flex-1 truncate'>{children}</div>
 
@@ -51,24 +47,24 @@ const WorkspacePanelHeader: React.FC<WorkspaceHeaderProps> = ({
     )}
 
     {showToggle && togglePlacement === 'right' && (
-      <button type='button' className='workspace-header__toggle' aria-label='Toggle workspace' onClick={onToggle}>
+      <Button type='text' className='workspace-header__toggle' aria-label='Toggle workspace' onClick={onToggle}>
         {collapsed ? <ExpandRight size={16} /> : <ExpandLeft size={16} />}
-      </button>
+      </Button>
     )}
   </div>
 );
 
 // Small floating button shown when the workspace panel is collapsed on desktop
 export const DesktopWorkspaceToggle: React.FC = () => (
-  <button
-    type='button'
+  <Button
+    type='text'
     className='workspace-toggle-floating workspace-header__toggle absolute top-1/2 right-2 z-10'
     style={{ transform: 'translateY(-50%)' }}
     onClick={() => dispatchWorkspaceToggleEvent()}
     aria-label='Expand workspace'
   >
     <ExpandLeft size={16} />
-  </button>
+  </Button>
 );
 
 export default WorkspacePanelHeader;

@@ -339,7 +339,7 @@ function removeStaleBundledAioncoreRuntimes(projectRoot, runtimeKey) {
   }
 
   if (removed.length > 0) {
-    console.log(`🧹 Removed stale bundled AionCore runtimes: ${removed.join(', ')}`);
+    console.log(`🧹 Removed stale bundled Trace Core runtimes: ${removed.join(', ')}`);
   }
 }
 
@@ -502,7 +502,7 @@ try {
     return;
   }
 
-  // 5. Prepare aioncore binary (for packaged runtime usage)
+  // 5. Prepare Trace local runtime binary for packaged usage
   const { prepareAioncore } = require('../packages/shared-scripts/src/prepare-aioncore.js');
   const { resolveAioncoreVersion } = require('./resolveAioncoreVersion.js');
   const projectRoot = path.resolve(__dirname, '..');
