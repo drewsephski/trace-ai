@@ -18,5 +18,11 @@
     "title": "Birden fazla ajan mı gerekiyor?",
     "description": "Planlama, uygulama, inceleme veya paralel keşif gerektiren işler için ekip oluşturun.",
     "action": "Ekip oluştur"
+  },
+  "assistantHealth": {
+    "title": "Selected assistant is unavailable",
+    "description": "Repair the assistant before starting a task.",
+    "switchToFallback": "Switch to {{name}}",
+    "openSettings": "Open Agent settings"
   }
 }

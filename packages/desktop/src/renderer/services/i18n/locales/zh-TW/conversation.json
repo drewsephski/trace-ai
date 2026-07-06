@@ -408,7 +408,12 @@
       "discard": "捨棄變更",
       "reset": "還原變更",
       "noUnstaged": "沒有未暫存的變更",
-      "noStaged": "沒有已暫存的變更"
+      "noStaged": "沒有已暫存的變更",
+      "agentSummaryTitle": "{{count}} files changed",
+      "createdCount": "{{count}} created",
+      "modifiedCount": "{{count}} modified",
+      "deletedCount": "{{count}} deleted",
+      "review": "Review"
     },
     "openWorkspace": "開啟專案資料夾",
     "openWith": {

@@ -6,11 +6,33 @@ import type { TChatConversation } from '@/common/config/storage';
 const usePresetAssistantInfoMock = vi.fn();
 const acpChatMock = vi.fn(() => <div data-testid='mock-acp-chat' />);
 const aionrsChatMock = vi.fn(() => <div data-testid='mock-aionrs-chat' />);
+const teamSendMessageInvokeMock = vi.fn();
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (_key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? _key,
   }),
+}));
+
+vi.mock('@arco-design/web-react', () => ({
+  Message: {
+    error: vi.fn(),
+    warning: vi.fn(),
+  },
+  Spin: () => <div data-testid='mock-spin' />,
+}));
+
+vi.mock('@/common', () => ({
+  ipcBridge: {
+    team: {
+      sendMessage: { invoke: (...args: unknown[]) => teamSendMessageInvokeMock(...args) },
+      sendMessageToAgent: { invoke: vi.fn() },
+      pauseSlotWork: { invoke: vi.fn() },
+    },
+    conversation: {
+      update: { invoke: vi.fn() },
+    },
+  },
 }));
 
 vi.mock('@/renderer/hooks/agent/usePresetAssistantInfo', () => ({
@@ -39,6 +61,7 @@ describe('TeamChatView', () => {
     usePresetAssistantInfoMock.mockReset();
     acpChatMock.mockClear();
     aionrsChatMock.mockClear();
+    teamSendMessageInvokeMock.mockReset();
   });
 
   it('prefers preset assistant backend over legacy conversation extra backend', async () => {
@@ -133,5 +156,44 @@ describe('TeamChatView', () => {
 
     expect(await screen.findByTestId('mock-aionrs-chat')).toBeInTheDocument();
     expect(aionrsChatMock).toHaveBeenCalledWith(expect.objectContaining({ workspace: '' }));
+  });
+
+  it('blocks leader sends before IPC until Team MCP tools are ready', async () => {
+    usePresetAssistantInfoMock.mockReturnValue({ info: null });
+
+    render(
+      <TeamChatView
+        conversation={{
+          id: 'conv-1',
+          type: 'acp',
+          name: 'Team - Leader',
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          extra: {
+            workspace: '/tmp',
+          },
+        }}
+        team_id='team-1'
+        slot_id='leader'
+        isLeader
+        leaderMcpReadiness={{
+          state: 'waiting',
+          ready: false,
+          phase: 'mcp_tools_waiting',
+        }}
+      />
+    );
+
+    expect(await screen.findByTestId('mock-acp-chat')).toBeInTheDocument();
+    const props = acpChatMock.mock.calls[0]?.[0] as {
+      teamRuntime?: { runtimeGate: { canSendMessage: boolean } };
+      teamSendMessage?: (payload: { input: string; files: string[] }) => Promise<void>;
+    };
+
+    expect(props.teamRuntime?.runtimeGate.canSendMessage).toBe(false);
+    await expect(props.teamSendMessage?.({ input: 'Plan this', files: [] })).rejects.toThrow(
+      'Team MCP tools are not ready'
+    );
+    expect(teamSendMessageInvokeMock).not.toHaveBeenCalled();
   });
 });

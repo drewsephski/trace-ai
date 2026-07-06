@@ -451,6 +451,9 @@ const stringifyTraceToolDisplayValue = (value: unknown): string => {
 
 export const normalizeTraceToolDisplayText = (text: unknown): string =>
   stringifyTraceToolDisplayValue(text)
+    .replace(/\bmcp__aionui-team-/g, 'trace/')
+    .replace(/\baionui-team\//g, 'trace/')
+    .replace(/\baionui-team\b/g, 'trace')
     .replace(/\bmcp__trace-team-/g, 'trace/')
     .replace(/\btrace-team\//g, 'trace/')
     .replace(/\btrace-team\b/g, 'trace');

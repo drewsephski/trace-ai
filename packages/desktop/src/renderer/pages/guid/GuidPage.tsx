@@ -13,6 +13,7 @@ import { useInputFocusRing } from '@/renderer/hooks/chat/useInputFocusRing';
 import { openExternalUrl } from '@/renderer/utils/platform';
 import AssistantSelectionArea from './components/AssistantSelectionArea';
 import GuidActionRow from './components/GuidActionRow';
+import GuidAssistantHealthNotice from './components/GuidAssistantHealthNotice';
 import GuidInputCard from './components/GuidInputCard';
 import GuidModelSelector from './components/GuidModelSelector';
 import QuickActionButtons from './components/QuickActionButtons';
@@ -169,6 +170,7 @@ const GuidPage: React.FC = () => {
     // Agent state
     selectedAssistantId: agentSelection.selectedAssistantId,
     selectedAssistantBackend: agentSelection.selectedAssistantBackend,
+    selectedAssistantAvailable: agentSelection.selectedAssistantAvailable,
     selectedMode: agentSelection.selectedMode,
     selectedAcpModel: agentSelection.selectedAcpModel,
     currentAcpCachedModelInfo: agentSelection.currentAcpCachedModelInfo,
@@ -220,6 +222,9 @@ const GuidPage: React.FC = () => {
     },
     [agentSelection.setSelectedAssistantId]
   );
+  const handleOpenAgentSettings = useCallback(() => {
+    void navigate('/settings/agent');
+  }, [navigate]);
 
   // Typewriter placeholder
   const typewriterPlaceholder = useTypewriterPlaceholder(t('conversation.welcome.placeholder'));
@@ -505,6 +510,12 @@ const GuidPage: React.FC = () => {
             assistants={agentSelection.assistants}
             localeKey={localeKey}
             onSelectAssistant={handleSelectAssistant}
+          />
+
+          <GuidAssistantHealthNotice
+            health={agentSelection.selectedAssistantHealth}
+            onOpenAgentSettings={handleOpenAgentSettings}
+            onSwitchToFallback={agentSelection.setSelectedAssistantId}
           />
 
           <GuidInputCard

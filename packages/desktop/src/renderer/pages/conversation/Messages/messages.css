@@ -44,6 +44,35 @@
   line-height: 1.65 !important;
 }
 
+.team-chat-slot .message-list-scroller,
+.team-chat-slot .message-list-content,
+.team-chat-slot .message-item,
+.team-chat-slot .message-bubble,
+.team-chat-slot .markdown-shadow,
+.team-chat-slot .arco-card {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden !important;
+}
+
+.team-chat-slot .message-list-scroller {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.team-chat-slot .markdown-shadow,
+.team-chat-slot .markdown-shadow *,
+.team-chat-slot pre {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.team-chat-slot pre {
+  white-space: pre-wrap;
+}
+
 /* Copy / timestamp row */
 .message-copy-row {
   transition: opacity 120ms ease;

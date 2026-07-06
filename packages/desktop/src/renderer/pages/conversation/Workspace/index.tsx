@@ -14,6 +14,7 @@ import { Empty, Message, Tree } from '@arco-design/web-react';
 import { Right } from '@icon-park/react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import AgentWorkSummary from './components/AgentWorkSummary';
 import FileChangeList from './components/FileChangeList';
 import PasteConfirmModal from './components/PasteConfirmModal';
 import WorkspaceContextMenu from './components/WorkspaceContextMenu';
@@ -280,6 +281,16 @@ const ChatWorkspace: React.FC<WorkspaceProps> = ({
           onTabChange={setActiveTab}
           changeCount={fileChangesHook.changeCount}
           branch={fileChangesHook.snapshotInfo?.branch ?? null}
+        />
+
+        <AgentWorkSummary
+          staged={fileChangesHook.staged}
+          unstaged={fileChangesHook.unstaged}
+          snapshotInfo={fileChangesHook.snapshotInfo}
+          onOpenChanges={() => setActiveTab('changes')}
+          onStageAll={fileChangesHook.stageAll}
+          onDiscardFile={fileChangesHook.discardFile}
+          onResetFile={fileChangesHook.resetFile}
         />
 
         {/* Toolbar: search input + directory name + action buttons */}

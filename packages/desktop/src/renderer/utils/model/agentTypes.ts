@@ -23,6 +23,7 @@ export type AgentType = 'acp' | 'remote' | 'aionrs' | 'openclaw-gateway' | 'nano
 export type AgentSource = 'internal' | 'builtin' | 'extension' | 'custom';
 
 export type AgentManagementStatus = 'online' | 'offline' | 'missing';
+export type AgentDisplayStatus = 'online' | 'needs_auth' | 'offline' | 'missing' | 'unknown';
 export type AgentSnapshotCheckStatus = 'online' | 'offline';
 export type AgentSnapshotCheckKind = 'startup' | 'scheduled' | 'manual' | 'session';
 export type AgentManagementErrorDetails = {
@@ -174,6 +175,51 @@ export async function fetchManagedAgents(): Promise<ManagedAgent[]> {
   }
   return [];
 }
+
+export const resolveAgentDisplayStatus = (status?: AgentManagementStatus, errorCode?: string): AgentDisplayStatus => {
+  switch (status) {
+    case 'online':
+      return 'online';
+    case 'offline':
+      return errorCode === 'auth_required' ? 'needs_auth' : 'offline';
+    case 'missing':
+      return 'missing';
+    default:
+      return 'unknown';
+  }
+};
+
+export const getAgentDisplayStatusColor = (
+  display: AgentDisplayStatus
+): 'green' | 'gold' | 'orange' | 'red' | 'gray' => {
+  switch (display) {
+    case 'online':
+      return 'green';
+    case 'needs_auth':
+      return 'gold';
+    case 'offline':
+      return 'orange';
+    case 'missing':
+      return 'red';
+    default:
+      return 'gray';
+  }
+};
+
+export const getAgentDisplayStatusLabelKey = (display: AgentDisplayStatus) => {
+  switch (display) {
+    case 'online':
+      return 'settings.agentManagement.statusOnline';
+    case 'needs_auth':
+      return 'settings.agentManagement.statusNeedsAuth';
+    case 'offline':
+      return 'settings.agentManagement.statusOffline';
+    case 'missing':
+      return 'settings.agentManagement.statusMissing';
+    default:
+      return 'settings.agentManagement.statusUnknown';
+  }
+};
 
 const getAgentManagementErrorDetails = (details: unknown): AgentManagementErrorDetails => {
   if (!details || typeof details !== 'object' || Array.isArray(details)) {

@@ -78,6 +78,10 @@ const useAionrsSendBoxDraft = getSendBoxDraftHook('aionrs', {
 
 const EMPTY_AT_PATH: Array<string | FileOrFolderItem> = [];
 const EMPTY_UPLOAD_FILES: string[] = [];
+const DEFAULT_SEND_BOX_FRAME_CLASS_NAME =
+  'w-[calc(100%-24px)] md:w-[calc(100%-clamp(80px,10vw,240px))] max-w-none mx-auto flex flex-col mt-auto mb-16px';
+const TEAM_SEND_BOX_FRAME_CLASS_NAME =
+  'w-[calc(100%-24px)] md:w-[calc(100%-24px)] max-w-none mx-auto flex flex-col mt-auto mb-12px';
 
 const useSendBoxDraft = (conversation_id: string) => {
   const { data, mutate } = useAionrsSendBoxDraft(conversation_id);
@@ -606,9 +610,13 @@ const AionrsSendBox: React.FC<{
     }
   };
   const effectiveHandleStop = teamRuntime?.onStop ?? handleStop;
+  const sendBoxFrameClassName =
+    teamPermission || teamRuntime || teamSendMessage
+      ? TEAM_SEND_BOX_FRAME_CLASS_NAME
+      : DEFAULT_SEND_BOX_FRAME_CLASS_NAME;
 
   return (
-    <div className='w-[calc(100%-24px)] md:w-[calc(100%-clamp(80px,10vw,240px))] max-w-none mx-auto flex flex-col mt-auto mb-16px'>
+    <div className={sendBoxFrameClassName} data-testid='aionrs-sendbox-frame'>
       <CommandQueuePanel
         items={queuedCommands}
         interactionLocked={isQueueInteractionLocked}

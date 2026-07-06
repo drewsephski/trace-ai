@@ -414,7 +414,12 @@
       "discard": "Descartar Alterações",
       "reset": "Reverter Alterações",
       "noUnstaged": "Nenhuma alteração fora do stage",
-      "noStaged": "Nenhuma alteração em stage"
+      "noStaged": "Nenhuma alteração em stage",
+      "agentSummaryTitle": "{{count}} files changed",
+      "createdCount": "{{count}} created",
+      "modifiedCount": "{{count}} modified",
+      "deletedCount": "{{count}} deleted",
+      "review": "Review"
     },
     "openWorkspace": "Abrir pasta do projeto",
     "openWith": {

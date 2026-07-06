@@ -596,6 +596,7 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
           {...props}
           ref={setListRef}
           data-testid='message-list-content'
+          className={classNames('message-list-content', props.className)}
           style={{ ...props.style, overflowAnchor: 'none' }}
         />
       );
@@ -668,13 +669,18 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
             <div
               ref={setScrollerRef}
               data-testid='message-list-scroller'
-              className='flex-1 h-full overflow-y-auto pb-10px box-border -mx-20px px-20px'
+              className='message-list-scroller flex-1 h-full overflow-y-auto pb-10px box-border -mx-20px px-20px'
               style={{ overflowAnchor: 'none' }}
               onPointerDown={handlePointerDown}
               onScroll={handlePlainMessageListScroll}
               onWheel={handleWheel}
             >
-              <div ref={setContentRef} data-testid='message-list-content' style={{ overflowAnchor: 'none' }}>
+              <div
+                ref={setContentRef}
+                data-testid='message-list-content'
+                className='message-list-content'
+                style={{ overflowAnchor: 'none' }}
+              >
                 <div className='h-10px' />
                 {processedList.map((item, index) => (
                   <React.Fragment key={getProcessedItemAnchorId(item) || index}>
@@ -691,7 +697,7 @@ const MessageList: React.FC<{ className?: string; emptySlot?: React.ReactNode }>
               data={processedList}
               // Break out of the parent's 20px horizontal padding so the scrollbar hugs the
               // window edge, while re-applying that padding inside to keep message content inset.
-              className='flex-1 h-full overflow-y-auto pb-10px box-border -mx-20px px-20px'
+              className='message-list-scroller flex-1 h-full overflow-y-auto pb-10px box-border -mx-20px px-20px'
               style={{ overflowAnchor: 'none' }}
               scrollerRef={(element) => setScrollerRef(element as HTMLDivElement | null)}
               components={{

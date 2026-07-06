@@ -73,5 +73,16 @@
       "failed": "Falha ao iniciar configuração da equipe",
       "action": "Iniciar demo da equipe"
     }
+  },
+  "mcpStatus": {
+    "ready": "MCP ready",
+    "waiting": "MCP pending",
+    "failed": "MCP failed",
+    "phaseUnknown": "unknown",
+    "tooltip": "Team MCP phase: {{phase}}",
+    "tooltipWithError": "Team MCP phase: {{phase}}. {{error}}",
+    "leaderBlocked": "Leader tools are not callable yet. Wait for MCP readiness before sending a team task.",
+    "leaderBlockedWithError": "Leader tools are not callable: {{error}}",
+    "sendBlocked": "Team MCP tools are not ready yet."
   }
 }

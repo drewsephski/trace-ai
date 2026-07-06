@@ -27,12 +27,38 @@ import { warmupConversation } from '@/renderer/pages/conversation/utils/warmupCo
 import { writeLastProviderModelPreference } from '@/renderer/pages/conversation/utils/providerModelPreference';
 import { resolveTeamWorkspaceView } from './utils/teamWorkspaceView';
 import TeamOnboardingModal from './components/TeamOnboardingModal';
+import { getTeamSlotMcpReadiness, type TeamMcpReadiness } from './utils/teamMcpReadiness';
 
 type Props = {
   team: TTeam;
 };
 
 const NON_ACP_BACKENDS = new Set(['aionrs', 'openclaw-gateway', 'nanobot', 'remote']);
+const TEAM_DESKTOP_VISIBLE_SLOT_COUNT = 3;
+const TEAM_DESKTOP_SLOT_MIN_WIDTH_PX = 460;
+const TEAM_COMPACT_SLOT_MIN_WIDTH_PX = 320;
+const TEAM_MOBILE_SLOT_MIN_WIDTH_PX = 280;
+
+const getTeamSlotSizing = (assistantCount: number, isMobile: boolean): React.CSSProperties => {
+  if (isMobile) {
+    return {
+      flexGrow: 0,
+      flexShrink: 0,
+      flexBasis: '100%',
+      minWidth: `${TEAM_MOBILE_SLOT_MIN_WIDTH_PX}px`,
+    };
+  }
+
+  const visibleSlotCount = assistantCount <= 2 ? Math.max(assistantCount, 1) : TEAM_DESKTOP_VISIBLE_SLOT_COUNT;
+  const minWidth = assistantCount <= 2 ? TEAM_COMPACT_SLOT_MIN_WIDTH_PX : TEAM_DESKTOP_SLOT_MIN_WIDTH_PX;
+
+  return {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: `max(${minWidth}px, calc(100% / ${visibleSlotCount}))`,
+    minWidth: `${minWidth}px`,
+  };
+};
 
 function isAcpLikeBackend(backend: string | undefined): boolean {
   if (!backend) return false;
@@ -113,6 +139,7 @@ const AssistantChatSlot: React.FC<{
   onRemove?: () => void;
   teamRunView: TeamRunViewState;
   onTeamRunAck: ReturnType<typeof useTeamRunView>['applyAck'];
+  teamMcpReadiness?: TeamMcpReadiness;
 }> = ({
   assistant,
   team_id,
@@ -122,6 +149,7 @@ const AssistantChatSlot: React.FC<{
   onRemove,
   teamRunView,
   onTeamRunAck,
+  teamMcpReadiness,
 }) => {
   const layout = useLayoutContext();
   const isMobile = layout?.isMobile ?? false;
@@ -136,7 +164,7 @@ const AssistantChatSlot: React.FC<{
 
   return (
     <div
-      className='flex flex-col h-full'
+      className='team-chat-slot flex flex-col h-full min-w-0 overflow-x-hidden'
       style={
         isLeader
           ? {
@@ -199,7 +227,7 @@ const AssistantChatSlot: React.FC<{
           </div>
         </div>
       </div>
-      <div className='relative flex flex-col flex-1 min-h-0'>
+      <div className='relative flex flex-col flex-1 min-h-0 min-w-0 overflow-x-hidden'>
         {conversation ? (
           <TeamChatView
             conversation={conversation as TChatConversation}
@@ -211,6 +239,7 @@ const AssistantChatSlot: React.FC<{
             isLeader={isLeader}
             teamRunView={teamRunView}
             onTeamRunAck={onTeamRunAck}
+            leaderMcpReadiness={isLeader ? teamMcpReadiness : undefined}
           />
         ) : (
           <div className='flex flex-1 items-center justify-center'>
@@ -225,7 +254,9 @@ const AssistantChatSlot: React.FC<{
 /** Inner component that reads active tab from context and renders the chat layout */
 const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam }) => {
   const { t } = useTranslation();
-  const { assistants, activeSlotId, statusMap, switchTab } = useTeamTabs();
+  const layout = useLayoutContext();
+  const isMobile = layout?.isMobile ?? false;
+  const { assistants, activeSlotId, statusMap, mcpStatusMap, switchTab } = useTeamTabs();
   const [, messageContext] = Message.useMessage({ maxCount: 1 });
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -237,6 +268,10 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
 
   const activeAssistant = assistants.find((assistant) => assistant.slot_id === activeSlotId);
   const leadAssistant = assistants.find((assistant) => assistant.role === 'leader');
+  const leaderMcpReadiness = useMemo(
+    () => getTeamSlotMcpReadiness(mcpStatusMap, leadAssistant?.slot_id),
+    [leadAssistant?.slot_id, mcpStatusMap]
+  );
   const teamRun = useTeamRunView(team.id);
 
   const doRemoveAssistant = useCallback(
@@ -410,6 +445,7 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
     }
     return map;
   }, [assistants, pendingCounts]);
+  const slotSizing = useMemo(() => getTeamSlotSizing(assistants.length, isMobile), [assistants.length, isMobile]);
 
   const tabsSlot = useMemo(
     () => <TeamTabs onTabClick={handleTabClick} pendingCounts={slotPendingCounts} />,
@@ -460,101 +496,119 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
           </span>
         }
       >
-        <div className='relative flex h-full'>
-          {fullscreenSlotId ? (
-            // Fullscreen: single assistant fills the entire content area
-            (() => {
-              const assistant = assistants.find((candidate) => candidate.slot_id === fullscreenSlotId);
-              if (!assistant) return null;
-              const isLeaderSlot = assistant.slot_id === leadAssistant?.slot_id;
-              return (
-                <div className='flex-1 h-full'>
-                  <AssistantChatSlot
-                    assistant={assistant}
-                    team_id={team.id}
-                    isLeader={isLeaderSlot}
-                    isFullscreen
-                    onToggleFullscreen={() => setFullscreenSlotId(null)}
-                    onRemove={() => handleRemoveAssistant(assistant.slot_id)}
-                    teamRunView={teamRun.state}
-                    onTeamRunAck={teamRun.applyAck}
-                  />
-                </div>
-              );
-            })()
-          ) : (
-            <>
-              {showLeftArrow && (
-                <div
-                  className='absolute left-0 top-0 bottom-0 w-48px z-20 flex items-center justify-center cursor-pointer opacity-80 hover:opacity-100 transition-opacity'
-                  style={{ background: 'linear-gradient(90deg, var(--color-bg-1) 40%, transparent)' }}
-                  onClick={scrollToPrev}
-                >
-                  <div
-                    className='w-32px h-32px rd-full flex items-center justify-center'
-                    style={{ background: 'rgba(0,0,0,0.5)', lineHeight: 0 }}
-                  >
-                    <Left size='24' fill='#fff' />
-                  </div>
-                </div>
-              )}
-              <div
-                ref={scrollContainerRef}
-                className='flex h-full w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]'
-                style={{ scrollSnapType: 'x proximity' }}
+        <div className='flex h-full min-h-0 flex-col'>
+          {leadAssistant && !leaderMcpReadiness.ready ? (
+            <div
+              data-testid='team-leader-mcp-warning'
+              className='flex shrink-0 items-center justify-between gap-12px border-b border-solid border-[color:var(--color-warning-3)] bg-[color:var(--color-warning-1)] px-12px py-8px text-12px text-[color:var(--color-text-1)]'
+            >
+              <span className='min-w-0'>
+                {leaderMcpReadiness.error
+                  ? t('team.mcpStatus.leaderBlockedWithError', { error: leaderMcpReadiness.error })
+                  : t('team.mcpStatus.leaderBlocked')}
+              </span>
+              <Button
+                size='mini'
+                type='outline'
+                className='shrink-0'
+                onClick={() => setTeamOnboardingVisible(true)}
+                data-testid='team-leader-mcp-setup'
               >
-                {assistants.map((assistant) => {
-                  const isSingle = assistants.length <= 2;
-                  const isLeaderSlot = assistant.slot_id === leadAssistant?.slot_id;
-                  return (
-                    <div
-                      key={assistant.slot_id}
-                      ref={(el) => {
-                        assistantRefs.current[assistant.slot_id] = el;
-                      }}
-                      data-slot-id={assistant.slot_id}
-                      data-role={isLeaderSlot ? 'leader' : 'member'}
-                      className='relative h-full border-r border-solid border-[color:var(--border-base)]'
-                      style={{
-                        // Always flex-grow to fill available space; each slot starts at 400px
-                        // basis so the layout is stable, but spare room is distributed evenly
-                        // instead of leaving empty gaps to the right. When the team is wider
-                        // than the viewport we preserve the 400px floor (prevents shrinking
-                        // into unreadable cards) so horizontal scroll kicks in naturally.
-                        flex: '1 1 400px',
-                        minWidth: isSingle ? '240px' : '400px',
-                        scrollSnapAlign: 'start',
-                      }}
-                    >
-                      <AssistantChatSlot
-                        assistant={assistant}
-                        team_id={team.id}
-                        isLeader={isLeaderSlot}
-                        onToggleFullscreen={() => setFullscreenSlotId(assistant.slot_id)}
-                        onRemove={() => handleRemoveAssistant(assistant.slot_id)}
-                        teamRunView={teamRun.state}
-                        onTeamRunAck={teamRun.applyAck}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-              {showRightArrow && (
-                <div
-                  className='absolute right-0 top-0 bottom-0 w-48px z-20 flex items-center justify-center cursor-pointer opacity-80 hover:opacity-100 transition-opacity'
-                  style={{ background: 'linear-gradient(270deg, var(--color-bg-1) 40%, transparent)' }}
-                  onClick={scrollToNext}
-                >
-                  <div
-                    className='w-32px h-32px rd-full flex items-center justify-center'
-                    style={{ background: 'rgba(0,0,0,0.5)', lineHeight: 0 }}
-                  >
-                    <Right size='24' fill='#fff' />
+                {t('team.onboarding.openTooltip')}
+              </Button>
+            </div>
+          ) : null}
+          <div className='relative flex min-h-0 flex-1'>
+            {fullscreenSlotId ? (
+              // Fullscreen: single assistant fills the entire content area
+              (() => {
+                const assistant = assistants.find((candidate) => candidate.slot_id === fullscreenSlotId);
+                if (!assistant) return null;
+                const isLeaderSlot = assistant.slot_id === leadAssistant?.slot_id;
+                return (
+                  <div className='flex-1 h-full'>
+                    <AssistantChatSlot
+                      assistant={assistant}
+                      team_id={team.id}
+                      isLeader={isLeaderSlot}
+                      isFullscreen
+                      onToggleFullscreen={() => setFullscreenSlotId(null)}
+                      onRemove={() => handleRemoveAssistant(assistant.slot_id)}
+                      teamRunView={teamRun.state}
+                      onTeamRunAck={teamRun.applyAck}
+                      teamMcpReadiness={leaderMcpReadiness}
+                    />
                   </div>
+                );
+              })()
+            ) : (
+              <>
+                {showLeftArrow && (
+                  <div
+                    className='absolute left-0 top-0 bottom-0 w-48px z-20 flex items-center justify-center cursor-pointer opacity-80 hover:opacity-100 transition-opacity'
+                    style={{ background: 'linear-gradient(90deg, var(--color-bg-1) 40%, transparent)' }}
+                    onClick={scrollToPrev}
+                  >
+                    <div
+                      className='w-32px h-32px rd-full flex items-center justify-center'
+                      style={{ background: 'rgba(0,0,0,0.5)', lineHeight: 0 }}
+                    >
+                      <Left size='24' fill='#fff' />
+                    </div>
+                  </div>
+                )}
+                <div
+                  ref={scrollContainerRef}
+                  className='flex h-full w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]'
+                  style={{ scrollSnapType: 'x proximity', overscrollBehaviorX: 'contain' }}
+                >
+                  {assistants.map((assistant) => {
+                    const isLeaderSlot = assistant.slot_id === leadAssistant?.slot_id;
+                    return (
+                      <div
+                        key={assistant.slot_id}
+                        ref={(el) => {
+                          assistantRefs.current[assistant.slot_id] = el;
+                        }}
+                        data-slot-id={assistant.slot_id}
+                        data-role={isLeaderSlot ? 'leader' : 'member'}
+                        className='relative h-full border-r border-solid border-[color:var(--border-base)]'
+                        style={{
+                          ...slotSizing,
+                          scrollSnapAlign: 'start',
+                        }}
+                      >
+                        <AssistantChatSlot
+                          assistant={assistant}
+                          team_id={team.id}
+                          isLeader={isLeaderSlot}
+                          onToggleFullscreen={() => setFullscreenSlotId(assistant.slot_id)}
+                          onRemove={() => handleRemoveAssistant(assistant.slot_id)}
+                          teamRunView={teamRun.state}
+                          onTeamRunAck={teamRun.applyAck}
+                          teamMcpReadiness={isLeaderSlot ? leaderMcpReadiness : undefined}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
-              )}
-            </>
-          )}
+                {showRightArrow && (
+                  <div
+                    className='absolute right-0 top-0 bottom-0 w-48px z-20 flex items-center justify-center cursor-pointer opacity-80 hover:opacity-100 transition-opacity'
+                    style={{ background: 'linear-gradient(270deg, var(--color-bg-1) 40%, transparent)' }}
+                    onClick={scrollToNext}
+                  >
+                    <div
+                      className='w-32px h-32px rd-full flex items-center justify-center'
+                      style={{ background: 'rgba(0,0,0,0.5)', lineHeight: 0 }}
+                    >
+                      <Right size='24' fill='#fff' />
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </ChatLayout>
     </TeamPermissionProvider>
@@ -563,7 +617,7 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
 
 const TeamPage: React.FC<Props> = ({ team }) => {
   const { t } = useTranslation();
-  const { statusMap, renameAssistant, removeAssistant, mutateTeam } = useTeamSession(team);
+  const { statusMap, mcpStatusMap, renameAssistant, removeAssistant, mutateTeam } = useTeamSession(team);
   const { user } = useAuth();
   const { mutate: globalMutate } = useSWRConfig();
   const defaultSlotId = team.assistants[0]?.slot_id ?? '';
@@ -614,6 +668,7 @@ const TeamPage: React.FC<Props> = ({ team }) => {
     <TeamTabsProvider
       assistants={team.assistants}
       statusMap={statusMap}
+      mcpStatusMap={mcpStatusMap}
       defaultActiveSlotId={defaultSlotId}
       team_id={team.id}
       renameAssistant={renameAssistant}

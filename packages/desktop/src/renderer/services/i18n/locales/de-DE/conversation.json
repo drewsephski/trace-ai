@@ -371,7 +371,12 @@
       "discard": "Änderungen verwerfen",
       "reset": "Änderungen zurücksetzen",
       "noUnstaged": "Keine nicht bereitgestellten Änderungen",
-      "noStaged": "Keine bereitgestellten Änderungen"
+      "noStaged": "Keine bereitgestellten Änderungen",
+      "agentSummaryTitle": "{{count}} files changed",
+      "createdCount": "{{count}} created",
+      "modifiedCount": "{{count}} modified",
+      "deletedCount": "{{count}} deleted",
+      "review": "Review"
     },
     "openWorkspace": "Arbeitsbereichsordner öffnen",
     "openWith": {

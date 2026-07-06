@@ -1,9 +1,12 @@
+import { Tooltip } from '@arco-design/web-react';
 import { CloseSmall, Edit } from '@icon-park/react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { TeammateStatus } from '@/common/types/team/teamTypes';
+import { useTranslation } from 'react-i18next';
 import AgentStatusBadge from './AgentStatusBadge';
 import TeamAgentIdentity from './TeamAgentIdentity';
 import { useTeamTabs } from '../hooks/TeamTabsContext';
+import { getTeamSlotMcpReadiness, type TeamMcpReadiness } from '../utils/teamMcpReadiness';
 
 const DRAG_OVER_CLASS = 'border-l-2 border-[color:var(--color-primary-6)]';
 
@@ -17,6 +20,7 @@ type TeamTabViewProps = {
   conversation_id?: string;
   isActive: boolean;
   status: TeammateStatus;
+  mcpReadiness: TeamMcpReadiness;
   isLeader: boolean;
   /** Number of pending permission confirmations for this agent */
   pendingCount?: number;
@@ -37,6 +41,7 @@ const TeamTabView: React.FC<TeamTabViewProps> = ({
   conversation_id,
   isActive,
   status,
+  mcpReadiness,
   isLeader,
   pendingCount = 0,
   onSwitch,
@@ -47,6 +52,7 @@ const TeamTabView: React.FC<TeamTabViewProps> = ({
   onDrop,
   isDragOver,
 }) => {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState(assistant_name);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -92,6 +98,26 @@ const TeamTabView: React.FC<TeamTabViewProps> = ({
   );
 
   const isRunning = status === 'active';
+  const mcpChipClass =
+    mcpReadiness.state === 'ready'
+      ? 'border-[color:var(--color-success-6)] text-[color:var(--color-success-6)]'
+      : mcpReadiness.state === 'failed'
+        ? 'border-[color:var(--color-danger-6)] text-[color:var(--color-danger-6)]'
+        : 'border-[color:var(--color-warning-6)] text-[color:var(--color-warning-6)]';
+  const mcpChipLabel =
+    mcpReadiness.state === 'ready'
+      ? t('team.mcpStatus.ready')
+      : mcpReadiness.state === 'failed'
+        ? t('team.mcpStatus.failed')
+        : t('team.mcpStatus.waiting');
+  const mcpTooltip = mcpReadiness.error
+    ? t('team.mcpStatus.tooltipWithError', {
+        phase: mcpReadiness.phase ?? t('team.mcpStatus.phaseUnknown'),
+        error: mcpReadiness.error,
+      })
+    : t('team.mcpStatus.tooltip', {
+        phase: mcpReadiness.phase ?? t('team.mcpStatus.phaseUnknown'),
+      });
 
   return (
     <div
@@ -155,6 +181,14 @@ const TeamTabView: React.FC<TeamTabViewProps> = ({
         </div>
       )}
       <AgentStatusBadge status={status} testId={`team-tab-status-${slot_id}`} />
+      <Tooltip mini content={mcpTooltip}>
+        <span
+          data-testid={`team-tab-mcp-${slot_id}`}
+          className={`inline-flex h-17px min-w-30px items-center justify-center rounded-4px border border-solid px-4px text-10px font-600 leading-none ${mcpChipClass}`}
+        >
+          {mcpChipLabel}
+        </span>
+      </Tooltip>
       {!editing && onRename && (
         <span
           data-testid={`team-tab-edit-${slot_id}`}
@@ -191,8 +225,16 @@ type TeamTabsProps = {
  * Supports scroll overflow with fade indicators.
  */
 const TeamTabs: React.FC<TeamTabsProps> = ({ onTabClick, pendingCounts }) => {
-  const { assistants, activeSlotId, statusMap, switchTab, renameAssistant, removeAssistant, reorderAssistants } =
-    useTeamTabs();
+  const {
+    assistants,
+    activeSlotId,
+    statusMap,
+    mcpStatusMap,
+    switchTab,
+    renameAssistant,
+    removeAssistant,
+    reorderAssistants,
+  } = useTeamTabs();
   const tabsContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftFade, setShowLeftFade] = useState(false);
   const [showRightFade, setShowRightFade] = useState(false);
@@ -267,6 +309,7 @@ const TeamTabs: React.FC<TeamTabsProps> = ({ onTabClick, pendingCounts }) => {
                 conversation_id={assistant.conversation_id}
                 isActive={assistant.slot_id === activeSlotId}
                 status={statusInfo?.status ?? assistant.status}
+                mcpReadiness={getTeamSlotMcpReadiness(mcpStatusMap, assistant.slot_id)}
                 isLeader={assistant.role === 'leader'}
                 pendingCount={pendingCounts?.get(assistant.slot_id) ?? 0}
                 onSwitch={(slot_id) => {

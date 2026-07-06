@@ -31,6 +31,7 @@ export type GuidSendDeps = {
   // Assistant state
   selectedAssistantId: string | null;
   selectedAssistantBackend: string;
+  selectedAssistantAvailable: boolean;
   selectedMode: string;
   selectedAcpModel: string | null;
   currentAcpCachedModelInfo: AcpModelInfo | null;
@@ -78,6 +79,7 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
     loading,
     selectedAssistantId,
     selectedAssistantBackend,
+    selectedAssistantAvailable,
     selectedMode,
     selectedAcpModel,
     currentAcpCachedModelInfo,
@@ -100,7 +102,7 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
   const sendingRef = useRef(false);
 
   const handleSend = useCallback(async () => {
-    if (!selectedAssistantId) {
+    if (!selectedAssistantId || !selectedAssistantAvailable) {
       return;
     }
 
@@ -253,6 +255,7 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
     files,
     dir,
     selectedAssistantId,
+    selectedAssistantAvailable,
     selectedAssistantBackend,
     selectedMode,
     selectedAcpModel,
@@ -271,7 +274,7 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
   ]);
 
   const sendMessageHandler = useCallback(() => {
-    if (loading || sendingRef.current) return;
+    if (loading || sendingRef.current || !selectedAssistantAvailable) return;
     sendingRef.current = true;
     setLoading(true);
     handleSend()
@@ -294,6 +297,7 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
       });
   }, [
     loading,
+    selectedAssistantAvailable,
     handleSend,
     setLoading,
     setInput,
@@ -307,7 +311,7 @@ export const useGuidSend = (deps: GuidSendDeps): GuidSendResult => {
   ]);
 
   // Calculate button disabled state
-  const isButtonDisabled = loading || !input.trim() || !selectedAssistantId;
+  const isButtonDisabled = loading || !input.trim() || !selectedAssistantId || !selectedAssistantAvailable;
 
   return {
     handleSend,

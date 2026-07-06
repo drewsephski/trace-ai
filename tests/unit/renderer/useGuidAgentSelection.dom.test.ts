@@ -69,6 +69,13 @@ describe('useGuidAssistantSelection', () => {
     });
 
     expect(result.current.selectedAssistantAvailable).toBe(true);
+    expect(result.current.selectedAssistantHealth).toEqual(
+      expect.objectContaining({
+        displayStatus: 'online',
+        available: true,
+        fallbackAssistantId: null,
+      })
+    );
     expect(result.current.selectedAcpModel).toBe('claude-opus');
     expect(result.current.currentAcpCachedModelInfo).toEqual({
       current_model_id: 'claude-opus',
@@ -78,6 +85,49 @@ describe('useGuidAssistantSelection', () => {
         { id: 'claude-sonnet', label: 'claude-sonnet' },
       ],
     });
+  });
+
+  it('exposes assistant health and a fallback assistant when the selected runtime is offline', async () => {
+    mockAssistants = [
+      {
+        ...mockAssistants[0]!,
+        id: 'assistant-offline',
+        name: 'Offline Assistant',
+        agent_id: 'agent-offline',
+        agent_status: 'offline',
+        agent_status_message: 'Agent is not responding',
+      },
+      {
+        ...mockAssistants[0]!,
+        id: 'assistant-online',
+        name: 'Online Assistant',
+        agent_id: 'agent-online',
+        sort_order: 2,
+        agent_status: 'online',
+      },
+    ];
+
+    const { result } = renderHook(() =>
+      useGuidAssistantSelection({
+        resetAssistant: false,
+        preselectAssistantId: 'assistant-offline',
+      })
+    );
+
+    await waitFor(() => {
+      expect(result.current.selectedAssistantId).toBe('assistant-offline');
+    });
+
+    expect(result.current.selectedAssistantAvailable).toBe(false);
+    expect(result.current.selectedAssistantHealth).toEqual(
+      expect.objectContaining({
+        displayStatus: 'offline',
+        available: false,
+        message: 'Agent is not responding',
+        fallbackAssistantId: 'assistant-online',
+        fallbackAssistantName: 'Online Assistant',
+      })
+    );
   });
 
   it('does not synthesize a backend slug when no assistants exist', async () => {

@@ -38,6 +38,9 @@ describe('normalizeAcpToolCall', () => {
 
   it('converts non-string display values before rewriting Trace team prefixes', () => {
     expect(normalizeTraceToolDisplayText({ tool: 'trace-team/read' })).toBe('{"tool":"trace/read"}');
+    expect(normalizeTraceToolDisplayText({ tool: 'aionui-team/team_task_list' })).toBe(
+      '{"tool":"trace/team_task_list"}'
+    );
   });
 
   it('preserves generated image paths for grouped tool summaries', () => {

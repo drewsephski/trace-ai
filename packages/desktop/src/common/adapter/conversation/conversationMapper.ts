@@ -6,6 +6,7 @@
 
 import type { TChatConversation, TProviderWithModel } from '../../config/storage';
 import { toApiModelOptional } from './apiModelMapper';
+import type { IConversationTurnCompletedEvent } from './types';
 
 export type CloneConversationBodyInput = {
   conversation: TChatConversation;
@@ -34,43 +35,7 @@ export type ConfirmationConfirmBodyInput = {
   always_allow?: boolean;
 };
 
-export type ConversationTurnCompletedEvent = {
-  session_id: string;
-  turn_id: string;
-  status: 'pending' | 'running' | 'finished';
-  state:
-    | 'ai_generating'
-    | 'ai_waiting_input'
-    | 'ai_waiting_confirmation'
-    | 'initializing'
-    | 'stopped'
-    | 'error'
-    | 'unknown';
-  detail: string;
-  can_send_message: boolean;
-  runtime: {
-    state: 'idle' | 'starting' | 'running' | 'cancelling' | 'waiting_confirmation';
-    can_send_message: boolean;
-    has_task: boolean;
-    task_status?: 'pending' | 'running' | 'finished';
-    is_processing: boolean;
-    pending_confirmations: number;
-    turn_id: string | null;
-  };
-  workspace: string;
-  model: {
-    platform: string;
-    name: string;
-    use_model: string;
-  };
-  last_message: {
-    id?: string;
-    type?: string;
-    content: unknown;
-    status?: string | null;
-    created_at: number;
-  };
-};
+export type ConversationTurnCompletedEvent = IConversationTurnCompletedEvent;
 
 export function buildCloneConversationBody(p: CloneConversationBodyInput): { conversation: Record<string, unknown> } {
   const isAionrs = p.conversation.type === 'aionrs';

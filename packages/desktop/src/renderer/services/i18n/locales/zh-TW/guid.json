@@ -18,5 +18,11 @@
     "title": "需要多個 Agent 嗎？",
     "description": "當任務需要規劃、實作、審查或並行探索時，可以建立團隊。",
     "action": "建立團隊"
+  },
+  "assistantHealth": {
+    "title": "Selected assistant is unavailable",
+    "description": "Repair the assistant before starting a task.",
+    "switchToFallback": "Switch to {{name}}",
+    "openSettings": "Open Agent settings"
   }
 }

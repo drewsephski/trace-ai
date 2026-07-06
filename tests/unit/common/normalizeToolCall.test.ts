@@ -38,7 +38,7 @@ describe('normalizeToolCall', () => {
     });
   });
 
-  it('renames team namespaces in acp tool call titles', () => {
+  it('renames trace-team namespaces in acp tool call titles', () => {
     const result = normalizeAcpToolCall({
       id: 'message-2',
       conversation_id: 'conversation-1',
@@ -57,6 +57,30 @@ describe('normalizeToolCall', () => {
     expect(result).toMatchObject({
       key: 'tool-2',
       name: 'trace/team_membersexecute',
+      status: 'completed',
+      description: 'execute',
+    });
+  });
+
+  it('renames aionui-team namespaces in acp tool call titles', () => {
+    const result = normalizeAcpToolCall({
+      id: 'message-3',
+      conversation_id: 'conversation-1',
+      type: 'acp_tool_call',
+      content: {
+        update: {
+          sessionUpdate: 'tool_call',
+          tool_call_id: 'tool-3',
+          status: 'completed',
+          title: 'aionui-team/team_task_createexecute',
+          kind: 'execute',
+        },
+      },
+    } as unknown as IMessageAcpToolCall);
+
+    expect(result).toMatchObject({
+      key: 'tool-3',
+      name: 'trace/team_task_createexecute',
       status: 'completed',
       description: 'execute',
     });

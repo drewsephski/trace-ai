@@ -408,7 +408,12 @@
       "discard": "Discard Changes",
       "reset": "Revert Changes",
       "noUnstaged": "No unstaged changes",
-      "noStaged": "No staged changes"
+      "noStaged": "No staged changes",
+      "agentSummaryTitle": "{{count}} files changed",
+      "createdCount": "{{count}} created",
+      "modifiedCount": "{{count}} modified",
+      "deletedCount": "{{count}} deleted",
+      "review": "Review"
     },
     "openWorkspace": "Open project folder",
     "openWith": {

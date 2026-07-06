@@ -54,6 +54,7 @@ const createDeps = (): GuidSendDeps => ({
   loading: false,
   selectedAssistantId: 'assistant-1',
   selectedAssistantBackend: 'claude',
+  selectedAssistantAvailable: true,
   selectedMode: 'bypassPermissions',
   selectedAcpModel: 'claude-opus',
   currentAcpCachedModelInfo: null,
@@ -258,5 +259,21 @@ describe('useGuidSend', () => {
     });
 
     expect(createConversationInvokeMock).not.toHaveBeenCalled();
+  });
+
+  it('disables send and does not create a conversation when the selected assistant is unavailable', async () => {
+    const deps = createDeps();
+    deps.selectedAssistantAvailable = false;
+
+    const { result } = renderHook(() => useGuidSend(deps));
+
+    expect(result.current.isButtonDisabled).toBe(true);
+
+    await act(async () => {
+      result.current.sendMessageHandler();
+    });
+
+    expect(createConversationInvokeMock).not.toHaveBeenCalled();
+    expect(deps.setLoading).not.toHaveBeenCalled();
   });
 });

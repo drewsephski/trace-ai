@@ -18,5 +18,11 @@
     "title": "Нужно несколько агентов?",
     "description": "Создайте команду для задач с планированием, реализацией, ревью или параллельным исследованием.",
     "action": "Создать команду"
+  },
+  "assistantHealth": {
+    "title": "Selected assistant is unavailable",
+    "description": "Repair the assistant before starting a task.",
+    "switchToFallback": "Switch to {{name}}",
+    "openSettings": "Open Agent settings"
   }
 }

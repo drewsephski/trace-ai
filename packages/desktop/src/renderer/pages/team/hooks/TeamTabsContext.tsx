@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { TeamAssistant, TeammateStatus } from '@/common/types/team/teamTypes';
+import type { ITeamMcpStatusEvent, TeamAssistant, TeammateStatus } from '@/common/types/team/teamTypes';
 import {
   readStoredSiderOrder,
   sortSiderItemsByStoredOrder,
@@ -16,6 +16,7 @@ export type TeamTabsContextValue = {
   assistants: TeamAssistant[];
   activeSlotId: string;
   statusMap: Map<string, AgentStatusInfo>;
+  mcpStatusMap: Map<string, ITeamMcpStatusEvent>;
   team_id: string;
   switchTab: (slot_id: string) => void;
   renameAssistant?: (slot_id: string, new_name: string) => Promise<void>;
@@ -50,6 +51,7 @@ export const TeamTabsProvider: React.FC<{
   children: React.ReactNode;
   assistants: TeamAssistant[];
   statusMap: Map<string, AgentStatusInfo>;
+  mcpStatusMap: Map<string, ITeamMcpStatusEvent>;
   defaultActiveSlotId: string;
   team_id: string;
   renameAssistant?: (slot_id: string, new_name: string) => Promise<void>;
@@ -58,6 +60,7 @@ export const TeamTabsProvider: React.FC<{
   children,
   assistants: externalAssistants,
   statusMap,
+  mcpStatusMap,
   defaultActiveSlotId,
   team_id,
   renameAssistant,
@@ -161,6 +164,7 @@ export const TeamTabsProvider: React.FC<{
       assistants,
       activeSlotId,
       statusMap,
+      mcpStatusMap,
       team_id,
       switchTab,
       renameAssistant: renameAssistant ? handleRenameAssistant : undefined,
@@ -171,6 +175,7 @@ export const TeamTabsProvider: React.FC<{
       assistants,
       activeSlotId,
       statusMap,
+      mcpStatusMap,
       team_id,
       switchTab,
       renameAssistant,

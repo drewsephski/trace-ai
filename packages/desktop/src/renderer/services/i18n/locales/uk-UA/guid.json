@@ -18,5 +18,11 @@
     "title": "Потрібно кілька агентів?",
     "description": "Створіть команду для задач із плануванням, реалізацією, ревʼю або паралельним дослідженням.",
     "action": "Створити команду"
+  },
+  "assistantHealth": {
+    "title": "Selected assistant is unavailable",
+    "description": "Repair the assistant before starting a task.",
+    "switchToFallback": "Switch to {{name}}",
+    "openSettings": "Open Agent settings"
   }
 }

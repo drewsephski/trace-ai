@@ -4,10 +4,23 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { IDirOrFile, IWorkspaceFlatFile } from './ipcBridge';
-
 type RawFsEntry = { name: string; type: string };
 export type RawWorkspaceFlatFile = { name: string; full_path: string; relative_path: string };
+
+export type IDirOrFile = {
+  name: string;
+  fullPath: string;
+  relativePath: string;
+  isDir: boolean;
+  isFile: boolean;
+  children?: Array<IDirOrFile>;
+};
+
+export type IWorkspaceFlatFile = {
+  name: string;
+  fullPath: string;
+  relativePath: string;
+};
 
 // ── Path helpers ───────────────────────────────────────────────────────
 

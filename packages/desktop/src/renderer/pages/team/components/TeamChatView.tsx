@@ -12,6 +12,7 @@ import TeamChatEmptyState from './TeamChatEmptyState';
 import { usePresetAssistantInfo } from '@/renderer/hooks/agent/usePresetAssistantInfo';
 import { resolveConversationBackend } from '@/renderer/pages/conversation/utils/conversationAssistantIdentity';
 import { writeLastProviderModelPreference } from '@/renderer/pages/conversation/utils/providerModelPreference';
+import type { TeamMcpReadiness } from '../utils/teamMcpReadiness';
 
 const AcpChat = React.lazy(() => import('@/renderer/pages/conversation/platforms/acp/AcpChat'));
 const AionrsChat = React.lazy(() => import('@/renderer/pages/conversation/platforms/aionrs/AionrsChat'));
@@ -86,6 +87,7 @@ type TeamChatViewProps = {
   assistant_backend?: string;
   agent_icon?: string;
   isLeader?: boolean;
+  leaderMcpReadiness?: TeamMcpReadiness;
   teamRunView?: TeamRunViewState;
   onTeamRunAck?: (ack: ITeamRunAck) => void;
 };
@@ -103,6 +105,7 @@ const TeamChatView: React.FC<TeamChatViewProps> = ({
   assistant_backend,
   agent_icon,
   isLeader,
+  leaderMcpReadiness,
   teamRunView = EMPTY_TEAM_RUN_VIEW,
   onTeamRunAck,
 }) => {
@@ -126,6 +129,10 @@ const TeamChatView: React.FC<TeamChatViewProps> = ({
     async ({ input, files }) => {
       if (!team_id) throw new Error('Missing team id for team send');
       if (isLeader) {
+        if (leaderMcpReadiness && !leaderMcpReadiness.ready) {
+          Message.warning(t('team.mcpStatus.sendBlocked'));
+          throw new Error('Team MCP tools are not ready');
+        }
         const ack = await ipcBridge.team.sendMessage.invoke({ team_id, input, files });
         onTeamRunAck?.(ack);
         return;
@@ -134,7 +141,7 @@ const TeamChatView: React.FC<TeamChatViewProps> = ({
       const ack = await ipcBridge.team.sendMessageToAgent.invoke({ team_id, slot_id, input, files });
       onTeamRunAck?.(ack);
     },
-    [isLeader, onTeamRunAck, slot_id, team_id]
+    [isLeader, leaderMcpReadiness, onTeamRunAck, slot_id, team_id, t]
   );
   const teamSendMessageOverride = team_id ? teamSendMessage : undefined;
   const resolvedAssistantBackend =
@@ -144,7 +151,7 @@ const TeamChatView: React.FC<TeamChatViewProps> = ({
     presetAssistantInfo?.name ?? null,
     assistant_name
   );
-  const teamRuntime =
+  const teamRuntimeBase =
     team_id && slot_id
       ? buildTeamSendRuntime({
           slot_id,
@@ -162,6 +169,18 @@ const TeamChatView: React.FC<TeamChatViewProps> = ({
           }),
         })
       : undefined;
+  const teamRuntime =
+    isLeader && leaderMcpReadiness && !leaderMcpReadiness.ready && teamRuntimeBase
+      ? {
+          ...teamRuntimeBase,
+          loading: false,
+          runtimeGate: {
+            hydrated: true,
+            canSendMessage: false,
+            isProcessing: false,
+          },
+        }
+      : teamRuntimeBase;
   const content = (() => {
     if (isLegacyReadOnlyConversationType(conversation.type)) {
       return <LegacyReadOnlyConversation key={conversation.id} conversation={conversation} emptySlot={emptySlot} />;

@@ -393,7 +393,12 @@
       "discard": "Değişiklikleri Sil",
       "reset": "Değişiklikleri Geri Al",
       "noUnstaged": "Hazırlanmamış değişiklik yok",
-      "noStaged": "Hazırlanmış değişiklik yok"
+      "noStaged": "Hazırlanmış değişiklik yok",
+      "agentSummaryTitle": "{{count}} files changed",
+      "createdCount": "{{count}} created",
+      "modifiedCount": "{{count}} modified",
+      "deletedCount": "{{count}} deleted",
+      "review": "Review"
     },
     "openWorkspace": "Proje klasörünü aç",
     "openWith": {

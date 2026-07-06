@@ -34,6 +34,9 @@ interface UseWorkspaceEventsOptions {
   closeDeleteModal: () => void;
 }
 
+export const isNonFileSystemWorkspaceTool = (name: string): boolean =>
+  /^(mcp__)?(?:aionui-team|trace-team)[-/]|^team_/.test(name);
+
 /**
  * useWorkspaceEvents - 管理所有事件监听器
  * Manage all event listeners
@@ -120,8 +123,6 @@ export function useWorkspaceEvents(options: UseWorkspaceEventsOptions) {
    * Listen to agent response stream - auto refresh workspace (throttled)
    */
   useEffect(() => {
-    const isNonFileSystemTool = (name: string) => /^mcp__trace-team-|^team_/.test(name);
-
     const handleResponse = (data: { type: string; data?: unknown; conversation_id?: string }) => {
       if (data.conversation_id && data.conversation_id !== conversation_id) return;
 
@@ -132,14 +133,14 @@ export function useWorkspaceEvents(options: UseWorkspaceEventsOptions) {
         const title = acpData?.update?.title;
         const shouldRefresh = kind === 'edit' || kind === 'execute' || (status === 'completed' && kind !== 'read');
         if (shouldRefresh) {
-          if (title && isNonFileSystemTool(title)) return;
+          if (title && isNonFileSystemWorkspaceTool(title)) return;
           throttledRefresh();
         }
       }
       if (data.type === 'tool_call') {
         const toolData = data.data as { status?: string; name?: string } | undefined;
         if (toolData?.status === 'completed') {
-          if (toolData.name && isNonFileSystemTool(toolData.name)) return;
+          if (toolData.name && isNonFileSystemWorkspaceTool(toolData.name)) return;
           throttledRefresh();
         }
       }

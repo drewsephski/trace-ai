@@ -73,6 +73,12 @@ const {
     ],
     selectedAssistantBackend: 'aionrs',
     selectedAssistantAvailable: true,
+    selectedAssistantHealth: {
+      displayStatus: 'online',
+      available: true,
+      fallbackAssistantId: null,
+      fallbackAssistantName: null,
+    },
     selectedMode: 'default',
     setSelectedMode: vi.fn(),
     selectedAcpModel: null,
@@ -299,8 +305,16 @@ describe('GuidPage', () => {
     modelSelectionMock.resetCurrentModel.mockReset();
     agentSelectionMock.currentAgentModeOptions = [];
     agentSelectionMock.currentAcpCachedModelInfo = null;
+    agentSelectionMock.selectedAssistantAvailable = true;
+    agentSelectionMock.selectedAssistantHealth = {
+      displayStatus: 'online',
+      available: true,
+      fallbackAssistantId: null,
+      fallbackAssistantName: null,
+    };
     agentSelectionMock.setSelectedAcpModel.mockReset();
     agentSelectionMock.setSelectedMode.mockReset();
+    agentSelectionMock.setSelectedAssistantId.mockReset();
     agentSelectionMock.assistants = [
       {
         id: 'bare-aionrs',
@@ -349,6 +363,31 @@ describe('GuidPage', () => {
     expect(latestGuidInputCardProps).not.toHaveProperty('mentionOpen');
     expect(latestGuidInputCardProps).not.toHaveProperty('mentionSelectorBadge');
     expect(latestGuidInputCardProps).not.toHaveProperty('mentionDropdown');
+  });
+
+  it('shows assistant health notice and switches to an available fallback', () => {
+    agentSelectionMock.selectedAssistantAvailable = false;
+    agentSelectionMock.selectedAssistantHealth = {
+      displayStatus: 'offline',
+      available: false,
+      message: 'Agent is not responding',
+      fallbackAssistantId: 'assistant-online',
+      fallbackAssistantName: 'Online Assistant',
+    };
+
+    render(<GuidPage />);
+
+    expect(screen.getByTestId('guid-assistant-health-notice')).toBeInTheDocument();
+    expect(screen.getByText('Agent is not responding')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('guid-assistant-health-switch'));
+
+    expect(agentSelectionMock.setSelectedAssistantId).toHaveBeenCalledWith('assistant-online');
+    expect(capturedGuidSendDeps.at(-1)).toEqual(
+      expect.objectContaining({
+        selectedAssistantAvailable: false,
+      })
+    );
   });
 
   it('ignores legacy selectedAgentKey navigation state when preselecting an assistant', () => {

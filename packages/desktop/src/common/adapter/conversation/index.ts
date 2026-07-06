@@ -29,3 +29,21 @@ export type {
   SendMessageBodyInput,
   UpdateConversationBodyInput,
 } from './conversationMapper';
+export { conversation } from './conversationBridge';
+export type {
+  ConversationSideQuestionResult,
+  IConfirmMessageParams,
+  IConversationArtifact,
+  IConversationArtifactBase,
+  IConversationArtifactKind,
+  IConversationArtifactStatus,
+  IConversationListChangedEvent,
+  IConversationTurnCompletedEvent,
+  ICreateConversationParams,
+  ICronTriggerArtifact,
+  IResetConversationParams,
+  IResponseMessage,
+  ISendMessageParams,
+  ISendMessageResult,
+  ISkillSuggestArtifact,
+} from './types';

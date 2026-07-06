@@ -408,7 +408,12 @@
       "discard": "放弃更改",
       "reset": "还原更改",
       "noUnstaged": "没有未暂存的更改",
-      "noStaged": "没有已暂存的更改"
+      "noStaged": "没有已暂存的更改",
+      "agentSummaryTitle": "{{count}} files changed",
+      "createdCount": "{{count}} created",
+      "modifiedCount": "{{count}} modified",
+      "deletedCount": "{{count}} deleted",
+      "review": "Review"
     },
     "openWorkspace": "打开项目文件夹",
     "openWith": {

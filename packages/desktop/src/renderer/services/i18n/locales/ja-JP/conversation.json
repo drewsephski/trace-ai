@@ -408,7 +408,12 @@
       "discard": "変更を破棄",
       "reset": "変更を元に戻す",
       "noUnstaged": "ステージされていない変更はありません",
-      "noStaged": "ステージ済みの変更はありません"
+      "noStaged": "ステージ済みの変更はありません",
+      "agentSummaryTitle": "{{count}} files changed",
+      "createdCount": "{{count}} created",
+      "modifiedCount": "{{count}} modified",
+      "deletedCount": "{{count}} deleted",
+      "review": "Review"
     },
     "openWorkspace": "プロジェクトフォルダを開く",
     "openWith": {

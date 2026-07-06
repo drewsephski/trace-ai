@@ -18,5 +18,11 @@
     "title": "에이전트가 여러 명 필요하신가요?",
     "description": "계획, 구현, 리뷰 또는 병렬 탐색이 필요한 작업에는 팀을 만드세요.",
     "action": "팀 만들기"
+  },
+  "assistantHealth": {
+    "title": "Selected assistant is unavailable",
+    "description": "Repair the assistant before starting a task.",
+    "switchToFallback": "Switch to {{name}}",
+    "openSettings": "Open Agent settings"
   }
 }

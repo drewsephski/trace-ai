@@ -408,7 +408,12 @@
       "discard": "Отменить изменения",
       "reset": "Откатить изменения",
       "noUnstaged": "Нет неиндексированных изменений",
-      "noStaged": "Нет индексированных изменений"
+      "noStaged": "Нет индексированных изменений",
+      "agentSummaryTitle": "{{count}} files changed",
+      "createdCount": "{{count}} created",
+      "modifiedCount": "{{count}} modified",
+      "deletedCount": "{{count}} deleted",
+      "review": "Review"
     },
     "openWorkspace": "Открыть папку проекта",
     "openWith": {

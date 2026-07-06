@@ -12,19 +12,9 @@
  * native dialogs, auto-update, devtools, zoom, CDP, deep links) remain as IPC.
  */
 
-import type { IConfirmation } from '@/common/chat/chatLib';
-import type { AcpSlashCommandApiItem } from '@/common/chat/slash/types';
 import { bridge } from '@office-ai/platform';
 import type { OpenDialogOptions } from 'electron';
-import type {
-  ICssTheme,
-  IMcpServer,
-  IProvider,
-  ISessionMcpServer,
-  TChatConversation,
-  TConversationRuntimeSummary,
-  TProviderWithModel,
-} from '../config/storage';
+import type { ICssTheme, IMcpServer, IProvider } from '../config/storage';
 import type {
   Assistant,
   AssistantDetail,
@@ -61,17 +51,7 @@ import type {
 import type { AgentMetadata } from '@/renderer/utils/model/agentTypes';
 import type { Theme } from '@/common/theme/types';
 import type { ProtocolDetectionRequest, ProtocolDetectionResponse } from '../utils/protocolDetector';
-import {
-  buildCloneConversationBody,
-  buildConfirmationConfirmBody,
-  buildConfirmMessageBody,
-  buildCreateConversationBody,
-  fromApiConversation,
-  fromApiPaginatedConversations,
-  buildSendMessageBody,
-  buildUpdateConversationBody,
-  normalizeTurnCompletedEvent,
-} from './conversation';
+import { conversation, fromApiPaginatedConversations } from './conversation';
 import {
   httpDelete,
   httpGet,
@@ -86,12 +66,27 @@ import {
 } from './httpBridge';
 import { fromApiSearchResult, type ApiMessageSearchItem } from './searchMapper';
 import { fromBackendCompareResult, type RawCompareResult } from './fileSnapshotMapper';
-import {
-  absoluteToRelativePath,
-  fromBackendWorkspaceFlatFiles,
-  fromBackendWorkspaceList,
-  type RawWorkspaceFlatFile,
-} from './workspaceMapper';
+import { fromBackendWorkspaceFlatFiles, type IDirOrFile, type RawWorkspaceFlatFile } from './workspaceMapper';
+
+export { conversation } from './conversation';
+export type {
+  ConversationSideQuestionResult,
+  IConfirmMessageParams,
+  IConversationArtifact,
+  IConversationArtifactBase,
+  IConversationArtifactKind,
+  IConversationArtifactStatus,
+  IConversationListChangedEvent,
+  IConversationTurnCompletedEvent,
+  ICreateConversationParams,
+  ICronTriggerArtifact,
+  IResetConversationParams,
+  IResponseMessage,
+  ISendMessageParams,
+  ISendMessageResult,
+  ISkillSuggestArtifact,
+} from './conversation';
+export type { IDirOrFile, IWorkspaceFlatFile } from './workspaceMapper';
 
 const httpGetClientSetting = <T>(key: string) => ({
   provider: () => {},
@@ -139,125 +134,6 @@ export const assistants = {
     }
   ),
   import: httpPost<ImportAssistantsResult, ImportAssistantsRequest>('/api/assistants/import'),
-};
-
-// ---------------------------------------------------------------------------
-// Conversation — REST + WS
-// ---------------------------------------------------------------------------
-
-export const conversation = {
-  create: withResponseMap(
-    httpPost<TChatConversation, ICreateConversationParams>('/api/conversations', (p) => buildCreateConversationBody(p)),
-    fromApiConversation
-  ),
-  createWithConversation: withResponseMap(
-    httpPost<TChatConversation, { conversation: TChatConversation }>(
-      '/api/conversations/clone',
-      buildCloneConversationBody
-    ),
-    fromApiConversation
-  ),
-  get: withResponseMap(
-    httpGet<TChatConversation, { id: string }>((p) => `/api/conversations/${p.id}`, { silentStatuses: [404] }),
-    fromApiConversation
-  ),
-  getAssociateConversation: withResponseMap(
-    httpGet<TChatConversation[], { conversation_id: string }>(
-      (p) => `/api/conversations/${p.conversation_id}/associated`
-    ),
-    (list) => list.map(fromApiConversation)
-  ),
-  listByCronJob: withResponseMap(
-    httpGet<TChatConversation[], { cron_job_id: string }>((p) => `/api/cron/jobs/${p.cron_job_id}/conversations`),
-    (list) => list.map(fromApiConversation)
-  ),
-  remove: httpDelete<boolean, { id: string }>((p) => `/api/conversations/${p.id}`),
-  update: httpPatch<boolean, { id: string; updates: Partial<TChatConversation>; merge_extra?: boolean }>(
-    (p) => `/api/conversations/${p.id}`,
-    buildUpdateConversationBody
-  ),
-  reset: httpPost<void, IResetConversationParams>((p) => `/api/conversations/${p.id}/reset`),
-  warmup: httpPost<void, { conversation_id: string }>((p) => `/api/conversations/${p.conversation_id}/warmup`),
-  stop: httpPost<{ runtime: TConversationRuntimeSummary }, { conversation_id: string; turn_id: string }>(
-    (p) => `/api/conversations/${p.conversation_id}/cancel`,
-    (p) => ({ turn_id: p.turn_id })
-  ),
-  activeCount: httpGet<{ count: number }>('/api/conversations/active-count'),
-  sendMessage: httpPost<ISendMessageResult, ISendMessageParams>(
-    (p) => `/api/conversations/${p.conversation_id}/messages`,
-    buildSendMessageBody
-  ),
-  getSlashCommands: httpGet<AcpSlashCommandApiItem[], { conversation_id: string }>(
-    (p) => `/api/conversations/${p.conversation_id}/slash-commands`
-  ),
-  askSideQuestion: httpPost<ConversationSideQuestionResult, { conversation_id: string; question: string }>(
-    (p) => `/api/conversations/${p.conversation_id}/side-question`,
-    (p) => ({ question: p.question })
-  ),
-  confirmMessage: httpPost<void, IConfirmMessageParams>(
-    (p) => `/api/conversations/${p.conversation_id}/confirmations/${encodeURIComponent(p.call_id)}/confirm`,
-    buildConfirmMessageBody
-  ),
-  listArtifacts: httpGet<IConversationArtifact[], { conversation_id: string }>(
-    (p) => `/api/conversations/${p.conversation_id}/artifacts`
-  ),
-  updateArtifact: httpPatch<
-    IConversationArtifact,
-    { conversation_id: string; artifact_id: string; status: IConversationArtifactStatus }
-  >(
-    (p) => `/api/conversations/${p.conversation_id}/artifacts/${p.artifact_id}`,
-    (p) => ({ status: p.status })
-  ),
-  responseStream: wsEmitter<IResponseMessage>('message.stream'),
-  userCreated: wsEmitter<{
-    conversation_id: string;
-    msg_id: string;
-    content: string;
-    position: 'right';
-    status: 'finish';
-    hidden: boolean;
-    created_at: number;
-  }>('message.userCreated'),
-  artifactStream: wsEmitter<IConversationArtifact>('conversation.artifact'),
-  turnCompleted: wsMappedEmitter<IConversationTurnCompletedEvent>('turn.completed', normalizeTurnCompletedEvent),
-  listChanged: wsEmitter<IConversationListChangedEvent>('conversation.listChanged'),
-  // Uses httpRequest directly (instead of httpGet + withResponseMap) because the
-  // response mapper needs `workspace` from params to build fullPath/relativePath,
-  // and withResponseMap's map function does not receive the original params.
-  getWorkspace: {
-    provider: () => {},
-    invoke: (async (p: { conversation_id: string; workspace: string; path: string; search?: string }) => {
-      const rel = absoluteToRelativePath(p.path, p.workspace);
-      const url = `/api/conversations/${p.conversation_id}/workspace?path=${encodeURIComponent(rel)}${p.search ? `&search=${encodeURIComponent(p.search)}` : ''}`;
-      const raw = await httpRequest<Array<{ name: string; type: string }>>('GET', url);
-      return fromBackendWorkspaceList(raw, p.workspace, rel);
-    }) as (p: { conversation_id: string; workspace: string; path: string; search?: string }) => Promise<IDirOrFile[]>,
-  },
-  responseSearchWorkSpace: stubProvider<void, { file: number; dir: number; match?: IDirOrFile }>(
-    'responseSearchWorkSpace',
-    undefined as unknown as void
-  ),
-  confirmation: {
-    add: wsEmitter<IConfirmation<unknown> & { conversation_id: string }>('confirmation.add'),
-    update: wsEmitter<IConfirmation<unknown> & { conversation_id: string }>('confirmation.update'),
-    confirm: httpPost<
-      void,
-      { conversation_id: string; msg_id: string; data: unknown; call_id: string; always_allow?: boolean }
-    >(
-      (p) => `/api/conversations/${p.conversation_id}/confirmations/${encodeURIComponent(p.call_id)}/confirm`,
-      buildConfirmationConfirmBody
-    ),
-    list: httpGet<IConfirmation<unknown>[], { conversation_id: string }>(
-      (p) => `/api/conversations/${p.conversation_id}/confirmations`
-    ),
-    remove: wsEmitter<{ conversation_id: string; id: string }>('confirmation.remove'),
-  },
-  approval: {
-    check: httpGet<{ approved: boolean }, { conversation_id: string; action: string; command_type?: string }>(
-      (p) =>
-        `/api/conversations/${p.conversation_id}/approvals/check?action=${encodeURIComponent(p.action)}${p.command_type ? `&command_type=${encodeURIComponent(p.command_type)}` : ''}`
-    ),
-  },
 };
 
 export const runtime = {
@@ -1366,104 +1242,6 @@ export interface ICronJobUpdateParams {
 // Shared types (re-exported for consumers)
 // ---------------------------------------------------------------------------
 
-interface ISendMessageParams {
-  input: string;
-  conversation_id: string;
-  files?: string[];
-  loading_id?: string;
-  inject_skills?: string[];
-}
-
-// Server-assigned identifier for the newly created user message. Clients must
-// use this as the canonical msg_id when rendering an optimistic bubble so the
-// local state aligns with DB rows and WebSocket stream events.
-export interface ISendMessageResult {
-  msg_id: string;
-  turn_id: string;
-  runtime: TConversationRuntimeSummary;
-}
-
-export interface IConfirmMessageParams {
-  confirm_key: string;
-  msg_id: string;
-  conversation_id: string;
-  call_id: string;
-}
-
-export interface ICreateConversationParams {
-  type?: 'acp' | 'aionrs';
-  id?: string;
-  name?: string;
-  model?: TProviderWithModel;
-  assistant?: {
-    id: string;
-    locale?: string;
-    conversation_overrides?: {
-      model?: string;
-      permission?: string;
-      skill_ids?: string[];
-      disabled_builtin_skill_ids?: string[];
-      mcp_ids?: string[];
-    };
-  };
-  extra: {
-    workspace?: string;
-    custom_workspace?: boolean;
-    default_files?: string[];
-    cli_path?: string;
-    gateway?: {
-      host?: string;
-      port?: number;
-      token?: string;
-      password?: string;
-      use_external_gateway?: boolean;
-      cli_path?: string;
-    };
-    web_search_engine?: 'google' | 'default';
-    context?: string;
-    context_file_name?: string;
-    /** Transient: preset opt-in skills. Consumed by backend create handler
-     *  and stripped before persistence. */
-    preset_enabled_skills?: string[];
-    /** Transient: auto-inject skills the user opted out of on the Guid page.
-     *  Consumed by backend create handler and stripped before persistence. */
-    exclude_auto_inject_skills?: string[];
-    selected_mcp_server_ids?: string[];
-    selected_session_mcp_servers?: ISessionMcpServer[];
-    codex_model?: string;
-    thought_level?: string;
-    cached_config_options?: import('../types/platform/acpTypes').AcpSessionConfigOption[];
-    pending_config_options?: Record<string, string>;
-    runtime_validation?: {
-      expected_workspace?: string;
-      expected_backend?: string;
-      expected_agent_name?: string;
-      expected_cli_path?: string;
-      expected_model?: string;
-      expected_identity_hash?: string | null;
-      switched_at?: number;
-    };
-    /** Legacy marker for pre-provider-probe health-check conversations. */
-    is_health_check?: boolean;
-    remote_agent_id?: string;
-    extra_skill_paths?: string[];
-    team_id?: string;
-  };
-}
-
-interface IResetConversationParams {
-  id?: string;
-}
-
-export interface IDirOrFile {
-  name: string;
-  fullPath: string;
-  relativePath: string;
-  isDir: boolean;
-  isFile: boolean;
-  children?: Array<IDirOrFile>;
-}
-
 export interface IFileMetadata {
   name: string;
   path: string;
@@ -1472,116 +1250,6 @@ export interface IFileMetadata {
   lastModified: number;
   isDirectory?: boolean;
 }
-
-export type IWorkspaceFlatFile = {
-  name: string;
-  fullPath: string;
-  relativePath: string;
-};
-
-export interface IResponseMessage {
-  type: string;
-  data: unknown;
-  msg_id: string;
-  turn_id?: string;
-  conversation_id: string;
-  created_at?: number;
-  hidden?: boolean;
-  position?: 'left' | 'right' | 'center' | 'pop';
-  status?: 'finish' | 'pending' | 'error' | 'work';
-  /** Replace accumulated text for the same msg_id instead of appending. */
-  replace?: boolean;
-}
-
-export type IConversationArtifactKind = 'cron_trigger' | 'skill_suggest';
-export type IConversationArtifactStatus = 'active' | 'pending' | 'dismissed' | 'saved';
-
-export interface IConversationArtifactBase<
-  Kind extends IConversationArtifactKind,
-  Payload extends Record<string, unknown>,
-> {
-  id: string;
-  conversation_id: string;
-  cron_job_id?: string;
-  kind: Kind;
-  status: IConversationArtifactStatus;
-  payload: Payload;
-  created_at: number;
-  updated_at: number;
-}
-
-export type ICronTriggerArtifact = IConversationArtifactBase<
-  'cron_trigger',
-  {
-    cron_job_id: string;
-    cron_job_name: string;
-    triggered_at: number;
-  }
->;
-
-export type ISkillSuggestArtifact = IConversationArtifactBase<
-  'skill_suggest',
-  {
-    cron_job_id: string;
-    name: string;
-    description: string;
-    skillContent?: string;
-    skill_content?: string;
-  }
->;
-
-export type IConversationArtifact = ICronTriggerArtifact | ISkillSuggestArtifact;
-
-export interface IConversationTurnCompletedEvent {
-  session_id: string;
-  turn_id: string;
-  status: 'pending' | 'running' | 'finished';
-  state:
-    | 'ai_generating'
-    | 'ai_waiting_input'
-    | 'ai_waiting_confirmation'
-    | 'initializing'
-    | 'stopped'
-    | 'error'
-    | 'unknown';
-  detail: string;
-  can_send_message: boolean;
-  runtime: {
-    state: 'idle' | 'starting' | 'running' | 'cancelling' | 'waiting_confirmation';
-    can_send_message: boolean;
-    has_task: boolean;
-    task_status?: 'pending' | 'running' | 'finished';
-    is_processing: boolean;
-    pending_confirmations: number;
-    turn_id: string | null;
-  };
-  workspace: string;
-  model: {
-    platform: string;
-    name: string;
-    use_model: string;
-  };
-  last_message: {
-    id?: string;
-    type?: string;
-    content: unknown;
-    status?: string | null;
-    created_at: number;
-  };
-}
-
-export interface IConversationListChangedEvent {
-  conversation_id: string;
-  action: 'created' | 'updated' | 'deleted';
-  source?: string;
-}
-
-export type ConversationSideQuestionResult =
-  | { status: 'ok'; answer: string }
-  | { status: 'noAnswer' }
-  | { status: 'unsupported' }
-  | { status: 'invalid'; reason: 'emptyQuestion' }
-  | { status: 'toolsRequired' };
 
 interface IBridgeResponse<D = {}> {
   success: boolean;

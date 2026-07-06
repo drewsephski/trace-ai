@@ -6,7 +6,11 @@
 
 import { assistantRuntimeKey, type Assistant } from '@/common/types/agent/assistantTypes';
 import type { AcpModelInfo } from '../types';
-import type { AgentModeOption } from '@/renderer/utils/model/agentTypes';
+import {
+  resolveAgentDisplayStatus,
+  type AgentDisplayStatus,
+  type AgentModeOption,
+} from '@/renderer/utils/model/agentTypes';
 import {
   buildAgentRuntimeModeState,
   buildAgentRuntimeModelInfo,
@@ -28,6 +32,7 @@ export type GuidAssistantSelectionResult = {
   selectedAssistant: Assistant | undefined;
   selectedAssistantBackend: string;
   selectedAssistantAvailable: boolean;
+  selectedAssistantHealth: GuidAssistantHealth;
   assistants: Assistant[];
   selectedMode: string;
   setSelectedMode: (mode: React.SetStateAction<string>, options?: { persistPreference?: boolean }) => void;
@@ -35,6 +40,14 @@ export type GuidAssistantSelectionResult = {
   setSelectedAcpModel: (model: React.SetStateAction<string | null>, options?: { persistPreference?: boolean }) => void;
   currentAcpCachedModelInfo: AcpModelInfo | null;
   currentAgentModeOptions: AgentModeOption[];
+};
+
+export type GuidAssistantHealth = {
+  displayStatus: AgentDisplayStatus;
+  available: boolean;
+  message?: string;
+  fallbackAssistantId: string | null;
+  fallbackAssistantName: string | null;
 };
 
 export function resolveInitialAssistantModel(models: string[]): string | null {
@@ -202,9 +215,33 @@ export const useGuidAssistantSelection = ({
   );
   const currentAgentModeOptions = selectedAgentRuntimeModeState.options;
 
-  const selectedAssistantAvailable = useMemo(() => {
-    return selectedAssistant?.agent_status === 'online';
-  }, [selectedAssistant]);
+  const fallbackAvailableAssistant = useMemo(
+    () =>
+      guideAssistants.find(
+        (assistant) =>
+          assistant.enabled !== false && assistant.agent_status === 'online' && assistant.id !== selectedAssistantId
+      ),
+    [guideAssistants, selectedAssistantId]
+  );
+
+  const selectedAssistantHealth = useMemo<GuidAssistantHealth>(() => {
+    const displayStatus = selectedManagedAgentRuntimeCatalog
+      ? resolveAgentDisplayStatus(
+          selectedManagedAgentRuntimeCatalog.status,
+          selectedManagedAgentRuntimeCatalog.last_check_error_code
+        )
+      : resolveAgentDisplayStatus(selectedAssistant?.agent_status);
+
+    return {
+      displayStatus,
+      available: displayStatus === 'online',
+      message: selectedManagedAgentRuntimeCatalog?.last_check_error_message || selectedAssistant?.agent_status_message,
+      fallbackAssistantId: fallbackAvailableAssistant?.id ?? null,
+      fallbackAssistantName: fallbackAvailableAssistant?.name ?? null,
+    };
+  }, [fallbackAvailableAssistant, selectedAssistant, selectedManagedAgentRuntimeCatalog]);
+
+  const selectedAssistantAvailable = selectedAssistantHealth.available;
 
   useEffect(() => {
     const runtimeModelId =
@@ -245,6 +282,7 @@ export const useGuidAssistantSelection = ({
     selectedAssistant,
     selectedAssistantBackend,
     selectedAssistantAvailable,
+    selectedAssistantHealth,
     assistants: guideAssistants,
     selectedMode,
     setSelectedMode,

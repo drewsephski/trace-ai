@@ -408,7 +408,12 @@
       "discard": "Скасувати зміни",
       "reset": "Відкотити зміни",
       "noUnstaged": "Немає неіндексованих змін",
-      "noStaged": "Немає індексованих змін"
+      "noStaged": "Немає індексованих змін",
+      "agentSummaryTitle": "{{count}} files changed",
+      "createdCount": "{{count}} created",
+      "modifiedCount": "{{count}} modified",
+      "deletedCount": "{{count}} deleted",
+      "review": "Review"
     },
     "openWorkspace": "Відкрити папку проєкту",
     "openWith": {

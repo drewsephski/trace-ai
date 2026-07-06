@@ -291,6 +291,8 @@ describe('normalizeTextMessageContent', () => {
     expect(
       normalizeTextMessageContent(
         [
+          'Tool: aionui-team/team_task_createexecute',
+          'Tool: mcp__aionui-team-team_send_message',
           'Tool: trace-team/team_membersexecute',
           'Tool: trace-team/team_task_listexecute',
           'Tool: mcp__trace-team-team_list_assistants',
@@ -298,6 +300,8 @@ describe('normalizeTextMessageContent', () => {
       )
     ).toEqual({
       content: [
+        'Tool: trace/team_task_createexecute',
+        'Tool: trace/team_send_message',
         'Tool: trace/team_membersexecute',
         'Tool: trace/team_task_listexecute',
         'Tool: trace/team_list_assistants',

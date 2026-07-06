@@ -11,9 +11,11 @@ import { useTranslation } from 'react-i18next';
 import type { Assistant } from '@/common/types/agent/assistantTypes';
 import { resolveAgentAvatar, useAgentLogos } from '@/renderer/utils/model/agentLogo';
 import {
-  type AgentManagementStatus,
   type ManagedAgent,
   formatManagedAgentDiagnosticMessage,
+  getAgentDisplayStatusColor,
+  getAgentDisplayStatusLabelKey,
+  resolveAgentDisplayStatus,
 } from '@/renderer/utils/model/agentTypes';
 import { BoundAssistantStack } from './BoundAssistants';
 
@@ -38,56 +40,6 @@ type AgentCardProps =
       onToggle: (enabled: boolean) => void;
     };
 
-// Card-facing status, finer-grained than the backend's management status:
-// the probe reaches `session/new`, so an offline agent that returned
-// `auth_required` is "reachable but not signed in" — distinct from a truly
-// unreachable agent. We surface that as its own `needs_auth` chip so users
-// see "one step away (log in)" vs "broken" vs "not installed".
-type DisplayStatus = 'online' | 'needs_auth' | 'offline' | 'missing' | 'unknown';
-
-const resolveDisplayStatus = (status?: AgentManagementStatus, errorCode?: string): DisplayStatus => {
-  switch (status) {
-    case 'online':
-      return 'online';
-    case 'offline':
-      return errorCode === 'auth_required' ? 'needs_auth' : 'offline';
-    case 'missing':
-      return 'missing';
-    default:
-      return 'unknown';
-  }
-};
-
-const statusColor = (display: DisplayStatus): 'green' | 'gold' | 'orange' | 'red' | 'gray' => {
-  switch (display) {
-    case 'online':
-      return 'green';
-    case 'needs_auth':
-      return 'gold';
-    case 'offline':
-      return 'orange';
-    case 'missing':
-      return 'red';
-    default:
-      return 'gray';
-  }
-};
-
-const statusLabelKey = (display: DisplayStatus) => {
-  switch (display) {
-    case 'online':
-      return 'settings.agentManagement.statusOnline';
-    case 'needs_auth':
-      return 'settings.agentManagement.statusNeedsAuth';
-    case 'offline':
-      return 'settings.agentManagement.statusOffline';
-    case 'missing':
-      return 'settings.agentManagement.statusMissing';
-    default:
-      return 'settings.agentManagement.statusUnknown';
-  }
-};
-
 /**
  * Single agent row. Clicking anywhere on the row opens the configuration /
  * editor page; inner controls call `stopPropagation` so they don't trigger
@@ -102,7 +54,7 @@ const AgentCard: React.FC<AgentCardProps> = (props) => {
   const isCustom = props.type === 'custom';
   const isDisabled = isCustom && agent.enabled === false;
   const diagnostics = formatManagedAgentDiagnosticMessage(t, agent);
-  const displayStatus = resolveDisplayStatus(agent.status, agent.last_check_error_code);
+  const displayStatus = resolveAgentDisplayStatus(agent.status, agent.last_check_error_code);
 
   const avatar = resolveAgentAvatar(logos, {
     icon: agent.avatar || agent.icon,
@@ -139,10 +91,10 @@ const AgentCard: React.FC<AgentCardProps> = (props) => {
             <Tag
               data-testid={`agent-row-status-${agent.id}`}
               size='small'
-              color={statusColor(displayStatus)}
+              color={getAgentDisplayStatusColor(displayStatus)}
               className='flex-shrink-0'
             >
-              {t(statusLabelKey(displayStatus))}
+              {t(getAgentDisplayStatusLabelKey(displayStatus))}
             </Tag>
             {diagnostics && (
               <Tooltip content={diagnostics}>
