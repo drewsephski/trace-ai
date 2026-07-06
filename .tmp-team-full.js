@@ -14,11 +14,17 @@ const { chromium } = require('playwright');
   // If a stale modal is open, close it.
   const openModal = page.locator('.arco-modal');
   if ((await openModal.count()) > 0) {
-    const modalVisible = await openModal.first().isVisible().catch(() => false);
+    const modalVisible = await openModal
+      .first()
+      .isVisible()
+      .catch(() => false);
     if (modalVisible) {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
-      await openModal.first().waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+      await openModal
+        .first()
+        .waitFor({ state: 'hidden', timeout: 5000 })
+        .catch(() => {});
     }
   }
 
@@ -29,7 +35,13 @@ const { chromium } = require('playwright');
 
   const modal = page.locator('.arco-modal').first();
   await modal.waitFor({ state: 'visible', timeout: 12000 });
-  log('modal visible', await modal.locator('.arco-modal-title').textContent().catch(() => '')); 
+  log(
+    'modal visible',
+    await modal
+      .locator('.arco-modal-title')
+      .textContent()
+      .catch(() => '')
+  );
 
   const nameInput = page.getByTestId('team-create-name-input');
   await nameInput.waitFor({ state: 'visible', timeout: 12000 });
@@ -67,7 +79,10 @@ const { chromium } = require('playwright');
   const enabled = await createTeamBtn.isEnabled();
   log('createTeamBtn enabled', enabled);
   if (!enabled) {
-    const disabledReason = await createTeamBtn.evaluate((el) => ({disabled: el.disabled, label: el.getAttribute('aria-disabled')}));
+    const disabledReason = await createTeamBtn.evaluate((el) => ({
+      disabled: el.disabled,
+      label: el.getAttribute('aria-disabled'),
+    }));
     log('disabled reason', disabledReason);
     throw new Error('Create Team button still disabled');
   }
@@ -80,12 +95,14 @@ const { chromium } = require('playwright');
   log('post-create url', url);
 
   const teamTab = page.locator('[data-testid^="team-tab-"]').first();
-  if (await teamTab.count() > 0) {
+  if ((await teamTab.count()) > 0) {
     const label = await teamTab.textContent();
     log('team tab', label);
   }
 
-  const roles = await page.$$eval('[data-role]', (els) => [...new Set(els.map((el) => el.getAttribute('data-role')).filter(Boolean))]);
+  const roles = await page.$$eval('[data-role]', (els) => [
+    ...new Set(els.map((el) => el.getAttribute('data-role')).filter(Boolean)),
+  ]);
   log('roles present', JSON.stringify(roles));
 
   const messageScrollerCandidates = await page.$$('[data-testid*="message-list-scroller"]');
@@ -105,12 +122,14 @@ const { chromium } = require('playwright');
   const allStreams = await page.locator('[data-role="stream"]').count();
   log('stream role count', allStreams);
   const streamEls = page.locator('[data-role="stream"]');
-  const streamTexts = await streamEls.evaluateAll((els) => els.map((el, idx) => ({
-    idx,
-    testId: el.getAttribute('data-testid'),
-    role: el.parentElement?.getAttribute('data-role') || el.closest('[data-role]')?.getAttribute('data-role'),
-    text: (el.textContent || '').trim().slice(0, 160),
-  })));
+  const streamTexts = await streamEls.evaluateAll((els) =>
+    els.map((el, idx) => ({
+      idx,
+      testId: el.getAttribute('data-testid'),
+      role: el.parentElement?.getAttribute('data-role') || el.closest('[data-role]')?.getAttribute('data-role'),
+      text: (el.textContent || '').trim().slice(0, 160),
+    }))
+  );
   log('streams', JSON.stringify(streamTexts, null, 2));
 
   const sendInput = page.getByTestId('sendbox-input').first();
@@ -140,7 +159,11 @@ const { chromium } = require('playwright');
   }
 
   for (const [idx, text] of messages.entries()) {
-    const found = await page.getByText(text, { exact: false }).first().count().catch(() => 0);
+    const found = await page
+      .getByText(text, { exact: false })
+      .first()
+      .count()
+      .catch(() => 0);
     log('message seen', idx + 1, !!found);
   }
 
@@ -148,10 +171,12 @@ const { chromium } = require('playwright');
   const listItems = await page.$$eval('[data-testid*="message-list-item"]', (els) => els.length);
   log('message list items', listItems);
 
-  const finalSnapshot = await page.$$eval('[data-testid*="team-chat"]', (els) => els.slice(0, 50).map((el) => ({
-    id: el.getAttribute('data-testid'),
-    text: (el.textContent || '').trim().slice(0, 180),
-  })));
+  const finalSnapshot = await page.$$eval('[data-testid*="team-chat"]', (els) =>
+    els.slice(0, 50).map((el) => ({
+      id: el.getAttribute('data-testid'),
+      text: (el.textContent || '').trim().slice(0, 180),
+    }))
+  );
   log('team-chat related nodes', JSON.stringify(finalSnapshot, null, 2));
 
   await browser.close();

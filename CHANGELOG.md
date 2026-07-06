@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.1.34](https://github.com/drewsephski/trace-ai/compare/v2.1.33...v2.1.34) (2026-07-06)
+
+### Desktop
+
+#### Refactoring
+
+- Refactor Trace desktop rendering and state handling
+
+---
+
 ## [2.1.33](https://github.com/drewsephski/trace-ai/compare/v2.1.32...v2.1.33) (2026-07-06)
 
 ### Desktop

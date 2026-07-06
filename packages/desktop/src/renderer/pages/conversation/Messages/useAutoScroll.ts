@@ -153,14 +153,9 @@ export function useAutoScroll({
       const delta = currentScrollTop - lastScrollTopRef.current;
       const bottomGap = getBottomGap(target);
       const pinnedToBottom = bottomGap <= FOLLOW_BOTTOM_THRESHOLD_PX;
-      const isProgrammaticScroll =
-        timeSinceGuard < PROGRAMMATIC_SCROLL_GUARD_MS && !userInputActiveRef.current;
+      const isProgrammaticScroll = timeSinceGuard < PROGRAMMATIC_SCROLL_GUARD_MS && !userInputActiveRef.current;
 
-      if (
-        !pinnedToBottom &&
-        Math.abs(delta) > 2 &&
-        !isProgrammaticScroll
-      ) {
+      if (!pinnedToBottom && Math.abs(delta) > 2 && !isProgrammaticScroll) {
         userScrolledRef.current = true;
       }
 
