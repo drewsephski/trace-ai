@@ -2313,6 +2313,7 @@ export type I18nKey =
   | 'team.onboarding.run.started'
   | 'team.onboarding.run.title'
   | 'team.onboarding.title'
+  | 'team.pendingPermissionCount'
   | 'team.removeAgent.confirmContent'
   | 'team.removeAgent.confirmTitle'
   | 'team.sendBox.placeholder'

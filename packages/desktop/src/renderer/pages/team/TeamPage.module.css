@@ -1,0 +1,387 @@
+.teamWorkspace {
+  --team-readable: var(--text-primary, var(--color-text-1));
+  --team-muted: var(--text-secondary, var(--color-text-2));
+  --team-subtle: color-mix(in srgb, var(--team-muted) 72%, transparent);
+  --team-surface: color-mix(in srgb, var(--color-bg-1) 94%, var(--color-bg-2) 6%);
+  --team-panel: color-mix(in srgb, var(--color-bg-1) 68%, var(--color-bg-2) 32%);
+  --team-panel-strong: color-mix(in srgb, var(--color-bg-2) 72%, var(--color-fill-2) 28%);
+  --team-raised: color-mix(in srgb, var(--color-bg-2) 76%, var(--color-bg-3) 24%);
+  --team-raised-strong: color-mix(in srgb, var(--color-bg-2) 64%, var(--color-fill-3) 36%);
+  --team-line: color-mix(in srgb, var(--color-border-2) 82%, transparent);
+  --team-line-strong: color-mix(in srgb, var(--color-border-1, var(--color-border-2)) 76%, var(--team-muted) 24%);
+  --team-accent: var(--color-success-6);
+  --team-accent-soft: color-mix(in srgb, var(--team-accent) 16%, transparent);
+  --team-shadow-color: color-mix(in srgb, var(--color-text-1) 12%, transparent);
+  --team-shadow: 0 14px 42px var(--team-shadow-color);
+  --team-grid-opacity: 0.16;
+  position: relative;
+  isolation: isolate;
+  color: var(--team-readable);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-bg-2) 58%, transparent), transparent 148px),
+    radial-gradient(circle at 16% -12%, color-mix(in srgb, var(--team-accent) 5%, transparent), transparent 34%),
+    var(--team-surface);
+}
+
+:global([data-theme='dark']) .teamWorkspace,
+:global(body[arco-theme='dark']) .teamWorkspace {
+  --team-surface: color-mix(in srgb, var(--bg-base, var(--color-bg-1)) 78%, var(--color-bg-1) 22%);
+  --team-panel: color-mix(in srgb, var(--color-bg-2) 82%, var(--color-bg-3) 18%);
+  --team-panel-strong: color-mix(in srgb, var(--color-bg-3) 74%, var(--color-fill-1) 26%);
+  --team-raised: color-mix(in srgb, var(--color-bg-2) 72%, var(--color-fill-1) 28%);
+  --team-raised-strong: color-mix(in srgb, var(--color-bg-3) 64%, var(--color-fill-3) 36%);
+  --team-line: color-mix(in srgb, var(--border-base, var(--color-border-1)) 78%, transparent);
+  --team-line-strong: color-mix(in srgb, var(--team-muted) 26%, var(--border-base, var(--color-border-1)) 74%);
+  --team-shadow-color: color-mix(in srgb, var(--fill-white-to-black, var(--bg-base)) 54%, transparent);
+  --team-grid-opacity: 0.1;
+}
+
+.teamWorkspace::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--team-grid-opacity);
+  background-image:
+    linear-gradient(var(--team-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--team-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(180deg, var(--team-readable), transparent 64%);
+}
+
+.readinessWarning {
+  margin: 10px 12px 0;
+  border: 1px solid color-mix(in srgb, var(--color-warning-6) 30%, var(--team-line));
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-warning-6) 13%, transparent), transparent),
+    color-mix(in srgb, var(--team-panel) 92%, var(--color-warning-1) 8%);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text-1) 9%, transparent);
+}
+
+.slotViewport {
+  padding: 10px 12px 12px;
+  gap: 10px;
+}
+
+.slotFrame {
+  border: 1px solid var(--team-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--team-panel);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 5%, transparent),
+    0 12px 30px var(--team-shadow-color);
+}
+
+.slotFrame[data-role='leader'] {
+  border-color: color-mix(in srgb, var(--team-accent) 28%, var(--team-line));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--team-accent) 18%, transparent),
+    0 12px 34px color-mix(in srgb, var(--team-accent) 7%, transparent);
+}
+
+.teamChatSlot {
+  position: relative;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--team-panel-strong) 46%, transparent), transparent 132px),
+    var(--team-panel);
+}
+
+.teamChatSlot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at top left,
+    color-mix(in srgb, var(--color-text-1) 4%, transparent),
+    transparent 30%
+  );
+}
+
+.leaderChatSlot {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--team-accent) 9%, transparent), transparent 156px),
+    var(--team-panel);
+}
+
+.leaderChatSlot::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--team-accent), color-mix(in srgb, var(--team-accent) 16%, transparent));
+}
+
+.slotHeader {
+  border-bottom: 1px solid var(--team-line);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 9%, transparent), transparent),
+    color-mix(in srgb, var(--team-panel-strong) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(128%);
+}
+
+.leaderChatSlot .slotHeader {
+  background:
+    linear-gradient(90deg, var(--team-accent-soft), transparent 44%),
+    color-mix(in srgb, var(--team-panel-strong) 90%, transparent);
+}
+
+.slotHeaderAction {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--color-text-3);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.slotHeaderAction:hover {
+  border-color: var(--team-line-strong);
+  background: color-mix(in srgb, var(--color-fill-3) 72%, transparent);
+  color: var(--color-text-1);
+}
+
+.slotHeaderDanger:hover {
+  border-color: color-mix(in srgb, var(--color-danger-6) 38%, var(--team-line));
+  color: var(--color-danger-6);
+}
+
+.scrollArrow {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--team-surface) 98%, transparent), transparent);
+}
+
+.scrollArrowRight {
+  background: linear-gradient(270deg, color-mix(in srgb, var(--team-surface) 98%, transparent), transparent);
+}
+
+.scrollArrowButton {
+  border: 1px solid var(--team-line);
+  background: color-mix(in srgb, var(--team-raised-strong) 92%, transparent);
+  box-shadow: var(--team-shadow);
+  backdrop-filter: blur(14px) saturate(132%);
+  color: var(--team-readable);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 140ms ease;
+}
+
+.scrollArrowButton:hover {
+  border-color: color-mix(in srgb, var(--team-muted) 42%, var(--team-line));
+  background: color-mix(in srgb, var(--team-raised-strong) 82%, var(--team-accent) 18%);
+  color: var(--team-readable);
+  transform: translateY(-1px);
+}
+
+.teamTabBar {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 6%, transparent), transparent), var(--team-surface);
+  border-top: 1px solid var(--team-line);
+  border-bottom: 1px solid var(--team-line);
+}
+
+.tabViewport {
+  padding: 6px 8px;
+  gap: 6px;
+}
+
+.teamTab {
+  min-width: 168px;
+  max-width: 260px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.teamTab:hover {
+  border-color: var(--team-line);
+  background: color-mix(in srgb, var(--color-fill-2) 58%, transparent);
+}
+
+.teamTabActive {
+  border-color: color-mix(in srgb, var(--color-text-1) 68%, var(--team-line));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 8%, transparent), transparent),
+    color-mix(in srgb, var(--team-accent) 7%, var(--color-bg-2));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 14%, transparent),
+    0 8px 22px var(--team-shadow-color);
+}
+
+.teamTabLeader {
+  min-width: 190px;
+}
+
+.tabRoleMark {
+  width: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text-3) 38%, transparent);
+}
+
+.teamTabActive .tabRoleMark,
+.teamTabLeader .tabRoleMark {
+  background: var(--team-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--team-accent) 46%, transparent);
+}
+
+.pendingPill {
+  min-width: 18px;
+  height: 18px;
+  border: 1px solid color-mix(in srgb, var(--color-warning-6) 42%, var(--team-line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-warning-6) 14%, var(--color-bg-2));
+  color: var(--color-warning-6);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.agentStatus {
+  width: 7px;
+  height: 7px;
+  border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.agentStatusIdle {
+  color: color-mix(in srgb, var(--color-text-3) 76%, transparent);
+}
+
+.agentStatusActive {
+  color: var(--team-accent);
+}
+
+.agentStatusFailed {
+  color: var(--color-danger-6);
+}
+
+.teamChatSlot :global(.message-bubble--teammate) {
+  border-color: color-mix(in srgb, var(--team-line-strong) 90%, transparent);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 8%, transparent), transparent), var(--team-raised);
+  color: var(--team-readable) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 12%, transparent),
+    0 14px 32px var(--team-shadow-color);
+}
+
+.teamChatSlot :global(.message-thinking__header),
+.teamChatSlot :global(.tool-group-summary__header) {
+  color: color-mix(in srgb, var(--team-muted) 78%, var(--team-accent) 22%) !important;
+  font-weight: 500;
+}
+
+.teamChatSlot :global(.message-thinking__header:hover),
+.teamChatSlot :global(.tool-group-summary__header:hover) {
+  color: var(--team-readable) !important;
+}
+
+.teamChatSlot :global(.message-thinking__icon),
+.teamChatSlot :global(.tool-group-summary__icon),
+.teamChatSlot :global(.tool-group-summary__arrow),
+.teamChatSlot :global(.message-thinking__arrow) {
+  color: color-mix(in srgb, var(--team-accent) 62%, var(--team-readable) 38%) !important;
+}
+
+.teamChatSlot :global(.message-thinking__body),
+.teamChatSlot :global(.tool-group-summary__body) {
+  border: 1px solid color-mix(in srgb, var(--team-line-strong) 72%, transparent);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 6%, transparent), transparent), var(--team-raised);
+  color: var(--team-muted) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 8%, transparent);
+}
+
+.teamChatSlot :global(.message-thinking__body) {
+  color: var(--team-muted) !important;
+}
+
+.teamChatSlot :global(.message-thinking__body *) {
+  color: inherit;
+}
+
+.teamChatSlot :global(.tool-detail-panel) {
+  border-left-color: color-mix(in srgb, var(--team-accent) 42%, var(--team-line-strong));
+  color: var(--team-muted);
+}
+
+.teamChatSlot :global(.tool-detail-label) {
+  color: color-mix(in srgb, var(--team-muted) 70%, var(--team-accent) 30%) !important;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.teamChatSlot :global(.tool-detail-content) {
+  border: 1px solid color-mix(in srgb, var(--team-line-strong) 64%, transparent);
+  background: var(--team-raised-strong);
+  color: var(--team-muted) !important;
+}
+
+.teamChatSlot :global(.tool-group-summary .color-\#86909C) {
+  color: var(--team-muted) !important;
+}
+
+.teamChatSlot :global(.sendbox-panel) {
+  border-width: 1px !important;
+  border-color: var(--team-line-strong) !important;
+  border-radius: 18px !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-text-1) 6%, transparent), transparent),
+    color-mix(in srgb, var(--team-panel-strong) 94%, transparent) !important;
+  color: var(--team-readable) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-1) 6%, transparent),
+    0 14px 36px var(--team-shadow-color);
+}
+
+.teamChatSlot :global(.sendbox-panel--focused) {
+  outline: 2px solid color-mix(in srgb, var(--team-accent) 22%, transparent) !important;
+  outline-offset: 2px;
+}
+
+.teamChatSlot :global(.sendbox-model-btn),
+.teamChatSlot :global(.agent-mode-compact-pill) {
+  border-color: var(--team-line) !important;
+  background: color-mix(in srgb, var(--team-raised-strong) 84%, transparent) !important;
+  color: var(--team-readable) !important;
+}
+
+@media (max-width: 767px) {
+  .slotViewport {
+    padding: 8px;
+  }
+
+  .slotFrame {
+    border-radius: 12px;
+  }
+
+  .teamTab {
+    min-width: 142px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teamTab,
+  .slotHeaderAction {
+    transition: none;
+  }
+}

@@ -78,17 +78,19 @@ const MessageThinking: React.FC<{ message: IMessageThinking }> = ({ message }) =
     : `${subject || t('conversation.thinking.label', { defaultValue: 'Thinking...' })} · ${formatElapsedTime(elapsedTime)}`;
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header} onClick={() => setExpanded((v) => !v)}>
-        <span className={styles.headerIcon}>{!isDone ? <Spin size={12} /> : <Brain theme='outline' size='14' />}</span>
-        <span className={styles.summary}>{summaryText}</span>
-        <span className={`${styles.arrow} ${expanded ? styles.arrowExpanded : ''}`}>
+    <div className={`message-thinking ${styles.container}`}>
+      <div className={`message-thinking__header ${styles.header}`} onClick={() => setExpanded((v) => !v)}>
+        <span className={`message-thinking__icon ${styles.headerIcon}`}>
+          {!isDone ? <Spin size={12} /> : <Brain theme='outline' size='14' />}
+        </span>
+        <span className={`message-thinking__summary ${styles.summary}`}>{summaryText}</span>
+        <span className={`message-thinking__arrow ${styles.arrow} ${expanded ? styles.arrowExpanded : ''}`}>
           <Right theme='outline' size='12' />
         </span>
       </div>
       <div className={`${styles.bodyShell} aion-motion-collapse`} data-collapsed={!expanded} aria-hidden={!expanded}>
         <div className='aion-motion-collapse__inner'>
-          <div ref={bodyRef} className={styles.body}>
+          <div ref={bodyRef} className={`message-thinking__body ${styles.body}`}>
             {text}
           </div>
         </div>

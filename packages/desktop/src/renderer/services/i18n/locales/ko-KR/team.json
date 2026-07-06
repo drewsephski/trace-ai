@@ -21,6 +21,7 @@
   "noMessages": "No messages yet.",
   "agentNotConfigured": "어시스턴트가 아직 구성되지 않았습니다.",
   "stopAgentFailed": "이 어시스턴트를 중지하지 못했습니다. 다시 시도해 주세요.",
+  "pendingPermissionCount": "{{count}} pending permission request(s)",
   "sendBox": {
     "placeholder": "팀 리더 어시스턴트에게 메시지 보내기..."
   },
@@ -75,14 +76,14 @@
     }
   },
   "mcpStatus": {
-    "ready": "MCP ready",
-    "waiting": "MCP pending",
-    "failed": "MCP failed",
+    "ready": "Ready",
+    "waiting": "Tools pending",
+    "failed": "Tools failed",
     "phaseUnknown": "unknown",
-    "tooltip": "Team MCP phase: {{phase}}",
-    "tooltipWithError": "Team MCP phase: {{phase}}. {{error}}",
-    "leaderBlocked": "Leader tools are not callable yet. Wait for MCP readiness before sending a team task.",
+    "tooltip": "Team tool phase: {{phase}}",
+    "tooltipWithError": "Team tool phase: {{phase}}. {{error}}",
+    "leaderBlocked": "Leader tools are still connecting. Wait before sending a team task.",
     "leaderBlockedWithError": "Leader tools are not callable: {{error}}",
-    "sendBlocked": "Team MCP tools are not ready yet."
+    "sendBlocked": "Team tools are not ready yet."
   }
 }

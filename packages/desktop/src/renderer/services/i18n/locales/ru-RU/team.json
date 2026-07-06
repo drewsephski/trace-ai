@@ -21,6 +21,7 @@
   "noMessages": "Пока нет сообщений.",
   "agentNotConfigured": "Ассистент ещё не настроен.",
   "stopAgentFailed": "Не удалось остановить этого ассистента. Повторите попытку.",
+  "pendingPermissionCount": "{{count}} pending permission request(s)",
   "sendBox": {
     "placeholder": "Сообщение ассистенту-лидеру команды..."
   },
@@ -75,14 +76,14 @@
     }
   },
   "mcpStatus": {
-    "ready": "MCP ready",
-    "waiting": "MCP pending",
-    "failed": "MCP failed",
+    "ready": "Ready",
+    "waiting": "Tools pending",
+    "failed": "Tools failed",
     "phaseUnknown": "unknown",
-    "tooltip": "Team MCP phase: {{phase}}",
-    "tooltipWithError": "Team MCP phase: {{phase}}. {{error}}",
-    "leaderBlocked": "Leader tools are not callable yet. Wait for MCP readiness before sending a team task.",
+    "tooltip": "Team tool phase: {{phase}}",
+    "tooltipWithError": "Team tool phase: {{phase}}. {{error}}",
+    "leaderBlocked": "Leader tools are still connecting. Wait before sending a team task.",
     "leaderBlockedWithError": "Leader tools are not callable: {{error}}",
-    "sendBlocked": "Team MCP tools are not ready yet."
+    "sendBlocked": "Team tools are not ready yet."
   }
 }

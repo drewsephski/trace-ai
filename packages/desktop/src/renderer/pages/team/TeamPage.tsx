@@ -28,6 +28,7 @@ import { writeLastProviderModelPreference } from '@/renderer/pages/conversation/
 import { resolveTeamWorkspaceView } from './utils/teamWorkspaceView';
 import TeamOnboardingModal from './components/TeamOnboardingModal';
 import { getTeamSlotMcpReadiness, type TeamMcpReadiness } from './utils/teamMcpReadiness';
+import styles from './TeamPage.module.css';
 
 type Props = {
   team: TTeam;
@@ -164,23 +165,12 @@ const AssistantChatSlot: React.FC<{
 
   return (
     <div
-      className='team-chat-slot flex flex-col h-full min-w-0 overflow-x-hidden'
-      style={
-        isLeader
-          ? {
-              borderLeft: '3px solid var(--color-primary-6)',
-              background: 'color-mix(in srgb, var(--color-primary-6) 3%, var(--color-bg-1))',
-            }
-          : { background: 'var(--color-bg-1)' }
-      }
+      className={`team-chat-slot ${styles.teamChatSlot} ${
+        isLeader ? styles.leaderChatSlot : ''
+      } flex flex-col h-full min-w-0 overflow-x-hidden`}
     >
       <div
-        className='flex items-center justify-between gap-8px px-12px h-40px shrink-0 border-b border-solid border-[color:var(--border-base)] relative z-10'
-        style={
-          isLeader
-            ? { background: 'color-mix(in srgb, var(--color-primary-6) 8%, var(--color-bg-2))' }
-            : { background: 'var(--color-bg-2)' }
-        }
+        className={`${styles.slotHeader} flex items-center justify-between gap-8px px-12px h-42px shrink-0 relative z-10`}
       >
         <TeamAgentIdentity
           assistant_name={assistant.assistant_name}
@@ -189,7 +179,9 @@ const AssistantChatSlot: React.FC<{
           conversation_id={assistant.conversation_id}
           isLeader={isLeader}
           className='min-w-0'
-          nameClassName='text-13px text-[color:var(--color-text-2)] font-medium'
+          nameClassName='text-13px text-[color:var(--color-text-1)] font-600 tracking-normal'
+          logoClassName='w-18px h-18px object-contain rounded-5px opacity-90'
+          avatarClassName='w-18px h-18px rounded-5px flex items-center justify-center text-12px leading-none bg-fill-2 shrink-0'
         />
         <div className='flex items-center gap-8px shrink-0'>
           {!isMobile && assistant.conversation_id && !isAionrs && isAcpLike && (
@@ -213,14 +205,14 @@ const AssistantChatSlot: React.FC<{
           )}
           {!isLeader && onRemove && (
             <div
-              className='shrink-0 cursor-pointer hover:bg-[var(--fill-3)] p-4px rd-4px text-[color:var(--color-text-3)] hover:text-[color:var(--color-danger-6)] transition-colors'
+              className={`${styles.slotHeaderAction} ${styles.slotHeaderDanger} shrink-0 cursor-pointer p-4px`}
               onClick={onRemove}
             >
               <CloseSmall size='16' fill='currentColor' />
             </div>
           )}
           <div
-            className='shrink-0 cursor-pointer hover:bg-[var(--fill-3)] p-4px rd-4px text-[color:var(--color-text-3)] hover:text-[color:var(--color-text-1)] transition-colors'
+            className={`${styles.slotHeaderAction} shrink-0 cursor-pointer p-4px`}
             onClick={() => onToggleFullscreen?.()}
           >
             {isFullscreen ? <OffScreen size='16' fill='currentColor' /> : <FullScreen size='16' fill='currentColor' />}
@@ -496,11 +488,11 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
           </span>
         }
       >
-        <div className='flex h-full min-h-0 flex-col'>
+        <div className={`${styles.teamWorkspace} flex h-full min-h-0 flex-col`}>
           {leadAssistant && !leaderMcpReadiness.ready ? (
             <div
               data-testid='team-leader-mcp-warning'
-              className='flex shrink-0 items-center justify-between gap-12px border-b border-solid border-[color:var(--color-warning-3)] bg-[color:var(--color-warning-1)] px-12px py-8px text-12px text-[color:var(--color-text-1)]'
+              className={`${styles.readinessWarning} flex shrink-0 items-center justify-between gap-12px px-12px py-8px text-12px text-[color:var(--color-text-1)]`}
             >
               <span className='min-w-0'>
                 {leaderMcpReadiness.error
@@ -545,21 +537,20 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
               <>
                 {showLeftArrow && (
                   <div
-                    className='absolute left-0 top-0 bottom-0 w-48px z-20 flex items-center justify-center cursor-pointer opacity-80 hover:opacity-100 transition-opacity'
-                    style={{ background: 'linear-gradient(90deg, var(--color-bg-1) 40%, transparent)' }}
+                    className={`${styles.scrollArrow} absolute left-0 top-0 bottom-0 w-56px z-20 flex items-center justify-center cursor-pointer opacity-85 hover:opacity-100 transition-opacity`}
                     onClick={scrollToPrev}
                   >
                     <div
-                      className='w-32px h-32px rd-full flex items-center justify-center'
-                      style={{ background: 'rgba(0,0,0,0.5)', lineHeight: 0 }}
+                      className={`${styles.scrollArrowButton} w-34px h-34px rd-full flex items-center justify-center`}
+                      style={{ lineHeight: 0 }}
                     >
-                      <Left size='24' fill='#fff' />
+                      <Left size='22' fill='currentColor' />
                     </div>
                   </div>
                 )}
                 <div
                   ref={scrollContainerRef}
-                  className='flex h-full w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]'
+                  className={`${styles.slotViewport} flex h-full w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]`}
                   style={{ scrollSnapType: 'x proximity', overscrollBehaviorX: 'contain' }}
                 >
                   {assistants.map((assistant) => {
@@ -572,7 +563,7 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
                         }}
                         data-slot-id={assistant.slot_id}
                         data-role={isLeaderSlot ? 'leader' : 'member'}
-                        className='relative h-full border-r border-solid border-[color:var(--border-base)]'
+                        className={`${styles.slotFrame} relative h-full`}
                         style={{
                           ...slotSizing,
                           scrollSnapAlign: 'start',
@@ -594,15 +585,14 @@ const TeamPageContent: React.FC<TeamPageContentProps> = ({ team, onRenameTeam })
                 </div>
                 {showRightArrow && (
                   <div
-                    className='absolute right-0 top-0 bottom-0 w-48px z-20 flex items-center justify-center cursor-pointer opacity-80 hover:opacity-100 transition-opacity'
-                    style={{ background: 'linear-gradient(270deg, var(--color-bg-1) 40%, transparent)' }}
+                    className={`${styles.scrollArrowRight} absolute right-0 top-0 bottom-0 w-56px z-20 flex items-center justify-center cursor-pointer opacity-85 hover:opacity-100 transition-opacity`}
                     onClick={scrollToNext}
                   >
                     <div
-                      className='w-32px h-32px rd-full flex items-center justify-center'
-                      style={{ background: 'rgba(0,0,0,0.5)', lineHeight: 0 }}
+                      className={`${styles.scrollArrowButton} w-34px h-34px rd-full flex items-center justify-center`}
+                      style={{ lineHeight: 0 }}
                     >
-                      <Right size='24' fill='#fff' />
+                      <Right size='22' fill='currentColor' />
                     </div>
                   </div>
                 )}

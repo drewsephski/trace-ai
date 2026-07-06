@@ -1,27 +1,28 @@
 import React from 'react';
 import type { TeammateStatus } from '@/common/types/team/teamTypes';
+import styles from '../TeamPage.module.css';
 
 type Props = {
   status: TeammateStatus;
   testId?: string;
 };
 
-const STATUS_CONFIG: Record<TeammateStatus, { color: string }> = {
-  pending: { color: 'bg-gray-400' },
-  idle: { color: 'bg-gray-400' },
-  active: { color: 'bg-green-500' },
-  completed: { color: 'bg-gray-400' },
-  failed: { color: 'bg-red-500' },
+const STATUS_CONFIG: Record<TeammateStatus, { className: string }> = {
+  pending: { className: styles.agentStatusIdle },
+  idle: { className: styles.agentStatusIdle },
+  active: { className: styles.agentStatusActive },
+  completed: { className: styles.agentStatusIdle },
+  failed: { className: styles.agentStatusFailed },
 };
 
-const FALLBACK_COLOR = 'bg-gray-400';
+const FALLBACK_CLASS_NAME = styles.agentStatusIdle;
 
 const AgentStatusBadge: React.FC<Props> = ({ status, testId }) => {
-  const color = STATUS_CONFIG[status]?.color ?? FALLBACK_COLOR;
+  const statusClassName = STATUS_CONFIG[status]?.className ?? FALLBACK_CLASS_NAME;
   return (
     <span
       data-testid={testId}
-      className={`inline-block w-2 h-2 rounded-full ${color} ${status === 'active' ? 'animate-pulse' : ''}`}
+      className={`${styles.agentStatus} ${statusClassName} ${status === 'active' ? 'animate-pulse' : ''}`}
       aria-label={status}
     />
   );
