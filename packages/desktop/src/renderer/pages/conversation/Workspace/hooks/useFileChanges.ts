@@ -17,6 +17,7 @@ type UseFileChangesReturn = {
   unstaged: FileChangeInfo[];
   changeCount: number;
   loading: boolean;
+  worklistFingerprint: string;
   snapshotInfo: SnapshotInfo | null;
   refreshChanges: () => Promise<void>;
   stageFile: (file_path: string) => Promise<void>;
@@ -31,13 +32,24 @@ export function useFileChanges({ workspace }: UseFileChangesParams): UseFileChan
   const [result, setResult] = useState<CompareResult>({ staged: [], unstaged: [] });
   const [loading, setLoading] = useState(false);
   const [snapshotInfo, setSnapshotInfo] = useState<SnapshotInfo | null>(null);
+  const [worklistFingerprint, setWorklistFingerprint] = useState('');
   const initializedRef = useRef(false);
+
+  const setFileChangeResult = useCallback((next: CompareResult) => {
+    setResult(next);
+    setWorklistFingerprint(
+      [...next.staged, ...next.unstaged]
+        .map((change) => `${change.file_path}:${change.operation}`)
+        .sort()
+        .join('|')
+    );
+  }, []);
 
   useEffect(() => {
     if (!workspace) return;
 
     initializedRef.current = false;
-    setResult({ staged: [], unstaged: [] });
+    setFileChangeResult({ staged: [], unstaged: [] });
     setSnapshotInfo(null);
 
     ipcBridge.fileSnapshot.init
@@ -53,18 +65,18 @@ export function useFileChanges({ workspace }: UseFileChangesParams): UseFileChan
     return () => {
       ipcBridge.fileSnapshot.dispose.invoke({ workspace }).catch(() => {});
     };
-  }, [workspace]);
+  }, [setFileChangeResult, workspace]);
 
   // Silent refresh: update data without showing loading spinner (used after git operations)
   const silentRefresh = useCallback(async () => {
     if (!workspace || !initializedRef.current) return;
     try {
       const res = await ipcBridge.fileSnapshot.compare.invoke({ workspace });
-      setResult(res);
+      setFileChangeResult(res);
     } catch (err) {
       console.error('[useFileChanges] Failed to compare:', err);
     }
-  }, [workspace]);
+  }, [setFileChangeResult, workspace]);
 
   // Full refresh with loading indicator (used for manual refresh button)
   const refreshChanges = useCallback(async () => {
@@ -72,13 +84,13 @@ export function useFileChanges({ workspace }: UseFileChangesParams): UseFileChan
     setLoading(true);
     try {
       const res = await ipcBridge.fileSnapshot.compare.invoke({ workspace });
-      setResult(res);
+      setFileChangeResult(res);
     } catch (err) {
       console.error('[useFileChanges] Failed to compare:', err);
     } finally {
       setLoading(false);
     }
-  }, [workspace]);
+  }, [setFileChangeResult, workspace]);
 
   const stageFile = useCallback(
     async (file_path: string) => {
@@ -132,6 +144,7 @@ export function useFileChanges({ workspace }: UseFileChangesParams): UseFileChan
     staged: result.staged,
     unstaged: result.unstaged,
     changeCount: result.staged.length + result.unstaged.length,
+    worklistFingerprint,
     loading,
     snapshotInfo,
     refreshChanges,

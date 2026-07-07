@@ -516,6 +516,7 @@ const ChatWorkspace: React.FC<WorkspaceProps> = ({
               workspace={workspace}
               staged={fileChangesHook.staged}
               unstaged={fileChangesHook.unstaged}
+              worklistFingerprint={fileChangesHook.worklistFingerprint}
               loading={fileChangesHook.loading}
               snapshotInfo={fileChangesHook.snapshotInfo}
               onRefresh={fileChangesHook.refreshChanges}
