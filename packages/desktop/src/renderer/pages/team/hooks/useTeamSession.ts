@@ -10,7 +10,6 @@ import type {
   ITeamMcpStatusEvent,
   ITeamSessionChangedEvent,
   ITeamTaskChangedEvent,
-  TeamMcpPhase,
   TeammateStatus,
   TTeam,
 } from '@/common/types/team/teamTypes';
@@ -23,14 +22,6 @@ type AgentStatusInfo = {
   status: TeammateStatus;
   last_message?: string;
 };
-
-const FAILED_MCP_PHASES = new Set<TeamMcpPhase>([
-  'tcp_error',
-  'session_error',
-  'load_failed',
-  'config_write_failed',
-  'degraded',
-]);
 
 export function useTeamSession(team: TTeam) {
   const assistants = Array.isArray(team.assistants) ? team.assistants : [];
@@ -46,33 +37,6 @@ export function useTeamSession(team: TTeam) {
   useEffect(() => {
     setMcpStatusMap(new Map());
   }, [team.id]);
-
-  useEffect(() => {
-    if (assistants.length === 0) return;
-
-    setMcpStatusMap((prev) => {
-      const next = new Map(prev);
-      let changed = false;
-      const markReady = (key: string, slot_id?: string) => {
-        const current = next.get(key);
-        if (current?.phase && FAILED_MCP_PHASES.has(current.phase)) return;
-        if (current?.phase === 'mcp_tools_ready') return;
-        next.set(key, {
-          team_id: team.id,
-          ...(slot_id ? { slot_id } : {}),
-          phase: 'mcp_tools_ready',
-        });
-        changed = true;
-      };
-
-      markReady(TEAM_MCP_TEAM_STATUS_KEY);
-      for (const assistant of assistants) {
-        markReady(assistant.slot_id, assistant.slot_id);
-      }
-
-      return changed ? next : prev;
-    });
-  }, [assistants, team.id]);
 
   useEffect(() => {
     const unsubStatus = ipcBridge.team.agentStatusChanged.on((event: ITeamAgentStatusEvent) => {

@@ -31,10 +31,29 @@ type SendBoxDraftStore = {
   [K in DraftConversationType]: Map<string, Extract<Draft, { _type: K }>>;
 };
 
+const assertUnreachable = (value: never): never => {
+  throw new Error(`Unhandled draft conversation type: ${String(value)}`);
+};
+
 const store: SendBoxDraftStore = {
   acp: new Map(),
   codex: new Map(),
   aionrs: new Map(),
+};
+
+const getDraftStore = <K extends DraftConversationType>(
+  type: K
+): Map<string, Extract<Draft, { _type: K }>> => {
+  switch (type) {
+    case 'acp':
+      return store.acp;
+    case 'codex':
+      return store.codex;
+    case 'aionrs':
+      return store.aionrs;
+    default:
+      return assertUnreachable(type);
+  }
 };
 
 const setDraft = <K extends DraftConversationType>(
@@ -42,31 +61,11 @@ const setDraft = <K extends DraftConversationType>(
   conversation_id: string,
   draft: Extract<Draft, { _type: K }> | undefined
 ) => {
-  // TODO import ts-pattern for exhaustive check
-  switch (type) {
-    case 'acp':
-      if (draft) {
-        store.acp.set(conversation_id, draft as Extract<Draft, { _type: 'acp' }>);
-      } else {
-        store.acp.delete(conversation_id);
-      }
-      break;
-    case 'codex':
-      if (draft) {
-        store.codex.set(conversation_id, draft as Extract<Draft, { _type: 'codex' }>);
-      } else {
-        store.codex.delete(conversation_id);
-      }
-      break;
-    case 'aionrs':
-      if (draft) {
-        store.aionrs.set(conversation_id, draft as Extract<Draft, { _type: 'aionrs' }>);
-      } else {
-        store.aionrs.delete(conversation_id);
-      }
-      break;
-    default:
-      break;
+  const typeStore = getDraftStore(type);
+  if (draft) {
+    typeStore.set(conversation_id, draft);
+  } else {
+    typeStore.delete(conversation_id);
   }
 };
 
@@ -74,17 +73,7 @@ const getDraft = <K extends DraftConversationType>(
   type: K,
   conversation_id: string
 ): Extract<Draft, { _type: K }> | undefined => {
-  // TODO import ts-pattern for exhaustive check
-  switch (type) {
-    case 'acp':
-      return store.acp.get(conversation_id) as Extract<Draft, { _type: K }>;
-    case 'codex':
-      return store.codex.get(conversation_id) as Extract<Draft, { _type: K }>;
-    case 'aionrs':
-      return store.aionrs.get(conversation_id) as Extract<Draft, { _type: K }>;
-    default:
-      return undefined;
-  }
+  return getDraftStore(type).get(conversation_id);
 };
 
 /**

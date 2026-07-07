@@ -11,11 +11,12 @@ import { Button, Empty, Spin, Tooltip } from '@arco-design/web-react';
 import { Down, Minus, Plus, PreviewOpen, Redo, Refresh, Right } from '@icon-park/react';
 import { createTwoFilesPatch } from 'diff';
 import type { TFunction } from 'i18next';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { isDiffableWorkspaceFile, resolveWorkspaceChangeReadPath } from '../utils/fileChangePaths';
 
 type FileChangeListProps = {
   t: TFunction;
+  worklistFingerprint?: string;
   workspace: string;
   staged: FileChangeInfo[];
   unstaged: FileChangeInfo[];
@@ -192,6 +193,7 @@ const FileChangeList: React.FC<FileChangeListProps> = ({
   workspace,
   staged,
   unstaged,
+  worklistFingerprint,
   loading,
   snapshotInfo,
   onRefresh,
@@ -204,9 +206,32 @@ const FileChangeList: React.FC<FileChangeListProps> = ({
   onResetFile,
 }) => {
   const isGitRepo = snapshotInfo?.mode === 'git-repo';
-  const [expandedFilePath, setExpandedFilePath] = useState<string | null>(null);
+  const getFileKey = useCallback((change: FileChangeInfo): string => `${change.file_path}:${change.operation}`, []);
+  const [expandedFileKey, setExpandedFileKey] = useState<string | null>(null);
   const [diffCache, setDiffCache] = useState<Record<string, DiffState>>({});
   const [loadingFilePath, setLoadingFilePath] = useState<string | null>(null);
+  const fingerprintFromChanges = useMemo(
+    () =>
+      [...staged, ...unstaged]
+        .map((change) => `${change.file_path}:${change.operation}`)
+        .sort()
+        .join('|'),
+    [staged, unstaged]
+  );
+  const resolvedWorklistFingerprint = worklistFingerprint ?? fingerprintFromChanges;
+  const currentFileKeys = useMemo(() => staged.concat(unstaged).map((change) => getFileKey(change)), [getFileKey, staged, unstaged]);
+
+  useEffect(() => {
+    const currentKeys = new Set(currentFileKeys);
+
+    setDiffCache((previousCache) => {
+      const nextCache = Object.fromEntries(Object.entries(previousCache).filter(([filePath]) => currentKeys.has(filePath)));
+
+      return Object.keys(nextCache).length === Object.keys(previousCache).length ? previousCache : nextCache;
+    });
+
+    setExpandedFileKey((previousPath) => (previousPath && currentKeys.has(previousPath) ? previousPath : null));
+  }, [currentFileKeys, resolvedWorklistFingerprint, workspace]);
 
   const loadDiffState = useCallback(
     async (change: FileChangeInfo) => {
@@ -251,42 +276,44 @@ const FileChangeList: React.FC<FileChangeListProps> = ({
     async (change: FileChangeInfo) => {
       const file_name = change.relativePath;
       if (!isDiffableWorkspaceFile(file_name)) return;
+      const fileKey = getFileKey(change);
 
-      if (expandedFilePath === change.file_path) {
-        setExpandedFilePath(null);
+      if (expandedFileKey === fileKey) {
+        setExpandedFileKey(null);
         return;
       }
 
-      if (diffCache[change.file_path]) {
-        setExpandedFilePath(change.file_path);
+      if (diffCache[fileKey]) {
+        setExpandedFileKey(fileKey);
         return;
       }
 
-      setLoadingFilePath(change.file_path);
+      setLoadingFilePath(fileKey);
       const nextDiff = await loadDiffState(change);
-      setLoadingFilePath((current) => (current === change.file_path ? null : current));
+      setLoadingFilePath((current) => (current === fileKey ? null : current));
       if (!nextDiff) {
         return;
       }
 
       setDiffCache((current) => ({
         ...current,
-        [change.file_path]: nextDiff,
+        [fileKey]: nextDiff,
       }));
-      setExpandedFilePath(change.file_path);
+      setExpandedFileKey(fileKey);
     },
-    [diffCache, expandedFilePath, loadDiffState]
+    [diffCache, expandedFileKey, getFileKey, loadDiffState]
   );
 
   const handleOpenPreview = useCallback(
     async (change: FileChangeInfo) => {
-      const cached = diffCache[change.file_path] ?? (await loadDiffState(change));
+      const fileKey = getFileKey(change);
+      const cached = diffCache[fileKey] ?? (await loadDiffState(change));
       if (!cached) {
         return;
       }
       onOpenDiff(cached.diff, change.relativePath, change.file_path);
     },
-    [diffCache, loadDiffState, onOpenDiff]
+    [diffCache, getFileKey, loadDiffState, onOpenDiff]
   );
 
   const groupedChanges = useMemo(
@@ -413,9 +440,10 @@ const FileChangeList: React.FC<FileChangeListProps> = ({
               </div>
             ) : (
               group.items.map((change) => {
-                const diffState = diffCache[change.file_path];
-                const isExpanded = expandedFilePath === change.file_path;
-                const isLoadingDiff = loadingFilePath === change.file_path;
+                const fileKey = getFileKey(change);
+                const diffState = diffCache[fileKey];
+                const isExpanded = expandedFileKey === fileKey;
+                const isLoadingDiff = loadingFilePath === fileKey;
                 const canExpand = isDiffableWorkspaceFile(change.relativePath);
                 const readPath = resolveWorkspaceChangeReadPath(workspace, change.file_path, change.relativePath);
 
